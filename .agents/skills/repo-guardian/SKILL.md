@@ -24,14 +24,22 @@ Avaliar se alterações recebidas de outras equipes ou mudanças locais afetam:
   3. **Avaliação de cartas** (`comunidade`)
   4. **Abertura preferida do anime One Piece** (`comunidade` + `adm`)
 
-### 3. Coordenação de Validação de Impacto
+### 3. Evolução Progressiva para MVP Total (Remoção de Mocks e Atalhos de Demonstração)
+O aplicativo deve evoluir continuamente de demonstração para um **MVP total e integrado**. A cada rodada de monitoramento das entregas dos demais integrantes (Ricardo Freitas e Thiago Medeiros), verificar ativamente se algum mock, fallback demonstrativo ou atalho provisório nas funcionalidades de Lucas já pode ser substituído pela integração real:
+- **Login / Autenticação (`frontend/src/features/auth/pages/LoginPage.tsx`):** remover os botões de **"Acesso Rápido (Demonstração)"** (`Lucas`, `Ricardo`, `Thiago`, `Admin`) assim que o fluxo completo de contas/cadastro/login real estiver consolidado com os demais módulos do MVP, mantendo apenas autenticação real por credenciais.
+- **`F001 — Perfil e amigos` (`IColecaoCartaConsulta`):** substituir qualquer stub/mock local de cartas da coleção pela integração real com **Minha Coleção** (Ricardo Freitas) e catálogo oficial (`optcgapi.com`) assim que disponíveis.
+- **`F002 — Decks favoritos` (`ICatalogoDeckConsulta` via `CatalogoDeckProxy`):** substituir o catálogo local/seed de decks (`CatalogoDeckConsultaInfra`) pela consulta real ao módulo de **Decks / Catálogo** implementado pelos colegas, preservando o padrão GoF **`Proxy`** e sem acesso direto ao banco de `loja`.
+- **`F003 — Avaliação de cartas` (`CompraVerificada` e catálogo de cartas):** assim que **Pedidos / Pagamento / Reembolso (`loja`)** e o catálogo real de produtos forem implementados por Thiago/Ricardo, conectar `CompraVerificada` aos fluxos reais da loja (mantendo **ZERO `Observer`** no código de Lucas) e **remover** o painel demonstrativo de simulação manual de compra/reembolso na UI (`CardReviewDetailPage.tsx`) e os respectivos endpoints provisórios de demonstração.
+- **Seeds e dados de demonstração:** preservar apenas dados essenciais/idempotentes de inicialização quando estritamente necessários, eliminando qualquer comportamento exclusivo de demonstração conforme o sistema converge para o MVP real (sempre mantendo 100% dos cenários BDD em `src/test` isolados com Mockito).
+
+### 4. Coordenação de Validação de Impacto
 - Sempre que detectar impacto em contratos, modelos, cenários ou código compartilhado — ou antes de consolidar mudanças relevantes — acionar os papéis adequados:
   - `@architect` (modelos `.cml`/`.dbml`, SPIs, isolamento entre subdomínios e trava GoF);
   - `@qa-engineer` (cobertura `.feature` e execução Cucumber);
   - `@backend-developer` / `@frontend-developer` (compatibilidade de compilação, testes e UI);
   - `@supervisor` (auditoria de conformidade antes da consolidação).
 
-### 4. Commits Simples, Pequenos e Incrementais (Conventional Commits em Inglês)
+### 5. Commits Simples, Pequenos e Incrementais (Conventional Commits em Inglês)
 - Registrar a contribuição de Lucas por meio de **commits atômicos, pequenos e descritivos em inglês seguindo o padrão Conventional Commits** (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `build:`, `ci:`, com escopo opcional como `test(bdd):`, `feat(comunidade):`), mantendo código, documentação, modelos e testes em português do Brasil. Separar por natureza da entrega, por exemplo:
   1. Governança e skills (`chore: ...` para `.gitignore`, `.agents.md`, `tcghub/AGENTS.md`, `.agents/skills/`);
   2. Documentação reservada / DDD preliminar (`docs: ...` para `docs/linguagem-onipresente/`, `docs/user-story-map/`, `docs/context-mapper/`, `docs/prototipos/`, `docs/thiago-pendente/`);
