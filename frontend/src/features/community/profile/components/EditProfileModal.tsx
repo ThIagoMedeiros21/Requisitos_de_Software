@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Avatar } from '../../../../components/ui/Avatar';
 import { Icon } from '../../../../components/ui/Icon';
@@ -42,6 +42,8 @@ export function EditProfileModal({
 }) {
   const fecharModalEdicao = useProfileUiStore((estado) => estado.fecharModalEdicao);
   const alterarPerfil = useAlterarPerfil(perfil.id);
+  const [editandoFoto, definirEditandoFoto] = useState(false);
+  const inputFotoRef = useRef<HTMLInputElement | null>(null);
 
   const {
     register,
@@ -57,6 +59,7 @@ export function EditProfileModal({
   useEffect(() => {
     if (aberto || emPagina) {
       reset(paraValoresFormulario(perfil));
+      definirEditandoFoto(false);
     }
   }, [aberto, emPagina, perfil, reset]);
 
@@ -66,6 +69,12 @@ export function EditProfileModal({
 
   const descricaoAtual = watch('descricao') ?? '';
   const fotoAtual = watch('foto') ?? '';
+  const { ref: registerFotoRef, ...registerFotoProps } = register('foto');
+
+  function focarAlterarFoto() {
+    definirEditandoFoto(true);
+    setTimeout(() => inputFotoRef.current?.focus(), 0);
+  }
 
   function cancelar() {
     reset(paraValoresFormulario(perfil));
@@ -116,42 +125,74 @@ export function EditProfileModal({
       </div>
 
       <form onSubmit={handleSubmit(aoSubmeter)} noValidate className="space-y-space-md p-space-lg">
-        <div className="flex flex-col gap-space-md rounded-xl border border-ice-border bg-surface-container-low/60 p-space-md sm:flex-row sm:items-center">
-          <Avatar
-            apelido={perfil.apelido}
-            foto={fotoAtual.trim() || null}
-            className="h-16 w-16"
-          />
-          <div className="flex-1 space-y-1.5">
-            <label htmlFor="perfil-foto" className="block font-label-sm text-label-sm text-deep-navy">
-              Foto de Perfil (URL ou arquivo)
-            </label>
-            <div className="flex gap-2">
-              <input
-                id="perfil-foto"
-                type="text"
-                {...register('foto')}
-                placeholder="Ex.: avatar-luffy.png"
-                className="flex-1 rounded-lg bg-pure-white px-3 py-1.5 font-body-sm text-body-sm text-deep-navy ring-1 ring-steel-border outline-none focus:ring-2 focus:ring-ocean-blue"
+        <div className="space-y-3 rounded-xl border border-ice-border bg-surface-container-low/60 p-space-md">
+          <div className="flex flex-col gap-space-md sm:flex-row sm:items-center">
+            <div className="relative h-16 w-16 flex-shrink-0">
+              <Avatar
+                apelido={perfil.apelido}
+                foto={fotoAtual.trim() || null}
+                className="h-16 w-16"
               />
               <button
                 type="button"
-                onClick={() => setValue('foto', '', { shouldDirty: true })}
-                className="rounded-lg border border-steel-border bg-pure-white px-3 py-1.5 font-label-sm text-label-sm text-secondary transition-colors hover:bg-surface-container"
+                aria-label="Alterar imagem de perfil"
+                onClick={focarAlterarFoto}
+                className="absolute right-0 bottom-0 flex h-6 w-6 items-center justify-center rounded-full border-2 border-pure-white bg-ocean-blue text-pure-white shadow-sm transition-colors hover:bg-deep-navy"
               >
-                Remover
+                <Icon nome="photo_camera" className="text-[13px]" />
               </button>
             </div>
-            <p className="font-body-sm text-[11px] text-text-muted">
-              PNG, JPG ou GIF recomendados até 5MB
-            </p>
+            <div className="flex-1 space-y-1.5">
+              <p className="font-headline-sm text-sm font-semibold text-deep-navy">Foto de Perfil</p>
+              <p className="font-body-sm text-xs text-text-muted">
+                PNG, JPG ou GIF recomendados até 5MB.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={focarAlterarFoto}
+                  className="rounded-lg bg-sky-tint px-3 py-1 font-label-sm text-label-sm font-semibold text-ocean-blue transition-colors hover:bg-ocean-blue hover:text-pure-white"
+                >
+                  Alterar Foto
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setValue('foto', '', { shouldDirty: true })}
+                  className="rounded-lg border border-steel-border bg-pure-white px-3 py-1 font-label-sm text-label-sm text-secondary transition-colors hover:bg-surface-container"
+                >
+                  Remover
+                </button>
+              </div>
+            </div>
           </div>
+
+          {editandoFoto && (
+            <div>
+              <label
+                htmlFor="perfil-foto"
+                className="mb-1 block font-label-sm text-[11px] font-bold tracking-wider text-secondary uppercase"
+              >
+                URL da Foto de Perfil
+              </label>
+              <input
+                id="perfil-foto"
+                type="text"
+                {...registerFotoProps}
+                ref={(el) => {
+                  registerFotoRef(el);
+                  inputFotoRef.current = el;
+                }}
+                placeholder="Ex.: avatar-luffy.png"
+                className="w-full rounded-lg bg-pure-white px-3 py-1.5 font-body-sm text-body-sm text-deep-navy ring-1 ring-steel-border outline-none focus:ring-2 focus:ring-ocean-blue"
+              />
+            </div>
+          )}
         </div>
 
         <div>
           <label
             htmlFor="perfil-apelido"
-            className="block font-label-md text-label-md font-semibold text-deep-navy"
+            className="block font-label-sm text-label-sm font-bold tracking-wider text-secondary uppercase"
           >
             Apelido Comunitário *
           </label>
@@ -182,9 +223,9 @@ export function EditProfileModal({
         <div>
           <label
             htmlFor="perfil-cidade"
-            className="block font-label-md text-label-md font-semibold text-deep-navy"
+            className="block font-label-sm text-label-sm font-bold tracking-wider text-secondary uppercase"
           >
-            Cidade e Estado
+            CIDADE E ESTADO
           </label>
           <div className="relative mt-1 flex items-center">
             <Icon
@@ -205,9 +246,9 @@ export function EditProfileModal({
           <div className="flex items-center justify-between">
             <label
               htmlFor="perfil-descricao"
-              className="block font-label-md text-label-md font-semibold text-deep-navy"
+              className="block font-label-sm text-label-sm font-bold tracking-wider text-secondary uppercase"
             >
-              Bio / Descrição de Perfil
+              BIO / DESCRIÇÃO DE PERFIL
             </label>
             <span className="font-label-sm text-label-sm text-secondary">
               {descricaoAtual.length} / 200
@@ -222,37 +263,43 @@ export function EditProfileModal({
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="perfil-preferencias"
-            className="block font-label-md text-label-md font-semibold text-deep-navy"
-          >
-            Preferências Públicas
-          </label>
-          <input
-            id="perfil-preferencias"
-            type="text"
-            {...register('preferenciasPublicas')}
-            placeholder="Ex.: Trocas presenciais, torneios locais"
-            className="mt-1 w-full rounded-lg bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border outline-none focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue"
-          />
-        </div>
+        <div className="space-y-3 border-t border-ice-border pt-3">
+          <h3 className="font-label-sm text-label-sm font-bold tracking-wider text-secondary uppercase">
+            VISIBILIDADE E PREFERÊNCIAS
+          </h3>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-ice-border bg-surface-container-low/40 p-3.5">
-          <input
-            type="checkbox"
-            {...register('decksFavoritosVisiveis')}
-            className="mt-1 h-4 w-4 rounded border-steel-border text-ocean-blue"
-          />
-          <span>
-            <span className="block font-label-md text-label-md font-semibold text-deep-navy">
-              Exibir Decks Favoritos no perfil
+          <div>
+            <label
+              htmlFor="perfil-preferencias"
+              className="block font-label-sm text-label-sm font-bold tracking-wider text-secondary uppercase"
+            >
+              Preferências Públicas
+            </label>
+            <input
+              id="perfil-preferencias"
+              type="text"
+              {...register('preferenciasPublicas')}
+              placeholder="Ex.: Trocas presenciais, torneios locais"
+              className="mt-1 w-full rounded-lg bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border outline-none focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue"
+            />
+          </div>
+
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-ice-border bg-surface-container-low/40 p-3.5">
+            <input
+              type="checkbox"
+              {...register('decksFavoritosVisiveis')}
+              className="mt-1 h-4 w-4 rounded border-steel-border text-ocean-blue"
+            />
+            <span>
+              <span className="block font-label-md text-label-md font-semibold text-deep-navy">
+                Exibir Decks Favoritos no perfil
+              </span>
+              <span className="block font-body-sm text-body-sm text-text-muted">
+                Mostra suas listas ativas no formato oficial Bandai para outros colecionadores.
+              </span>
             </span>
-            <span className="block font-body-sm text-body-sm text-text-muted">
-              Mostra suas listas ativas no formato oficial Bandai para outros colecionadores.
-            </span>
-          </span>
-        </label>
+          </label>
+        </div>
 
         <div className="flex justify-end gap-space-sm border-t border-ice-border pt-space-md">
           <button
@@ -265,9 +312,10 @@ export function EditProfileModal({
           <button
             type="submit"
             disabled={alterarPerfil.isPending}
-            className="rounded-lg bg-ocean-blue px-5 py-2.5 font-label-md text-label-md font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-ocean-blue px-5 py-2.5 font-label-md text-label-md font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy disabled:opacity-50"
           >
-            Salvar Alterações
+            <Icon nome="check" className="text-[18px]" />
+            <span>Salvar Alterações</span>
           </button>
         </div>
       </form>

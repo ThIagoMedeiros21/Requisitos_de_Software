@@ -177,7 +177,10 @@ describe('FavoriteOpeningsPage e OpeningDetailsModal (F004)', () => {
     const user = userEvent.setup();
     renderizar('/comunidade/aberturas');
 
-    expect(await screen.findByRole('heading', { name: /Op\. 01 — We Are!/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Op\. 01 — We Are!/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('2 amigos também escolheram')).toBeInTheDocument();
     expect(screen.getByText('Top 5 Escolhas Oficiais')).toBeInTheDocument();
     expect(screen.getByText('60.0%')).toBeInTheDocument();
     expect(screen.getByText('2 amigos escolheram')).toBeInTheDocument();
@@ -188,7 +191,9 @@ describe('FavoriteOpeningsPage e OpeningDetailsModal (F004)', () => {
     expect(await screen.findByText('Oculta no perfil público')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Escolher como Preferida/i }));
-    expect(await screen.findByRole('heading', { name: /Op\. 20 — Hope/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Op\. 20 — Hope/i }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Ver Detalhes' }));
     const dialogo = await screen.findByRole('dialog');

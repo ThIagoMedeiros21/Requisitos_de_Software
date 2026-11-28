@@ -429,3 +429,29 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 - **Aberturas de One Piece — AnimeThemes API (`https://api.animethemes.moe`)**:
   - Endpoint de referência: `/anime/one_piece?include=animethemes.song.artists,animethemes.animethemeentries.videos,images`.
   - Campos exibidos em `P15`–`P18`: `slug`, `sequence`, `song.title`, `song.artists[].name`, `animethemeentries[].episodes`, `animethemeentries[].videos[].link`, `images[].link`.
+
+---
+
+## 9. Checklist de Fidelidade Visual (19 Telas Oficiais `TCGHub_Funcionalidades_Lucas.docx` ↔ `/frontend/src/`)
+
+Auditoria visual consolidada comparando as **19 telas oficiais** (`image1.png`–`image19.png` de `docs/requisitos/TCGHub_Funcionalidades_Lucas.docx`) e o projeto Stitch `18247718655827442438` frente aos componentes em `/frontend/src/`:
+
+1. **Navegação Global (`HeaderNavbar.tsx` + `CommunitySubNav.tsx`)**:
+   - Topbar enxuta com os 4 itens principais (`Catálogo`, `Decks`, `Comunidade`, `Wishlist`) + atalho exclusivo `Aberturas (Adm)` para `ADMINISTRADOR` (com contexto visual `TCGHub Admin • Produção` quando em `/adm/aberturas`), evitando duplicação das sub-abas comunitárias no cabeçalho principal.
+2. **F001 — Perfil e Amigos (`image1`–`image5` + Stitch)**:
+   - `EditProfileModal.tsx` (`image2`): rótulos `uppercase` (`label-sm`), avatar com botão de câmera sobreposto + `Alterar Foto`/`Remover`, seção `VISIBILIDADE E PREFERÊNCIAS` e botão `✓ Salvar Alterações`.
+   - `FavoriteCardsSection.tsx` (`image3`–`image4`): slot disponível pontilhado na área da carta com botão `+ Adicionar Carta` alinhado na base à mesma altura de `Ver no Catálogo`; botão `Ver no Catálogo` navegando para `/comunidade/avaliacoes/:cartaId`.
+   - `SelectFavoriteCardModal.tsx` (`image5`): modal compacto `max-w-lg`, banner azul suave `Regra de Negócio (4 Slots Estritos)`.
+   - `FriendsNetworkPage.tsx`: seletor de ordenação ao lado do filtro por `@apelido`.
+3. **F002 — Decks Favoritos (`image6`–`image9`)**:
+   - `FavoriteDecksProfileCard.tsx` (`image6`–`image7`): botão primário `+ Adicionar deck favorito` no **canto superior direito** do cabeçalho; botão `Remover` com ícone `delete` + borda suave; preço com `• Base do Mercado`; barra inferior com link `Gerenciar Decks`.
+   - `AddFavoriteDeckModal.tsx` (`image8`): modal centrado `max-w-xl`, banner com texto à esquerda e `X de 4 slots ocupados` à direita.
+   - `DeckCompositionModal.tsx` (`image9`): bloco de ícone azul no cabeçalho; **botão `Ver no Catálogo →`** em cada linha de carta navegando para `/comunidade/avaliacoes/:card_set_id`; selo `check_circle` no rodapé.
+4. **F003 — Avaliação de Cartas (`image10`–`image15`)**:
+   - `CardReviewsCatalogPage.tsx` (`image10`): grid vertical **4 colunas estilo Binder** (`aspect-[2.5/3.5]` no topo com badges flutuantes, `★ média (qtd)` + `(Sua: X.0)` / `Avaliar`, preço tabular e atalho `Ver Avaliações`).
+   - `CardReviewDetailPage.tsx` (`image11`–`image12`): ficha superior em 2 colunas (`lg:col-span-5` imagem grande + `lg:col-span-7` título, nota no topo direito, **grade 4 mini-cards** `TIPO`, `COR`, `PODER`, `CUSTO`, bloco `Valor Unitário`); bloco `Avaliações da Comunidade` com card cinza esquerdo (`4.9` + `Sua nota` + link `Editar Minha Avaliação`), histograma em fundo branco à direita e cards de comentário com pílula `✓ Compra Verificada`.
+   - `ReviewFormModal.tsx` (`image13`–`image15`): 3 blocos internos empilhados — (1) miniatura `aspect-[2.5/3.5]` + dados/preço da carta, (2) card resumo `X.X de 5.0` da comunidade, (3) caixa centralizada com 5 estrelas grandes, legenda dinâmica, data/tag `Editável` no modo edição e comentário opcional; rodapé com `Cancelar` à esquerda e CTA à direita.
+5. **F004 + `adm / F001` — Aberturas de One Piece (`image16`–`image19`)**:
+   - `FavoriteOpeningsPage.tsx` (`image16`): contagem `X amigos também escolheram` no banner superior; busca full-width na linha 1 e chips `rounded-full` na linha 2; cards com badge `★ SUA PREFERIDA`/`#N NO RANKING` top-left e `Op. XX` top-right, título `Op. XX — Nome`, linha de votos + amigos e ícone `visibility` para detalhes; sidebar Top 5 com `Total de Votos Ativos` alinhado esquerda/direita, barra de progresso entre título e subtítulo e ícone `lock` na nota de privacidade.
+   - `OpeningDetailsModal.tsx` (`image17`): tag `Reprodução Oficial • Modo Foco` no topo, hero com texto no canto inferior esquerdo e CTAs no canto inferior direito, e 3 cards inferiores com ícones e valores em `text-ocean-blue`.
+   - `AdminOpeningsPage.tsx` & `AdminOpeningFormModal.tsx` (`image18`–`image19`): cabeçalho limpo sobre `bg-surface` (`Início > Mídia & Catálogo > Aberturas de One Piece`, título `Aberturas`), controle segmentado com badges internos de contagem, subtítulo na coluna nome + rodapé `Exibindo 1-N de N aberturas`, e modal com ícone quadrado no cabeçalho + ícone `image` na prévia vazia.

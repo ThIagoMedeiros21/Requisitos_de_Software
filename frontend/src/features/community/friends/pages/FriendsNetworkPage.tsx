@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommunitySubNav } from '../../../../components/layout/CommunitySubNav';
 import { Icon } from '../../../../components/ui/Icon';
@@ -19,6 +19,7 @@ export function FriendsNetworkPage() {
   const filtro = useProfileUiStore((estado) => estado.filtroAmigosRede);
   const definirFiltro = useProfileUiStore((estado) => estado.definirFiltroAmigosRede);
   const definirAbaAtiva = useProfileUiStore((estado) => estado.definirAbaAtiva);
+  const [ordenacao, definirOrdenacao] = useState<'recentes' | 'alfabetica'>('recentes');
 
   useEffect(() => {
     definirAbaAtiva('rede-amigos');
@@ -31,16 +32,24 @@ export function FriendsNetworkPage() {
   ];
 
   const termo = filtro.trim().replace(/^@/, '').toLowerCase();
-  const amigosFiltrados = rede.amigos.filter((amigo) => {
-    if (!termo) {
-      return true;
-    }
-    return (
-      amigo.apelido.toLowerCase().includes(termo) ||
-      amigo.usuario.toLowerCase().includes(termo) ||
-      (amigo.cidade?.toLowerCase().includes(termo) ?? false)
-    );
-  });
+  const amigosFiltrados = rede.amigos
+    .filter((amigo) => {
+      if (!termo) {
+        return true;
+      }
+      return (
+        amigo.apelido.toLowerCase().includes(termo) ||
+        amigo.usuario.toLowerCase().includes(termo) ||
+        (amigo.cidade?.toLowerCase().includes(termo) ?? false)
+      );
+    })
+    .slice()
+    .sort((a, b) => {
+      if (ordenacao === 'alfabetica') {
+        return a.apelido.localeCompare(b.apelido, 'pt-BR', { sensitivity: 'base' });
+      }
+      return 0;
+    });
 
   return (
     <div className="mx-auto max-w-7xl space-y-space-lg px-margin py-space-lg md:px-margin-lg">
@@ -73,8 +82,8 @@ export function FriendsNetworkPage() {
           })}
         </div>
 
-        <div className="flex w-full items-center gap-3 lg:w-auto">
-          <div className="relative flex-1 sm:w-64">
+        <div className="flex w-full flex-wrap items-center gap-3 lg:w-auto">
+          <div className="relative flex-1 sm:w-56">
             <Icon
               nome="search"
               className="pointer-events-none absolute top-2.5 left-3 text-[18px] text-secondary"
@@ -91,6 +100,22 @@ export function FriendsNetworkPage() {
               className="w-full rounded-lg bg-surface-container-low py-1.5 pr-3 pl-9 font-body-sm text-body-sm text-deep-navy transition-all outline-none placeholder:text-outline focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue"
             />
           </div>
+
+          <label htmlFor="friend-sort-order" className="sr-only">
+            Ordenar amigos
+          </label>
+          <select
+            id="friend-sort-order"
+            aria-label="Ordenar amigos"
+            value={ordenacao}
+            onChange={(evento) =>
+              definirOrdenacao(evento.target.value as 'recentes' | 'alfabetica')
+            }
+            className="rounded-lg bg-surface-container-low px-3 py-1.5 font-label-sm text-label-sm font-medium text-deep-navy ring-1 ring-steel-border/60 outline-none focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue"
+          >
+            <option value="recentes">Mais Recentes</option>
+            <option value="alfabetica">Alfabética A–Z</option>
+          </select>
 
           <Link
             to="/comunidade/colecionadores"

@@ -71,51 +71,112 @@ export function CardReviewDetailPage() {
         </Link>
       </div>
 
-      {/* Ficha da Carta (P11) */}
-      <section className="flex flex-col gap-space-lg rounded-2xl border border-ice-border/60 bg-pure-white p-space-lg shadow-sm md:flex-row md:items-center">
-        <div className="flex aspect-[2.5/3.5] w-40 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-deep-navy text-center font-headline-sm text-sm text-pure-white shadow-sm">
-          {exibirImagem ? (
-            <img
-              src={carta.card_image!}
-              alt={carta.card_name}
-              onError={() => definirImagemFalhou(true)}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span>{carta.card_set_id}</span>
-          )}
-        </div>
-
-        <div className="flex-1 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded bg-deep-navy px-2.5 py-0.5 font-label-sm text-xs font-bold text-pure-white uppercase">
+      {/* Ficha da Carta (P11 — 2 colunas fiéis à image11) */}
+      <section className="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
+        <div className="flex items-center justify-center rounded-2xl border border-ice-border/60 bg-pure-white p-space-lg shadow-sm lg:col-span-5">
+          <div className="relative aspect-[2.5/3.5] w-full max-w-xs overflow-hidden rounded-xl bg-deep-navy shadow-md">
+            {exibirImagem ? (
+              <img
+                src={carta.card_image!}
+                alt={carta.card_name}
+                onError={() => definirImagemFalhou(true)}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-pure-white">
+                <span className="font-mono text-base font-bold tracking-wider text-sky-tint">
+                  {carta.card_set_id}
+                </span>
+                <span className="mt-1 font-headline-sm text-sm text-pure-white/90">
+                  {carta.card_name}
+                </span>
+              </div>
+            )}
+            <span className="absolute top-3 left-3 rounded bg-deep-navy/95 px-2.5 py-0.5 font-label-sm text-xs font-bold text-pure-white uppercase shadow-sm">
               {carta.rarity}
             </span>
-            <span className="rounded bg-sky-tint px-2.5 py-0.5 font-mono text-xs font-bold text-ocean-blue">
-              {carta.card_set_id}
-            </span>
-            <span className="rounded bg-surface-container px-2.5 py-0.5 font-label-sm text-xs text-secondary">
-              {carta.card_color}
-              {carta.card_type ? ` • ${carta.card_type}` : ''}
+            <span className="absolute top-3 right-3 rounded bg-pure-white/95 px-2.5 py-0.5 font-label-sm text-xs font-semibold text-ocean-blue shadow-sm">
+              {carta.set_id}
             </span>
           </div>
+        </div>
 
-          <h1 className="font-headline-xl text-headline-lg text-deep-navy">{carta.card_name}</h1>
+        <div className="flex flex-col justify-between gap-space-md rounded-2xl border border-ice-border/60 bg-pure-white p-space-lg shadow-sm lg:col-span-7">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded bg-sky-tint px-2.5 py-0.5 font-mono text-xs font-bold text-ocean-blue">
+                  {carta.card_set_id}
+                </span>
+                <span className="font-body-sm text-body-sm text-text-muted">
+                  {carta.set_name ?? carta.set_id}
+                </span>
+              </div>
 
-          <p className="font-body-md text-body-md text-text-muted">
-            Coleção: <strong className="text-deep-navy">{carta.set_name ?? carta.set_id}</strong>
-            {carta.card_cost ? ` • Custo ${carta.card_cost}` : ''}
-            {carta.card_power ? ` • Poder ${carta.card_power}` : ''}
-          </p>
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-3 py-1 font-tabular-stat text-sm font-bold text-deep-navy">
+                <Icon nome="star" preenchido className="text-[16px] text-ocean-blue" />
+                <span>{resumo.media.toFixed(1)}</span>
+                <span className="font-body-sm text-xs font-normal text-text-muted">
+                  ({resumo.quantidadeValida})
+                </span>
+              </span>
+            </div>
 
-          <p className="font-tabular-price text-xl text-deep-navy">
-            {formatarPreco(carta.market_price)}{' '}
-            <span className="font-body-sm text-xs font-normal text-secondary">• Preço de Mercado</span>
-          </p>
+            <h1 className="font-headline-xl text-headline-xl text-deep-navy">{carta.card_name}</h1>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="rounded-lg bg-surface-container-low p-3">
+                <span className="block font-label-sm text-[10px] font-bold tracking-wider text-secondary uppercase">
+                  TIPO
+                </span>
+                <span className="mt-0.5 block font-headline-sm text-sm text-deep-navy">
+                  {carta.card_type ?? '—'}
+                </span>
+              </div>
+              <div className="rounded-lg bg-surface-container-low p-3">
+                <span className="block font-label-sm text-[10px] font-bold tracking-wider text-secondary uppercase">
+                  COR
+                </span>
+                <span className="mt-0.5 block font-headline-sm text-sm text-deep-navy">
+                  {carta.card_color}
+                </span>
+              </div>
+              <div className="rounded-lg bg-surface-container-low p-3">
+                <span className="block font-label-sm text-[10px] font-bold tracking-wider text-secondary uppercase">
+                  PODER
+                </span>
+                <span className="mt-0.5 block font-headline-sm text-sm text-deep-navy">
+                  {carta.card_power ?? '—'}
+                </span>
+              </div>
+              <div className="rounded-lg bg-surface-container-low p-3">
+                <span className="block font-label-sm text-[10px] font-bold tracking-wider text-secondary uppercase">
+                  CUSTO
+                </span>
+                <span className="mt-0.5 block font-headline-sm text-sm text-deep-navy">
+                  {carta.card_cost ?? '—'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ice-border bg-surface-container-low/60 p-4">
+            <div>
+              <span className="block font-label-sm text-xs font-semibold tracking-wider text-secondary uppercase">
+                Valor Unitário
+              </span>
+              <p className="mt-0.5 font-tabular-price text-2xl font-extrabold text-deep-navy">
+                {formatarPreco(carta.market_price)}
+              </p>
+            </div>
+            <span className="rounded-full bg-sky-tint px-3 py-1 font-label-sm text-xs font-semibold text-ocean-blue">
+              Preço Médio de Mercado
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* Avaliações da Comunidade (P12) */}
+      {/* Avaliações da Comunidade (P12 — image12) */}
       <section className="space-y-space-lg rounded-2xl border border-ice-border/60 bg-pure-white p-space-lg shadow-sm">
         <div className="flex flex-col justify-between gap-space-md sm:flex-row sm:items-center">
           <div>
@@ -144,8 +205,8 @@ export function CardReviewDetailPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-space-lg rounded-xl bg-surface-container-low/60 p-space-lg md:grid-cols-12">
-          <div className="flex flex-col items-center justify-center space-y-2 text-center md:col-span-4">
+        <div className="grid grid-cols-1 items-center gap-space-lg md:grid-cols-12">
+          <div className="flex flex-col items-center justify-center space-y-2 rounded-xl bg-surface-container-low p-5 text-center md:col-span-4">
             <span className="font-display text-5xl font-extrabold text-deep-navy">
               {resumo.media.toFixed(1)}
             </span>
@@ -158,13 +219,22 @@ export function CardReviewDetailPage() {
               </strong>
             </p>
             {temMinha && (
-              <span className="rounded-full bg-sky-tint px-3 py-0.5 font-label-sm text-xs font-semibold text-ocean-blue">
-                Sua nota: {minhaAvaliacao!.nota}.0 ★
-              </span>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1 font-label-sm text-xs">
+                <span className="font-semibold text-deep-navy">
+                  • Sua nota: {minhaAvaliacao!.nota}.0
+                </span>
+                <button
+                  type="button"
+                  onClick={() => abrirModal(carta.produtoId)}
+                  className="font-semibold text-ocean-blue underline underline-offset-2 transition-colors hover:text-deep-navy"
+                >
+                  Editar Minha Avaliação
+                </button>
+              </div>
             )}
           </div>
 
-          <div className="flex flex-col justify-center md:col-span-8">
+          <div className="flex flex-col justify-center bg-pure-white md:col-span-8">
             <RatingDistributionBars
               distribuicao={resumo.distribuicao}
               totalValido={resumo.quantidadeValida}
@@ -181,7 +251,7 @@ export function CardReviewDetailPage() {
             {avaliacoes.map((item) => (
               <li
                 key={item.id}
-                className="space-y-2 rounded-xl border border-ice-border bg-surface-container-lowest p-4"
+                className="space-y-2 rounded-xl border border-ice-border bg-surface-container-low/50 p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">

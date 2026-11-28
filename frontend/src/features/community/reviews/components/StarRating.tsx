@@ -15,6 +15,7 @@ interface StarRatingProps {
   aoSelecionar?: (nota: number) => void;
   tamanho?: 'sm' | 'md' | 'lg';
   mostrarLegenda?: boolean;
+  centralizado?: boolean;
 }
 
 export function StarRating({
@@ -23,6 +24,7 @@ export function StarRating({
   aoSelecionar,
   tamanho = 'md',
   mostrarLegenda = false,
+  centralizado = false,
 }: StarRatingProps) {
   const notaHover = useReviewsUiStore((estado) => estado.notaHover);
   const definirNotaHover = useReviewsUiStore((estado) => estado.definirNotaHover);
@@ -53,7 +55,7 @@ export function StarRating({
   }
 
   return (
-    <div className="space-y-1.5">
+    <div className={`space-y-1.5 ${centralizado ? 'flex flex-col items-center text-center' : ''}`}>
       <div
         role="group"
         aria-label="Selecionar nota de 1 a 5 estrelas"

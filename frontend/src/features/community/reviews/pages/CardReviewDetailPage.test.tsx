@@ -170,9 +170,11 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
     const user = userEvent.setup();
     renderizar('/comunidade/avaliacoes/OP01-001');
 
-    // Estado inicial sem avaliações (média 0.0 — RN004)
+    // Estado inicial sem avaliações (média 0.0 — RN004) + ficha P11 em 2 colunas
     expect(await screen.findByRole('heading', { name: 'Roronoa Zoro' })).toBeInTheDocument();
-    expect(screen.getByText('0.0')).toBeInTheDocument();
+    expect(screen.getAllByText('0.0').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('TIPO')).toBeInTheDocument();
+    expect(screen.getByText('Valor Unitário')).toBeInTheDocument();
     expect(
       screen.getByText('Esta carta ainda não possui avaliações da comunidade.'),
     ).toBeInTheDocument();
@@ -192,7 +194,7 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
     await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(chamadasAvaliar).toBe(0);
-    expect(screen.getByText('0.0')).toBeInTheDocument();
+    expect(screen.getAllByText('0.0').length).toBeGreaterThanOrEqual(2);
 
     // Reabre modal, seleciona 5 estrelas e salva com sucesso (RN006: Compra Verificada)
     await user.click(screen.getByRole('button', { name: /Avaliar Carta/i }));
@@ -203,7 +205,7 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
 
     expect(await screen.findByText('Excelente para torneio!')).toBeInTheDocument();
     expect(screen.getByText('✓ Compra Verificada')).toBeInTheDocument();
-    expect(screen.getByText('5.0')).toBeInTheDocument();
+    expect(screen.getAllByText('5.0').length).toBeGreaterThanOrEqual(2);
     expect(chamadasAvaliar).toBe(1);
 
     // Expande painel de pedidos e simula reembolso (RN005: invalidação síncrona + recálculo 0.0)
@@ -214,7 +216,7 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
     expect(
       await screen.findByText('Esta carta ainda não possui avaliações da comunidade.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('0.0')).toBeInTheDocument();
+    expect(screen.getAllByText('0.0').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Reembolsado')).toBeInTheDocument();
   });
 

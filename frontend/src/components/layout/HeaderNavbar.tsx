@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { sair, useAutenticacao } from '../../features/auth/api/authApi';
 import { useToastStore } from '../../stores/useToastStore';
 import { Icon } from '../ui/Icon';
@@ -8,11 +8,20 @@ export function HeaderNavbar() {
   const { autenticado, usuario, autorizacoesDe } = useAutenticacao();
   const publicar = useToastStore((estado) => estado.publicar);
   const navegar = useNavigate();
+  const { pathname } = useLocation();
   const [gavetaAberta, definirGavetaAberta] = useState(false);
 
-  const podeBuscarPerfil = Boolean(autorizacoesDe('perfilComunitario')?.buscar);
-  const podeBuscarAmizade = Boolean(autorizacoesDe('amizade')?.buscar);
   const podeAdministrarAberturas = Boolean(autorizacoesDe('abertura')?.incluir);
+
+  const emAdmAberturas = pathname.startsWith('/adm/aberturas');
+  const emCatalogo = pathname.startsWith('/comunidade/avaliacoes');
+  const emDecks = pathname.startsWith('/comunidade/decks-favoritos');
+  const emComunidade = !emAdmAberturas && !emCatalogo && !emDecks;
+
+  const classeItemNav = (ativo: boolean) =>
+    ativo
+      ? 'relative rounded-lg bg-primary px-3 py-1.5 font-label-md text-label-md font-bold text-pure-white no-underline shadow-sm transition-colors'
+      : 'rounded-lg px-3 py-1.5 font-label-md text-label-md text-on-surface-variant no-underline transition-colors hover:bg-surface-container-low hover:text-on-surface';
 
   async function aoSair() {
     definirGavetaAberta(false);
@@ -36,72 +45,59 @@ export function HeaderNavbar() {
               </button>
             )}
 
-            <Link
-              to="/"
-              className="navbar-brand flex items-center gap-space-xs font-headline-md text-headline-md tracking-tight text-primary no-underline"
-            >
-              <Icon nome="style" className="text-[26px] text-ocean-blue" />
-              <span>
-                TCG<span className="font-extrabold text-ocean-blue">Hub</span>
-              </span>
-            </Link>
+            <div className="flex items-center gap-2.5">
+              <Link
+                to="/"
+                className="navbar-brand flex items-center gap-space-xs font-headline-md text-headline-md tracking-tight text-primary no-underline"
+              >
+                <Icon nome="style" className="text-[26px] text-ocean-blue" />
+                <span>
+                  TCG<span className="font-extrabold text-ocean-blue">Hub</span>
+                </span>
+              </Link>
+              {autenticado && emAdmAberturas && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-sky-tint px-2.5 py-0.5 font-label-sm text-[11px] font-semibold text-ocean-blue">
+                  <span className="h-1.5 w-1.5 rounded-full bg-ocean-blue" />
+                  <span>Admin • Produção</span>
+                </span>
+              )}
+            </div>
 
             {autenticado && (
               <nav
                 aria-label="Navegação principal"
                 className="hidden items-center gap-space-sm lg:flex"
               >
-                <button
-                  type="button"
-                  onClick={() => publicar('info', 'Catálogo disponível em breve.')}
-                  className="rounded-lg px-3 py-1.5 font-label-md text-label-md text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface"
-                >
-                  Catálogo
-                </button>
-                <Link
-                  to="/comunidade/decks-favoritos"
-                  className="rounded-lg px-3 py-1.5 font-label-md text-label-md text-on-surface-variant no-underline transition-colors hover:bg-surface-container-low hover:text-on-surface"
-                >
-                  Decks
-                </Link>
                 <Link
                   to="/comunidade/avaliacoes"
-                  className="rounded-lg px-3 py-1.5 font-label-md text-label-md text-on-surface-variant no-underline transition-colors hover:bg-surface-container-low hover:text-on-surface"
+                  aria-current={emCatalogo ? 'page' : undefined}
+                  className={classeItemNav(emCatalogo)}
                 >
-                  Avaliações
+                  Catálogo
+                  {emCatalogo && (
+                    <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
+                  )}
+                </Link>
+                <Link
+                  to="/comunidade/decks-favoritos"
+                  aria-current={emDecks ? 'page' : undefined}
+                  className={classeItemNav(emDecks)}
+                >
+                  Decks
+                  {emDecks && (
+                    <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
+                  )}
                 </Link>
                 <Link
                   to="/comunidade/perfil"
-                  aria-current="page"
-                  className="relative rounded-lg bg-primary px-3 py-1.5 font-label-md text-label-md font-bold text-pure-white no-underline shadow-sm transition-colors"
+                  aria-current={emComunidade ? 'page' : undefined}
+                  className={classeItemNav(emComunidade)}
                 >
                   Comunidade
-                  <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
+                  {emComunidade && (
+                    <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
+                  )}
                 </Link>
-                {podeBuscarPerfil && (
-                  <Link
-                    to="/comunidade/perfil"
-                    className="rounded-lg px-3 py-1.5 font-label-md text-label-md text-on-surface-variant no-underline transition-colors hover:bg-surface-container-low hover:text-on-surface"
-                  >
-                    Meu Perfil
-                  </Link>
-                )}
-                {podeBuscarAmizade && (
-                  <Link
-                    to="/comunidade/amigos"
-                    className="rounded-lg px-3 py-1.5 font-label-md text-label-md text-on-surface-variant no-underline transition-colors hover:bg-surface-container-low hover:text-on-surface"
-                  >
-                    Amigos
-                  </Link>
-                )}
-                {podeAdministrarAberturas && (
-                  <Link
-                    to="/adm/aberturas"
-                    className="rounded-lg bg-sky-tint px-3 py-1.5 font-label-md text-label-md font-semibold text-ocean-blue no-underline transition-colors hover:bg-ocean-blue hover:text-pure-white"
-                  >
-                    Aberturas (Adm)
-                  </Link>
-                )}
                 <button
                   type="button"
                   onClick={() => publicar('info', 'Wishlist disponível em breve.')}
@@ -109,6 +105,22 @@ export function HeaderNavbar() {
                 >
                   Wishlist
                 </button>
+                {podeAdministrarAberturas && (
+                  <Link
+                    to="/adm/aberturas"
+                    aria-current={emAdmAberturas ? 'page' : undefined}
+                    className={
+                      emAdmAberturas
+                        ? 'relative rounded-lg bg-primary px-3 py-1.5 font-label-md text-label-md font-bold text-pure-white no-underline shadow-sm transition-colors'
+                        : 'rounded-lg bg-sky-tint px-3 py-1.5 font-label-md text-label-md font-semibold text-ocean-blue no-underline transition-colors hover:bg-ocean-blue hover:text-pure-white'
+                    }
+                  >
+                    Aberturas (Adm)
+                    {emAdmAberturas && (
+                      <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
+                    )}
+                  </Link>
+                )}
               </nav>
             )}
           </div>

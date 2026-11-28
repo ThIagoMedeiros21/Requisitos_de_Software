@@ -95,17 +95,16 @@ export function AdminOpeningsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-space-lg px-margin py-space-lg md:px-margin-lg">
-      <div className="flex flex-col justify-between gap-space-md rounded-2xl border border-ice-border/60 bg-pure-white p-space-lg shadow-sm sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-space-md sm:flex-row sm:items-end">
         <div className="space-y-1">
-          <p className="font-label-sm text-label-sm text-secondary">
-            Início &gt; Mídia &amp; Catálogo &gt; Aberturas de One Piece
-          </p>
-          <div className="flex items-center gap-2">
-            <Icon nome="admin_panel_settings" className="text-[26px] text-ocean-blue" />
-            <h1 className="font-headline-lg text-headline-lg text-deep-navy">
-              Gestão de Aberturas
-            </h1>
-          </div>
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 font-label-sm text-label-sm text-secondary"
+          >
+            <Icon nome="home" className="text-[15px] text-ocean-blue" />
+            <span>Início &gt; Mídia &amp; Catálogo &gt; Aberturas de One Piece</span>
+          </nav>
+          <h1 className="font-headline-xl text-headline-xl text-deep-navy">Aberturas</h1>
           <p className="font-body-sm text-body-sm text-text-muted">
             Gerenciamento do catálogo oficial de temas musicais de One Piece (AnimeThemes)
           </p>
@@ -114,7 +113,7 @@ export function AdminOpeningsPage() {
         <button
           type="button"
           onClick={abrirNova}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-ocean-blue px-4 py-2.5 font-label-md text-label-md font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy"
+          className="inline-flex items-center gap-1.5 self-start rounded-xl bg-ocean-blue px-4 py-2.5 font-label-md text-label-md font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy sm:self-auto"
         >
           <Icon nome="add" className="text-[18px]" />
           <span>+ Cadastrar abertura</span>
@@ -122,7 +121,7 @@ export function AdminOpeningsPage() {
       </div>
 
       <section className="flex flex-col justify-between gap-4 rounded-xl border border-ice-border/60 bg-pure-white p-4 shadow-sm lg:flex-row lg:items-center">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-surface-container-low p-1">
           {abasStatus.map((aba) => {
             const ativa = status === aba.chave;
             return (
@@ -130,13 +129,22 @@ export function AdminOpeningsPage() {
                 key={aba.chave}
                 type="button"
                 onClick={() => definirStatus(aba.chave)}
-                className={`rounded-lg px-3.5 py-1.5 font-label-sm text-label-sm transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-label-sm text-label-sm transition-colors ${
                   ativa
-                    ? 'bg-deep-navy font-semibold text-pure-white shadow-sm'
-                    : 'bg-surface-container-low text-secondary hover:bg-sky-tint hover:text-deep-navy'
+                    ? 'bg-pure-white font-semibold text-deep-navy shadow-sm'
+                    : 'text-secondary hover:text-deep-navy'
                 }`}
               >
-                {aba.rotulo} ({aba.total})
+                <span>{aba.rotulo}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                    ativa
+                      ? 'bg-sky-tint text-ocean-blue'
+                      : 'bg-surface-container text-secondary'
+                  }`}
+                >
+                  {aba.total}
+                </span>
               </button>
             );
           })}
@@ -204,14 +212,19 @@ export function AdminOpeningsPage() {
                     <td className="px-4 py-3 font-tabular-stat text-tabular-stat text-ocean-blue">
                       #{String(item.numero).padStart(2, '0')}
                     </td>
-                    <td className="px-4 py-3 font-headline-sm text-sm text-deep-navy">
-                      {item.nome}
+                    <td className="px-4 py-3">
+                      <span className="block font-headline-sm text-sm text-deep-navy">
+                        {item.nome}
+                      </span>
+                      <span className="block font-body-sm text-[11px] text-secondary">
+                        Canônica One Piece
+                      </span>
                     </td>
                     <td className="px-4 py-3 font-body-sm text-body-sm text-text-muted">
                       {item.artista}
                     </td>
                     <td className="px-4 py-3 font-body-sm text-body-sm text-text-muted">
-                      {item.episodios}
+                      Ep. {item.episodios}
                     </td>
                     <td className="px-4 py-3 font-tabular-stat text-tabular-stat text-deep-navy">
                       <span className="inline-flex items-center gap-1">
@@ -262,6 +275,12 @@ export function AdminOpeningsPage() {
                 ))}
               </tbody>
             </table>
+            <div className="flex items-center justify-between border-t border-ice-border bg-surface-container-low/40 px-4 py-3 font-body-sm text-xs text-secondary">
+              <span>
+                Exibindo 1-{itens.length} de {dados?.total ?? itens.length} aberturas
+              </span>
+              <span>Catálogo Oficial • AnimeThemes</span>
+            </div>
           </div>
         )}
       </section>

@@ -11,6 +11,18 @@ interface FormularioAvaliacao {
   comentario: string;
 }
 
+function formatarPreco(valor: number): string {
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatarData(iso: string): string {
+  const data = new Date(iso);
+  if (Number.isNaN(data.getTime())) {
+    return iso;
+  }
+  return data.toLocaleDateString('pt-BR');
+}
+
 interface ReviewFormModalProps {
   carta: CartaAvaliacaoBaseDto;
   mediaComunidade: number;
@@ -32,6 +44,7 @@ export function ReviewFormModal({
   const produtoModalAberto = useReviewsUiStore((estado) => estado.produtoModalAberto);
   const fecharModal = useReviewsUiStore((estado) => estado.fecharModalAvaliacao);
   const [erroNota, definirErroNota] = useState<string | null>(null);
+  const [imagemFalhou, definirImagemFalhou] = useState(false);
 
   const salvar = useSalvarAvaliacao(carta.produtoId);
   const abertoParaEstaCarta = modalAberto && produtoModalAberto === carta.produtoId;
@@ -124,23 +137,59 @@ export function ReviewFormModal({
         </div>
 
         <form onSubmit={handleSubmit(aoSubmeter)} noValidate className="space-y-space-md p-space-lg">
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-3.5">
-            <div>
-              <span className="block font-headline-sm text-sm text-deep-navy">
+          {/* Bloco 1: Resumo da Carta */}
+          <div className="flex items-center gap-3.5 rounded-xl border border-ice-border bg-pure-white p-3.5 shadow-xs">
+            <div className="flex aspect-[2.5/3.5] w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-deep-navy text-center font-mono text-[10px] font-bold text-pure-white">
+              {carta.card_image && !imagemFalhou ? (
+                <img
+                  src={carta.card_image}
+                  alt={carta.card_name}
+                  onError={() => definirImagemFalhou(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span>{carta.card_set_id}</span>
+              )}
+            </div>
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <p className="font-mono text-xs font-semibold text-ocean-blue">
+                {carta.card_set_id} • {carta.card_color}
+              </p>
+              <h3 className="truncate font-headline-sm text-base text-deep-navy">
                 {carta.card_name}
-              </span>
-              <span className="block font-body-sm text-xs text-text-muted">
-                {carta.set_name ?? carta.set_id} • {carta.rarity}
-              </span>
+              </h3>
+              <p className="font-body-sm text-xs text-text-muted">
+                Preço Médio de Mercado:{' '}
+                <strong className="font-tabular-price text-deep-navy">
+                  {formatarPreco(carta.market_price)}
+                </strong>
+              </p>
             </div>
-            <div className="text-right">
-              <span className="block font-tabular-stat text-sm text-ocean-blue">
-                ★ {mediaComunidade.toFixed(1)}
-              </span>
-              <span className="block font-body-sm text-[11px] text-secondary">
-                {quantidadeValida} {quantidadeValida === 1 ? 'avaliação válida' : 'avaliações válidas'}
-              </span>
+          </div>
+
+          {/* Bloco 2: Resumo da Comunidade */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ice-border bg-surface-container-low/60 p-3.5">
+            <div className="flex items-center gap-3">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-ice-border bg-pure-white px-3 py-2 text-center shadow-xs">
+                <span className="font-tabular-stat text-xl font-extrabold text-deep-navy">
+                  {mediaComunidade.toFixed(1)}
+                </span>
+                <span className="font-label-sm text-[10px] text-secondary">de 5.0</span>
+              </div>
+              <div className="space-y-1">
+                <StarRating nota={mediaComunidade} somenteLeitura tamanho="sm" />
+                <p className="font-body-sm text-xs text-text-muted">
+                  <strong className="text-deep-navy">{quantidadeValida}</strong>{' '}
+                  {quantidadeValida === 1
+                    ? 'avaliação da comunidade'
+                    : 'avaliações da comunidade'}
+                </p>
+              </div>
             </div>
+
+            <span className="rounded bg-deep-navy px-2.5 py-1 font-label-sm text-[11px] font-bold text-pure-white uppercase">
+              {carta.rarity}
+            </span>
           </div>
 
           {!podeAvaliar && (
@@ -156,54 +205,70 @@ export function ReviewFormModal({
             </div>
           )}
 
-          {ehEdicao && (
-            <div className="flex items-center justify-between rounded-xl bg-status-positive-bg px-3.5 py-2 font-label-sm text-label-sm text-status-positive-text">
-              <span className="inline-flex items-center gap-1 font-semibold">
-                <Icon nome="verified" preenchido className="text-[16px]" />
-                <span>✓ Compra Verificada • Avaliação Enviada</span>
-              </span>
-              <span className="font-bold">{minhaAvaliacao!.nota}.0 ★</span>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <span className="block font-label-md text-label-md font-semibold text-deep-navy">
-              Sua Avaliação *
-            </span>
-            <StarRating
-              nota={notaAtual}
-              tamanho="lg"
-              mostrarLegenda
-              aoSelecionar={(novaNota) => {
-                setValue('nota', novaNota, { shouldDirty: true });
-                definirErroNota(null);
-              }}
-            />
-            {erroNota && (
-              <p role="alert" className="font-body-sm text-body-sm font-semibold text-error">
-                {erroNota}
-              </p>
+          {/* Bloco 3: Avaliação Centralizada + Comentário */}
+          <div className="space-y-4 rounded-xl bg-surface-container-low/50 p-5">
+            {ehEdicao && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-status-positive-bg px-3.5 py-2 font-label-sm text-label-sm text-status-positive-text">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 font-semibold">
+                    <Icon nome="verified" preenchido className="text-[16px]" />
+                    <span>✓ Avaliação Enviada</span>
+                  </span>
+                  <span className="rounded-full bg-pure-white/80 px-2 py-0.5 text-[11px] font-bold text-ocean-blue">
+                    {minhaAvaliacao!.nota}.0 ★
+                  </span>
+                </div>
+                <span className="font-body-sm text-[11px] text-status-positive-text/90">
+                  Avaliado em {formatarData(minhaAvaliacao!.avaliadoEm)}
+                </span>
+              </div>
             )}
+
+            <div className="flex flex-col items-center space-y-2 text-center">
+              <span className="block font-label-md text-label-md font-semibold text-deep-navy">
+                Sua Avaliação *
+              </span>
+              <StarRating
+                nota={notaAtual}
+                tamanho="lg"
+                mostrarLegenda
+                centralizado
+                aoSelecionar={(novaNota) => {
+                  setValue('nota', novaNota, { shouldDirty: true });
+                  definirErroNota(null);
+                }}
+              />
+              {erroNota && (
+                <p role="alert" className="font-body-sm text-body-sm font-semibold text-error">
+                  {erroNota}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="avaliacao-comentario"
+                  className="block font-label-md text-label-md font-semibold text-deep-navy"
+                >
+                  Seu Comentário
+                </label>
+                <span className="font-label-sm text-xs font-medium text-secondary">
+                  {ehEdicao ? 'Editável' : 'Opcional'}
+                </span>
+              </div>
+              <textarea
+                id="avaliacao-comentario"
+                rows={3}
+                maxLength={1000}
+                placeholder="Compartilhe sua impressão sobre jogabilidade, arte ou custo-benefício..."
+                {...register('comentario')}
+                className="mt-1.5 w-full rounded-lg bg-pure-white px-3 py-2 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border outline-none focus:ring-2 focus:ring-ocean-blue"
+              />
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="avaliacao-comentario"
-              className="block font-label-md text-label-md font-semibold text-deep-navy"
-            >
-              Seu Comentário (opcional)
-            </label>
-            <textarea
-              id="avaliacao-comentario"
-              rows={3}
-              maxLength={1000}
-              placeholder="Compartilhe sua impressão sobre jogabilidade, arte ou custo-benefício..."
-              {...register('comentario')}
-              className="mt-1 w-full rounded-lg bg-surface-container-low px-3 py-2 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border outline-none focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue"
-            />
-          </div>
-
-          <div className="flex justify-end gap-space-sm border-t border-ice-border pt-space-md">
+          <div className="flex items-center justify-between gap-space-sm border-t border-ice-border pt-space-md">
             <button
               type="button"
               onClick={cancelar}

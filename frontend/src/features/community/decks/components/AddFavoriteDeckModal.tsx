@@ -63,7 +63,7 @@ export function AddFavoriteDeckModal({
       aria-labelledby="titulo-adicionar-deck-favorito"
       className="fixed inset-0 z-50 flex items-center justify-center bg-deep-navy/55 p-4 backdrop-blur-sm"
     >
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-ice-border bg-pure-white shadow-level-4">
+      <div className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-ice-border bg-pure-white shadow-level-4">
         <div className="flex items-start justify-between gap-space-sm border-b border-ice-border px-space-lg py-space-md">
           <div>
             <div className="flex items-center gap-space-xs">
@@ -91,7 +91,7 @@ export function AddFavoriteDeckModal({
 
         <div className="space-y-space-md overflow-y-auto p-space-lg">
           <div
-            className={`flex items-center justify-between gap-2 rounded-xl p-3 font-body-sm text-body-sm ${
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-xl p-3 font-body-sm text-body-sm ${
               limiteAtingido
                 ? 'bg-status-warning-bg text-status-warning-text'
                 : 'bg-status-positive-bg text-status-positive-text'
@@ -100,12 +100,11 @@ export function AddFavoriteDeckModal({
             <div className="flex items-center gap-2">
               <Icon nome={limiteAtingido ? 'warning' : 'info'} className="text-[18px]" />
               <span>
-                <strong>Limite oficial:</strong> máximo de {limite} decks favoritos •{' '}
-                {totalFavoritos} de {limite} slots ocupados
+                <strong>Limite oficial:</strong> máximo de {limite} decks favoritos.
               </span>
             </div>
-            <span className="rounded-full bg-pure-white/80 px-2.5 py-0.5 font-label-sm text-label-sm font-bold text-deep-navy">
-              {totalFavoritos}/{limite}
+            <span className="font-label-sm text-label-sm font-bold text-ocean-blue">
+              {totalFavoritos} de {limite} slots ocupados
             </span>
           </div>
 

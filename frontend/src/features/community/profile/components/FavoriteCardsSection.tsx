@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
 import { useToastStore } from '../../../../stores/useToastStore';
 import { useRemoverCartaFavorita } from '../api/profileQueries';
@@ -117,9 +118,9 @@ export function FavoriteCardsSection({ perfil }: { perfil: PerfilComunitarioVisa
               return (
                 <div
                   key={`slot-vazio-${indice}`}
-                  className="flex min-h-80 flex-col items-center justify-between rounded-xl border-2 border-dashed border-steel-border bg-pure-white/70 p-space-md text-center transition-colors hover:border-ocean-blue hover:bg-sky-tint/20"
+                  className="flex flex-col justify-between rounded-xl border border-ice-border/60 bg-pure-white p-space-sm shadow-sm transition-shadow hover:shadow-md"
                 >
-                  <div className="mt-8 flex flex-col items-center gap-space-xs">
+                  <div className="mb-space-sm flex aspect-[2.5/3.5] w-full flex-col items-center justify-center gap-space-xs rounded-lg border-2 border-dashed border-steel-border bg-surface-container-low/50 p-space-md text-center transition-colors hover:border-ocean-blue hover:bg-sky-tint/20">
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-tint text-ocean-blue shadow-sm">
                       <Icon nome="add" className="text-[24px]" />
                     </span>
@@ -130,13 +131,15 @@ export function FavoriteCardsSection({ perfil }: { perfil: PerfilComunitarioVisa
                       Toque para adicionar da coleção
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => abrirModalSlot(indice)}
-                    className="mt-4 w-full rounded-lg bg-ocean-blue px-3 py-2 font-label-sm text-label-sm font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy"
-                  >
-                    + Adicionar Carta
-                  </button>
+                  <div className="mt-auto pt-space-xs">
+                    <button
+                      type="button"
+                      onClick={() => abrirModalSlot(indice)}
+                      className="w-full rounded-lg bg-ocean-blue px-3 py-1.5 font-label-sm text-label-sm font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy"
+                    >
+                      + Adicionar Carta
+                    </button>
+                  </div>
                 </div>
               );
             }
@@ -232,15 +235,12 @@ export function FavoriteCardsSection({ perfil }: { perfil: PerfilComunitarioVisa
                   </div>
 
                   <div className="flex items-center gap-space-xs pt-space-xs">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        publicar('info', `Exibindo ${nome} (${codigo}) no catálogo.`)
-                      }
-                      className="flex-1 rounded-lg bg-surface-container-low py-1.5 text-center font-label-sm text-label-sm font-semibold text-ocean-blue transition-colors hover:bg-sky-tint"
+                    <Link
+                      to={`/comunidade/avaliacoes/${encodeURIComponent(codigo)}`}
+                      className="flex-1 rounded-lg bg-surface-container-low py-1.5 text-center font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:bg-sky-tint"
                     >
                       Ver no Catálogo
-                    </button>
+                    </Link>
                     <button
                       type="button"
                       title="Desejar Carta"

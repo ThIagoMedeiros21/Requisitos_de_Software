@@ -88,7 +88,10 @@ describe('LoginPage, RegisterPage e Roteamento Protegido', () => {
 
     expect(await screen.findByRole('heading', { name: 'LuffyBR' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Amigos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Catálogo' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Decks' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Comunidade' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Rede de Amigos' })).toBeInTheDocument();
   });
 
   it('cadastra nova conta em /cadastro, valida confirmação de senha e autentica automaticamente', async () => {

@@ -130,7 +130,8 @@ describe('AdminOpeningsPage e AdminOpeningFormModal (adm / F001)', () => {
     const user = userEvent.setup();
     renderizar('/adm/aberturas');
 
-    expect(await screen.findByRole('heading', { name: 'Gestão de Aberturas' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Aberturas' })).toBeInTheDocument();
+    expect(screen.getByText('Admin • Produção')).toBeInTheDocument();
     expect(await screen.findByText('We Are!')).toBeInTheDocument();
 
     // Cadastrar nova abertura

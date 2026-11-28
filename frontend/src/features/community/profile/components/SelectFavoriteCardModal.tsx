@@ -57,7 +57,7 @@ export function SelectFavoriteCardModal({ perfil }: { perfil: PerfilComunitarioV
       aria-labelledby="titulo-escolher-carta-favorita"
       className="fixed inset-0 z-50 flex items-center justify-center bg-deep-navy/60 p-4 backdrop-blur-sm"
     >
-      <div className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-ice-border bg-pure-white shadow-level-4">
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-ice-border bg-pure-white shadow-level-4">
         <div className="flex items-center justify-between border-b border-ice-border px-space-lg py-space-md">
           <div className="flex items-center gap-space-xs">
             <Icon nome="stars" className="text-[22px] text-ocean-blue" />
@@ -79,7 +79,7 @@ export function SelectFavoriteCardModal({ perfil }: { perfil: PerfilComunitarioV
         </div>
 
         <div className="space-y-space-md overflow-y-auto p-space-lg">
-          <div className="flex items-start gap-space-sm rounded-xl bg-sky-tint p-3 font-body-sm text-body-sm text-deep-navy">
+          <div className="flex items-start gap-space-sm rounded-xl border border-sky-tint bg-status-positive-bg p-3 font-body-sm text-body-sm text-deep-navy">
             <Icon nome="info" className="text-[20px] text-ocean-blue" />
             <div>
               <strong>Regra de Negócio (4 Slots Estritos):</strong> Selecione uma carta da sua
@@ -131,22 +131,24 @@ export function SelectFavoriteCardModal({ perfil }: { perfil: PerfilComunitarioV
                       className="flex items-center justify-between gap-space-sm rounded-xl border border-ice-border bg-surface-container-lowest p-3 transition-colors hover:bg-surface-container-low/50"
                     >
                       <div className="flex items-center gap-space-sm">
-                        <div className="flex h-12 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-deep-navy font-label-sm text-[10px] font-bold text-pure-white">
-                          {exibirImagem ? (
-                            <img
-                              src={urlImagem!}
-                              alt={nome}
-                              onError={() =>
-                                definirImagensComFalha((atual) => ({
-                                  ...atual,
-                                  [carta.cartaId]: true,
-                                }))
-                              }
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            codigo
-                          )}
+                        <div className="flex h-12 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-ice-border bg-pure-white p-0.5 shadow-sm">
+                          <div className="flex h-full w-full items-center justify-center overflow-hidden rounded bg-deep-navy font-label-sm text-[10px] font-bold text-pure-white">
+                            {exibirImagem ? (
+                              <img
+                                src={urlImagem!}
+                                alt={nome}
+                                onError={() =>
+                                  definirImagensComFalha((atual) => ({
+                                    ...atual,
+                                    [carta.cartaId]: true,
+                                  }))
+                                }
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              codigo
+                            )}
+                          </div>
                         </div>
                         <div>
                           <p className="font-headline-sm text-headline-sm text-deep-navy">{nome}</p>

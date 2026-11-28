@@ -56,6 +56,10 @@ export function FavoriteOpeningsPage() {
   ];
 
   const minha = dados.minhaPreferida;
+  const minhaNoCatalogo = minha
+    ? dados.aberturasAtivas.find((a) => a.id === minha.aberturaId) ?? null
+    : null;
+  const amigosMinhaPreferida = minhaNoCatalogo?.quantidadeAmigos ?? 0;
 
   return (
     <div className="mx-auto max-w-7xl space-y-space-xl px-margin py-space-lg md:px-margin-lg">
@@ -75,7 +79,16 @@ export function FavoriteOpeningsPage() {
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-label-sm text-label-sm font-bold text-ocean-blue uppercase">
-                    Abertura Escolhida
+                    ABERTURA ESCOLHIDA
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-0.5 font-label-sm text-xs font-medium text-secondary">
+                    <Icon nome="group" className="text-[14px] text-ocean-blue" />
+                    <span>
+                      {amigosMinhaPreferida}{' '}
+                      {amigosMinhaPreferida === 1
+                        ? 'amigo também escolheu'
+                        : 'amigos também escolheram'}
+                    </span>
                   </span>
                   {!minha.ativa && (
                     <span className="rounded-full border border-steel-border bg-status-warning-bg px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-status-warning-text">
@@ -154,8 +167,8 @@ export function FavoriteOpeningsPage() {
       <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
         {/* Catálogo de Aberturas Ativas */}
         <div className="space-y-space-md lg:col-span-8">
-          <div className="flex flex-col gap-3 rounded-xl border border-ice-border/60 bg-pure-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1">
+          <div className="space-y-3 rounded-xl border border-ice-border/60 bg-pure-white p-4 shadow-sm">
+            <div className="relative w-full">
               <Icon
                 nome="search"
                 className="pointer-events-none absolute top-2.5 left-3 text-[20px] text-secondary"
@@ -173,7 +186,7 @@ export function FavoriteOpeningsPage() {
               />
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {filtros.map((item) => {
                 const ativo = filtro === item.chave;
                 return (
@@ -181,7 +194,7 @@ export function FavoriteOpeningsPage() {
                     key={item.chave}
                     type="button"
                     onClick={() => definirFiltro(item.chave)}
-                    className={`rounded-lg px-3 py-1.5 font-label-sm text-label-sm transition-colors ${
+                    className={`rounded-full px-3.5 py-1.5 font-label-sm text-label-sm transition-colors ${
                       ativo
                         ? 'bg-deep-navy font-semibold text-pure-white shadow-sm'
                         : 'bg-surface-container-low text-secondary hover:bg-sky-tint hover:text-deep-navy'
@@ -200,82 +213,96 @@ export function FavoriteOpeningsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2">
-              {aberturasFiltradas.map((abertura) => (
-                <article
-                  key={abertura.id}
-                  className="flex flex-col justify-between overflow-hidden rounded-2xl border border-ice-border/60 bg-pure-white shadow-sm transition-shadow hover:shadow-md"
-                >
-                  <div>
-                    <div className="relative">
-                      <OpeningCover
-                        numero={abertura.numero}
-                        nome={abertura.nome}
-                        imagem={abertura.imagem}
-                        className="aspect-video w-full"
-                      />
-                      <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-                        <span className="rounded bg-deep-navy/90 px-2 py-0.5 font-label-sm text-[11px] font-bold text-pure-white uppercase">
+              {aberturasFiltradas.map((abertura) => {
+                const itemRanking = dados.ranking.itens.find((r) => r.aberturaId === abertura.id);
+                return (
+                  <article
+                    key={abertura.id}
+                    className="flex flex-col justify-between overflow-hidden rounded-2xl border border-ice-border/60 bg-pure-white shadow-sm transition-shadow hover:shadow-md"
+                  >
+                    <div>
+                      <div className="relative">
+                        <OpeningCover
+                          numero={abertura.numero}
+                          nome={abertura.nome}
+                          imagem={abertura.imagem}
+                          className="aspect-video w-full"
+                        />
+                        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+                          {abertura.ehMinhaPreferida && (
+                            <span className="rounded bg-cobalt-accent px-2 py-0.5 font-label-sm text-[11px] font-bold text-pure-white uppercase shadow-sm">
+                              ★ SUA PREFERIDA
+                            </span>
+                          )}
+                          {abertura.posicaoRanking && (
+                            <span className="rounded bg-pure-white/95 px-2 py-0.5 font-label-sm text-[11px] font-bold text-ocean-blue uppercase shadow-sm">
+                              #{abertura.posicaoRanking} NO RANKING
+                            </span>
+                          )}
+                        </div>
+                        <span className="absolute top-2.5 right-2.5 rounded bg-deep-navy/90 px-2 py-0.5 font-label-sm text-[11px] font-bold text-pure-white shadow-sm">
                           Op. {String(abertura.numero).padStart(2, '0')}
                         </span>
-                        {abertura.ehMinhaPreferida && (
-                          <span className="rounded bg-cobalt-accent px-2 py-0.5 font-label-sm text-[11px] font-bold text-pure-white uppercase">
-                            ★ Sua Preferida
+                      </div>
+
+                      <div className="space-y-1.5 p-4">
+                        <h2 className="font-headline-sm text-headline-sm text-deep-navy">
+                          Op. {String(abertura.numero).padStart(2, '0')} — {abertura.nome}
+                        </h2>
+                        <p className="font-body-sm text-body-sm text-text-muted">
+                          {abertura.artista} • Ep. {abertura.episodios}
+                        </p>
+                        <div className="flex items-center justify-between gap-2 pt-1 font-label-sm text-[12px] text-secondary">
+                          <span className="font-medium text-ocean-blue">
+                            {itemRanking
+                              ? `${itemRanking.quantidadeEscolhas} ${itemRanking.quantidadeEscolhas === 1 ? 'voto' : 'votos'}`
+                              : abertura.posicaoRanking
+                                ? `#${abertura.posicaoRanking} no Ranking`
+                                : 'Catálogo Oficial'}
                           </span>
-                        )}
-                        {abertura.posicaoRanking && (
-                          <span className="rounded bg-pure-white/95 px-2 py-0.5 font-label-sm text-[11px] font-bold text-ocean-blue shadow-sm">
-                            #{abertura.posicaoRanking} no Ranking
+                          <span className="inline-flex items-center gap-1">
+                            <Icon nome="group" className="text-[16px] text-ocean-blue" />
+                            <span>
+                              {abertura.quantidadeAmigos}{' '}
+                              {abertura.quantidadeAmigos === 1
+                                ? 'amigo escolheu'
+                                : 'amigos escolheram'}
+                            </span>
                           </span>
-                        )}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 p-4">
-                      <h2 className="font-headline-sm text-headline-sm text-deep-navy">
-                        {abertura.nome}
-                      </h2>
-                      <p className="font-body-sm text-body-sm text-text-muted">
-                        {abertura.artista} • Ep. {abertura.episodios}
-                      </p>
-                      <div className="flex items-center gap-2 pt-1 font-label-sm text-[12px] text-secondary">
-                        <Icon nome="group" className="text-[16px] text-ocean-blue" />
-                        <span>
-                          {abertura.quantidadeAmigos}{' '}
-                          {abertura.quantidadeAmigos === 1 ? 'amigo escolheu' : 'amigos escolheram'}
+                    <div className="flex items-center gap-2 border-t border-ice-border bg-surface-container-low/30 p-3">
+                      {abertura.ehMinhaPreferida ? (
+                        <span className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-sky-tint px-3 py-2 font-label-sm text-label-sm font-bold text-ocean-blue">
+                          <Icon nome="check_circle" preenchido className="text-[16px]" />
+                          <span>Ativa no Perfil</span>
                         </span>
-                      </div>
-                    </div>
-                  </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={escolher.isPending}
+                          onClick={() => escolher.mutate(abertura.id)}
+                          className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-ocean-blue px-3 py-2 font-label-sm text-label-sm font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy disabled:opacity-50"
+                        >
+                          <Icon nome="star" className="text-[16px]" />
+                          <span>Escolher como Preferida</span>
+                        </button>
+                      )}
 
-                  <div className="flex items-center gap-2 border-t border-ice-border bg-surface-container-low/30 p-3">
-                    {abertura.ehMinhaPreferida ? (
-                      <span className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-sky-tint px-3 py-2 font-label-sm text-label-sm font-bold text-ocean-blue">
-                        <Icon nome="check_circle" preenchido className="text-[16px]" />
-                        <span>Ativa no Perfil</span>
-                      </span>
-                    ) : (
                       <button
                         type="button"
-                        disabled={escolher.isPending}
-                        onClick={() => escolher.mutate(abertura.id)}
-                        className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-ocean-blue px-3 py-2 font-label-sm text-label-sm font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy disabled:opacity-50"
+                        onClick={() => abrirDetalhes(abertura.id)}
+                        aria-label={`Ver detalhes de ${abertura.nome}`}
+                        className="rounded-lg border border-ice-border bg-pure-white p-2 text-ocean-blue transition-colors hover:bg-sky-tint"
                       >
-                        <Icon nome="star" className="text-[16px]" />
-                        <span>Escolher como Preferida</span>
+                        <Icon nome="visibility" className="text-[18px]" />
                       </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => abrirDetalhes(abertura.id)}
-                      aria-label={`Ver detalhes de ${abertura.nome}`}
-                      className="rounded-lg border border-ice-border bg-pure-white p-2 text-ocean-blue transition-colors hover:bg-sky-tint"
-                    >
-                      <Icon nome="info" className="text-[18px]" />
-                    </button>
-                  </div>
-                </article>
-              ))}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>
@@ -294,11 +321,11 @@ export function FavoriteOpeningsPage() {
             <Icon nome="leaderboard" className="text-[24px] text-ocean-blue" />
           </div>
 
-          <div className="rounded-xl bg-surface-container-low p-3">
-            <span className="block font-label-sm text-[11px] text-secondary uppercase">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-surface-container-low px-4 py-3">
+            <span className="font-label-sm text-xs font-semibold text-secondary uppercase">
               Total de Votos Ativos
             </span>
-            <span className="font-headline-lg text-headline-lg text-deep-navy">
+            <span className="font-headline-lg text-2xl font-extrabold text-ocean-blue">
               {dados.ranking.totalEscolhas}
             </span>
           </div>
@@ -308,37 +335,20 @@ export function FavoriteOpeningsPage() {
               Nenhuma escolha registrada na comunidade ainda.
             </div>
           ) : (
-            <ol className="m-0 list-none space-y-3 p-0">
+            <ol className="m-0 list-none space-y-3.5 p-0">
               {dados.ranking.itens.map((item) => (
                 <li key={item.aberturaId} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => abrirDetalhes(item.aberturaId)}
-                      className="flex min-w-0 items-center gap-2 text-left transition-colors hover:text-ocean-blue"
+                      className="min-w-0 truncate text-left font-headline-sm text-sm text-deep-navy transition-colors hover:text-ocean-blue"
                     >
-                      <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-deep-navy font-label-sm text-[11px] font-bold text-pure-white">
-                        #{item.posicao}
-                      </span>
-                      <div className="min-w-0">
-                        <span className="block truncate font-headline-sm text-sm text-deep-navy">
-                          Op. {String(item.numero).padStart(2, '0')} — {item.nome}
-                        </span>
-                        <span className="block truncate font-body-sm text-[11px] text-text-muted">
-                          {item.artista}
-                        </span>
-                      </div>
+                      {item.posicao}. {item.nome}
                     </button>
-
-                    <div className="flex-shrink-0 text-right">
-                      <span className="block font-tabular-stat text-tabular-stat text-ocean-blue">
-                        {item.percentual.toFixed(1)}%
-                      </span>
-                      <span className="block font-body-sm text-[11px] text-text-muted">
-                        {item.quantidadeEscolhas}{' '}
-                        {item.quantidadeEscolhas === 1 ? 'voto' : 'votos'}
-                      </span>
-                    </div>
+                    <span className="flex-shrink-0 font-tabular-stat text-tabular-stat font-bold text-ocean-blue">
+                      {item.percentual.toFixed(1)}%
+                    </span>
                   </div>
 
                   <div className="h-2 w-full overflow-hidden rounded-full bg-surface-container">
@@ -347,13 +357,27 @@ export function FavoriteOpeningsPage() {
                       style={{ width: `${Math.min(100, Math.max(4, item.percentual))}%` }}
                     />
                   </div>
+
+                  <div className="flex items-center justify-between gap-2 font-body-sm text-[11px] text-text-muted">
+                    <span className="truncate">
+                      Op. {String(item.numero).padStart(2, '0')} • {item.artista}
+                    </span>
+                    <span className="flex-shrink-0 font-medium text-secondary">
+                      {item.quantidadeEscolhas}{' '}
+                      {item.quantidadeEscolhas === 1 ? 'voto' : 'votos'}
+                    </span>
+                  </div>
                 </li>
               ))}
             </ol>
           )}
 
-          <p className="rounded-xl bg-sky-tint/60 p-3 font-body-sm text-[11px] text-deep-navy">
-            Preferências com privacidade restrita somam no cálculo proporcional sem expor o usuário.
+          <p className="flex items-start gap-2 rounded-xl bg-sky-tint/60 p-3 font-body-sm text-[11px] text-deep-navy">
+            <Icon nome="lock" className="mt-0.5 flex-shrink-0 text-[15px] text-ocean-blue" />
+            <span>
+              Preferências com privacidade restrita somam no cálculo proporcional sem expor o
+              usuário.
+            </span>
           </p>
         </aside>
       </div>

@@ -117,18 +117,23 @@ export function AdminOpeningFormModal() {
     >
       <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-ice-border bg-pure-white shadow-level-4">
         <div className="flex items-start justify-between gap-2 border-b border-ice-border px-space-lg py-space-md">
-          <div>
-            <h2
-              id="titulo-form-abertura-admin"
-              className="font-headline-md text-headline-md text-deep-navy"
-            >
-              {emEdicao ? 'Editar abertura' : 'Cadastrar abertura'}
-            </h2>
-            <p className="mt-0.5 font-body-sm text-body-sm text-text-muted">
-              {emEdicao
-                ? 'Atualize os metadados oficiais AnimeThemes da abertura selecionada'
-                : 'Adicione uma nova música tema à base canônica de One Piece'}
-            </p>
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-sky-tint p-2 text-ocean-blue">
+              <Icon nome="library_music" className="text-[22px]" />
+            </span>
+            <div>
+              <h2
+                id="titulo-form-abertura-admin"
+                className="font-headline-md text-headline-md text-deep-navy"
+              >
+                {emEdicao ? 'Editar abertura' : 'Cadastrar abertura'}
+              </h2>
+              <p className="mt-0.5 font-body-sm text-body-sm text-text-muted">
+                {emEdicao
+                  ? 'Atualize os metadados oficiais AnimeThemes da abertura selecionada'
+                  : 'Adicione uma nova música tema à base canônica de One Piece'}
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -285,9 +290,12 @@ export function AdminOpeningFormModal() {
                   Não foi possível carregar a imagem informada.
                 </span>
               ) : (
-                <span className="font-body-sm text-body-sm text-text-muted">
-                  Prévia da imagem aparecerá aqui
-                </span>
+                <div className="flex flex-col items-center gap-1 text-text-muted">
+                  <Icon nome="image" className="text-[24px] text-secondary" />
+                  <span className="font-body-sm text-body-sm">
+                    Prévia da imagem aparecerá aqui
+                  </span>
+                </div>
               )}
             </div>
           </div>
@@ -342,9 +350,10 @@ export function AdminOpeningFormModal() {
             <button
               type="submit"
               disabled={pendente}
-              className="rounded-lg bg-ocean-blue px-5 py-2.5 font-label-md text-label-md font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-ocean-blue px-5 py-2.5 font-label-md text-label-md font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy disabled:opacity-50"
             >
-              {emEdicao ? 'Salvar alterações' : 'Cadastrar abertura'}
+              <Icon nome="check" className="text-[18px]" />
+              <span>{emEdicao ? 'Salvar alterações' : 'Cadastrar abertura'}</span>
             </button>
           </div>
         </form>

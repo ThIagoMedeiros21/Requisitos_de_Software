@@ -3,7 +3,6 @@ import {
   type AbaComunidade,
   useProfileUiStore,
 } from '../../features/community/profile/stores/useProfileUiStore';
-import { useToastStore } from '../../stores/useToastStore';
 import { Icon } from '../ui/Icon';
 
 interface CommunitySubNavProps {
@@ -18,7 +17,6 @@ export function CommunitySubNav({
   linkVoltarAmigos = false,
 }: CommunitySubNavProps) {
   const definirAbaAtiva = useProfileUiStore((estado) => estado.definirAbaAtiva);
-  const publicar = useToastStore((estado) => estado.publicar);
 
   const classeAba = (ativa: boolean) =>
     `flex flex-shrink-0 items-center gap-space-xs rounded-lg px-space-md py-2 font-label-md text-label-md no-underline transition-all ${
@@ -60,14 +58,14 @@ export function CommunitySubNav({
           <span>Avaliações</span>
         </Link>
 
-        <button
-          type="button"
-          onClick={() => publicar('info', 'Navegando para Minha Coleção...')}
+        <Link
+          to="/comunidade/avaliacoes"
+          onClick={() => definirAbaAtiva('avaliacoes')}
           className={classeAba(false)}
         >
           <Icon nome="auto_stories" className="text-[18px]" />
           <span>Minha Coleção</span>
-        </button>
+        </Link>
 
         <Link
           to="/comunidade/amigos"

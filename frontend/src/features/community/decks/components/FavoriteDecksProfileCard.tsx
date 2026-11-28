@@ -42,16 +42,13 @@ export function FavoriteDecksProfileCard({ perfil }: { perfil: PerfilComunitario
     <>
       <section className="flex flex-col justify-between rounded-xl border border-ice-border/60 bg-pure-white p-space-lg shadow-sm">
         <div className="space-y-space-md">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Icon nome="view_carousel" className="text-[22px] text-ocean-blue" />
                 <h2 className="font-headline-md text-headline-md text-deep-navy">
                   Decks Favoritos
                 </h2>
-                <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-ocean-blue">
-                  {total}/{limite} decks favoritos
-                </span>
                 {perfil.ehProprietario && !visiveisNoPublico && (
                   <span className="rounded-full bg-surface-container px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-secondary">
                     Oculto no perfil público
@@ -59,18 +56,24 @@ export function FavoriteDecksProfileCard({ perfil }: { perfil: PerfilComunitario
                 )}
               </div>
               <p className="mt-1 font-body-sm text-body-sm text-text-muted">
-                Formato Oficial: 1 Líder + 50 Cartas
+                <span className="font-semibold text-ocean-blue">
+                  {total}/{limite} decks favoritos
+                </span>{' '}
+                • Formato Oficial: 1 Líder + 50 Cartas
               </p>
             </div>
 
             {perfil.ehProprietario && (
-              <Link
-                to="/comunidade/decks-favoritos"
-                className="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-3 py-1.5 font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:bg-sky-tint"
+              <button
+                type="button"
+                disabled={limiteAtingido}
+                title={limiteAtingido ? 'Limite de 4 decks favoritos atingido' : undefined}
+                onClick={abrirModalAdicionar}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-ocean-blue px-4 py-2 font-label-sm text-label-sm font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Icon nome="tune" className="text-[16px]" />
-                <span>Gerenciar Decks</span>
-              </Link>
+                <Icon nome="add" className="text-[18px]" />
+                <span>+ Adicionar deck favorito</span>
+              </button>
             )}
           </div>
 
@@ -126,7 +129,10 @@ export function FavoriteDecksProfileCard({ perfil }: { perfil: PerfilComunitario
                           Líder: {deck.lider}
                         </p>
                         <p className="font-tabular-price text-xs text-deep-navy">
-                          {formatarPreco(deck.custoEstimadoMercado)}
+                          {formatarPreco(deck.custoEstimadoMercado)}{' '}
+                          <span className="font-body-sm text-[11px] font-normal text-secondary">
+                            • Base do Mercado
+                          </span>
                         </p>
                       </div>
                     </div>
@@ -146,9 +152,10 @@ export function FavoriteDecksProfileCard({ perfil }: { perfil: PerfilComunitario
                           type="button"
                           disabled={removerDeck.isPending}
                           onClick={() => removerDeck.mutate(deck.deckId)}
-                          className="rounded-lg px-2.5 py-1.5 font-label-sm text-label-sm font-semibold text-error transition-colors hover:bg-error-container/30 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-error/25 bg-pure-white px-2.5 py-1.5 font-label-sm text-label-sm font-semibold text-error transition-colors hover:bg-error-container/30 disabled:opacity-50"
                         >
-                          Remover
+                          <Icon nome="delete" className="text-[15px]" />
+                          <span>Remover</span>
                         </button>
                       )}
                     </div>
@@ -160,17 +167,17 @@ export function FavoriteDecksProfileCard({ perfil }: { perfil: PerfilComunitario
         </div>
 
         {perfil.ehProprietario && (
-          <div className="pt-space-md">
-            <button
-              type="button"
-              disabled={limiteAtingido}
-              title={limiteAtingido ? 'Limite de 4 decks favoritos atingido' : undefined}
-              onClick={abrirModalAdicionar}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-low px-4 py-2 font-label-sm text-label-sm font-semibold text-ocean-blue transition-colors hover:bg-sky-tint disabled:cursor-not-allowed disabled:opacity-50"
+          <div className="mt-space-md flex items-center justify-between rounded-xl bg-surface-container-low/70 px-4 py-2.5">
+            <span className="font-body-sm text-xs text-text-muted">
+              Gerencie visibilidade e composição completa das suas listas
+            </span>
+            <Link
+              to="/comunidade/decks-favoritos"
+              className="inline-flex items-center gap-1 font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:text-deep-navy"
             >
-              <Icon nome="add" className="text-[18px]" />
-              <span>+ Adicionar deck favorito</span>
-            </button>
+              <Icon nome="tune" className="text-[16px]" />
+              <span>Gerenciar Decks</span>
+            </Link>
           </div>
         )}
       </section>

@@ -121,7 +121,7 @@ export function CardReviewsCatalogPage() {
           Nenhuma carta encontrada para os filtros selecionados.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
           {cartasFiltradas.map((carta) => {
             const exibirImagem = Boolean(carta.card_image) && !imagensComFalha[carta.produtoId];
             const temMinha = Boolean(carta.minhaAvaliacao && carta.minhaAvaliacao.valida);
@@ -129,10 +129,10 @@ export function CardReviewsCatalogPage() {
             return (
               <article
                 key={carta.produtoId}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-ice-border/60 bg-pure-white p-space-md shadow-sm transition-shadow hover:shadow-md"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-ice-border/60 bg-pure-white p-space-sm shadow-sm transition-shadow hover:shadow-md"
               >
-                <div className="flex gap-space-md">
-                  <div className="flex aspect-[2.5/3.5] w-24 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-deep-navy text-center font-label-sm text-[10px] font-bold text-pure-white">
+                <div>
+                  <div className="relative mb-space-sm aspect-[2.5/3.5] w-full overflow-hidden rounded-xl bg-deep-navy">
                     {exibirImagem ? (
                       <img
                         src={carta.card_image!}
@@ -143,76 +143,89 @@ export function CardReviewsCatalogPage() {
                             [carta.produtoId]: true,
                           }))
                         }
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     ) : (
-                      <span>{carta.card_set_id}</span>
+                      <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center text-pure-white">
+                        <span className="font-mono text-sm font-bold tracking-wider text-sky-tint">
+                          {carta.card_set_id}
+                        </span>
+                        <span className="mt-1 line-clamp-2 font-body-sm text-xs text-pure-white/80">
+                          {carta.card_name}
+                        </span>
+                      </div>
+                    )}
+
+                    <span className="absolute top-2 left-2 rounded bg-deep-navy/95 px-2 py-0.5 font-label-sm text-[11px] font-bold tracking-wider text-pure-white uppercase shadow-sm">
+                      {carta.rarity}
+                    </span>
+                    <span className="absolute top-2 right-2 rounded bg-pure-white/95 px-2 py-0.5 font-label-sm text-[11px] font-semibold text-ocean-blue shadow-sm">
+                      {carta.set_id}
+                    </span>
+
+                    {carta.podeAvaliar && (
+                      <span className="absolute bottom-2 left-2 rounded-full bg-status-positive-bg/95 px-2.5 py-0.5 font-label-sm text-[10px] font-semibold text-status-positive-text shadow-sm">
+                        ✓ Compra Verificada
+                      </span>
                     )}
                   </div>
 
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded bg-deep-navy px-2 py-0.5 font-label-sm text-[10px] font-bold text-pure-white uppercase">
-                        {carta.rarity}
-                      </span>
-                      <span className="font-mono text-xs font-semibold text-ocean-blue">
+                  <div className="space-y-1.5 px-1">
+                    <p className="truncate font-body-sm text-xs font-medium text-secondary">
+                      <span className="font-mono font-semibold text-ocean-blue">
                         {carta.card_set_id}
-                      </span>
-                    </div>
+                      </span>{' '}
+                      • {carta.card_color}
+                    </p>
 
                     <h2 className="truncate font-headline-sm text-headline-sm text-deep-navy">
                       {carta.card_name}
                     </h2>
 
-                    <p className="truncate font-body-sm text-xs text-text-muted">
-                      {carta.set_name ?? carta.set_id} • {carta.card_color}
-                    </p>
-
-                    <div className="flex items-center gap-1.5 pt-0.5">
-                      <StarRating nota={carta.media} somenteLeitura tamanho="sm" />
-                      <span className="font-tabular-stat text-tabular-stat text-deep-navy">
-                        {carta.media.toFixed(1)}
-                      </span>
-                      <span className="font-body-sm text-xs text-text-muted">
-                        ({carta.quantidadeValida === 0 ? 'Sem avaliações' : `${carta.quantidadeValida}`})
-                      </span>
-                    </div>
-
-                    <p className="font-tabular-price text-sm text-deep-navy">
-                      {formatarPreco(carta.market_price)}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {temMinha && (
-                        <span className="rounded-full bg-sky-tint px-2 py-0.5 font-label-sm text-[11px] font-semibold text-ocean-blue">
-                          Sua: {carta.minhaAvaliacao!.nota}.0 ★
+                    <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5">
+                      <div className="flex items-center gap-1">
+                        <StarRating nota={carta.media} somenteLeitura tamanho="sm" />
+                        <span className="font-tabular-stat text-xs font-bold text-deep-navy">
+                          {carta.media.toFixed(1)}
                         </span>
-                      )}
-                      {carta.podeAvaliar && (
-                        <span className="rounded-full bg-status-positive-bg px-2 py-0.5 font-label-sm text-[11px] font-semibold text-status-positive-text">
-                          ✓ Compra Verificada
+                        <span className="font-body-sm text-[11px] text-text-muted">
+                          ({carta.quantidadeValida === 0 ? 'Sem avaliações' : `${carta.quantidadeValida}`})
                         </span>
-                      )}
+                      </div>
+
+                      {temMinha ? (
+                        <button
+                          type="button"
+                          onClick={() => abrirModal(carta.produtoId)}
+                          className="inline-flex items-center gap-1 rounded-full bg-sky-tint px-2 py-0.5 font-label-sm text-[11px] font-semibold text-ocean-blue transition-colors hover:bg-ocean-blue hover:text-pure-white"
+                          title="Editar Minha Avaliação"
+                        >
+                          <span>Sua: {carta.minhaAvaliacao!.nota}.0 ★</span>
+                          <Icon nome="edit" className="text-[12px]" />
+                        </button>
+                      ) : carta.podeAvaliar ? (
+                        <button
+                          type="button"
+                          onClick={() => abrirModal(carta.produtoId)}
+                          className="rounded-lg bg-ocean-blue px-2.5 py-0.5 font-label-sm text-[11px] font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy"
+                        >
+                          Avaliar
+                        </button>
+                      ) : null}
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center gap-2 border-t border-ice-border pt-3">
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-ice-border px-1 pt-2.5">
+                  <p className="font-tabular-price text-sm font-bold text-deep-navy">
+                    {formatarPreco(carta.market_price)}
+                  </p>
                   <Link
                     to={`/comunidade/avaliacoes/${encodeURIComponent(carta.produtoId)}`}
-                    className="flex-1 rounded-lg bg-surface-container-low py-2 text-center font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:bg-sky-tint"
+                    className="rounded-lg bg-surface-container-low px-3 py-1.5 font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:bg-sky-tint"
                   >
                     Ver Avaliações
                   </Link>
-                  {carta.podeAvaliar && (
-                    <button
-                      type="button"
-                      onClick={() => abrirModal(carta.produtoId)}
-                      className="rounded-lg bg-ocean-blue px-3.5 py-2 font-label-sm text-label-sm font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy"
-                    >
-                      {temMinha ? 'Editar Minha Avaliação' : 'Avaliar'}
-                    </button>
-                  )}
                 </div>
               </article>
             );

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
 import { ErroHttp, mensagemErro } from '../../../../lib/api';
 import {
@@ -124,33 +125,38 @@ export function DeckCompositionModal() {
     >
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-ice-border bg-pure-white shadow-level-4">
         <div className="flex items-start justify-between gap-space-md border-b border-ice-border px-space-lg py-space-md">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2
-                id="titulo-composicao-deck"
-                className="font-headline-lg text-headline-lg text-deep-navy"
-              >
-                {composicao ? composicao.nomeDeck : `Composição do Deck ${deckId}`}
-              </h2>
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-ocean-blue text-pure-white shadow-sm">
+              <Icon nome="style" className="text-[22px]" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2
+                  id="titulo-composicao-deck"
+                  className="font-headline-lg text-headline-lg text-deep-navy"
+                >
+                  {composicao ? composicao.nomeDeck : `Composição do Deck ${deckId}`}
+                </h2>
+                {composicao && (
+                  <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-ocean-blue">
+                    {composicao.totalCartasComLider ?? composicao.totalCartasMainDeck + 1} cartas (1
+                    Líder + {composicao.totalCartasMainDeck} Cartas)
+                  </span>
+                )}
+                {composicao && !composicao.ativo && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-steel-border bg-status-warning-bg px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-status-warning-text">
+                    <Icon nome="inventory_2" className="text-[14px]" />
+                    <span>Descontinuado / Inativo no Catálogo</span>
+                  </span>
+                )}
+              </div>
               {composicao && (
-                <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-ocean-blue">
-                  {composicao.totalCartasComLider ?? composicao.totalCartasMainDeck + 1} cartas (1
-                  Líder + {composicao.totalCartasMainDeck} Cartas)
-                </span>
-              )}
-              {composicao && !composicao.ativo && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-steel-border bg-status-warning-bg px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-status-warning-text">
-                  <Icon nome="inventory_2" className="text-[14px]" />
-                  <span>Descontinuado / Inativo no Catálogo</span>
-                </span>
+                <p className="mt-1 font-body-sm text-body-sm text-text-muted">
+                  Líder: <strong className="text-deep-navy">{composicao.lider}</strong> • Cor:{' '}
+                  {composicao.cor}
+                </p>
               )}
             </div>
-            {composicao && (
-              <p className="mt-1 font-body-sm text-body-sm text-text-muted">
-                Líder: <strong className="text-deep-navy">{composicao.lider}</strong> • Cor:{' '}
-                {composicao.cor}
-              </p>
-            )}
           </div>
 
           <button
@@ -336,20 +342,27 @@ export function DeckCompositionModal() {
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-between gap-4 sm:justify-end">
-                              <span className="rounded-lg bg-sky-tint px-2.5 py-1 font-label-sm text-label-sm font-bold text-ocean-blue">
-                                {item.card_type === 'Leader'
-                                  ? 'x1 Líder'
-                                  : `x${item.quantidade} no Deck`}
-                              </span>
-                              <div className="text-right">
-                                <span className="block font-tabular-price text-sm text-deep-navy">
-                                  {formatarPreco(item.subtotal)}
+                            <div className="flex items-center justify-between gap-3 sm:justify-end">
+                              <div className="flex flex-col items-start gap-1 sm:items-end">
+                                <span className="rounded-lg bg-sky-tint px-2.5 py-0.5 font-label-sm text-label-sm font-bold text-ocean-blue">
+                                  {item.card_type === 'Leader'
+                                    ? 'x1 Líder'
+                                    : `x${item.quantidade} no Deck`}
                                 </span>
-                                <span className="block font-body-sm text-[11px] text-text-muted">
-                                  {formatarPreco(item.market_price)} unit.
+                                <span className="font-tabular-price text-xs text-deep-navy">
+                                  {formatarPreco(item.market_price)}{' '}
+                                  <span className="font-body-sm text-[11px] font-normal text-text-muted">
+                                    preço unitário
+                                  </span>
                                 </span>
                               </div>
+                              <Link
+                                to={`/comunidade/avaliacoes/${encodeURIComponent(item.card_set_id)}`}
+                                onClick={fechar}
+                                className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-surface-container-low px-3 py-1.5 font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:bg-sky-tint hover:text-deep-navy"
+                              >
+                                <span>Ver no Catálogo →</span>
+                              </Link>
                             </div>
                           </li>
                         );
@@ -363,8 +376,9 @@ export function DeckCompositionModal() {
         </div>
 
         <div className="flex flex-col justify-between gap-3 border-t border-ice-border bg-surface-container-low/40 px-space-lg py-space-sm sm:flex-row sm:items-center">
-          <span className="font-body-sm text-body-sm text-secondary">
-            Deck válido de 50 cartas • Estrutura oficial Bandai TCG
+          <span className="inline-flex items-center gap-1.5 font-body-sm text-body-sm text-secondary">
+            <Icon nome="check_circle" preenchido className="text-[18px] text-ocean-blue" />
+            <span>Deck válido de 50 cartas • Estrutura oficial Bandai TCG</span>
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <button
