@@ -78,7 +78,7 @@ O projeto completo exige funcionalidades **completas** (operações de escrita, 
 
 ## 6. Repo Guardian Contínuo e Evolução para MVP Total
 
-- **Monitoramento agendado**: automação **`Repo Guardian — Monitoramento TCGHub`** executando todo dia às **11:00** e **20:00** (`America/Recife`) conforme [.agents/skills/repo-guardian/SKILL.md](../.agents/skills/repo-guardian/SKILL.md).
+- **Monitoramento agendado**: automação **`Repo Guardian — Monitoramento TCGHub`** executando a cada **1 hora das 08:00 às 22:00** (`America/Recife`) até **07/12/2026** conforme [.agents/skills/repo-guardian/SKILL.md](../.agents/skills/repo-guardian/SKILL.md).
 - **Remoção progressiva de mocks e atalhos demonstrativos** (conforme Ricardo e Thiago entregam seus módulos):
   - Remover atalhos **"Acesso Rápido (Demonstração)"** de `frontend/src/features/auth/pages/LoginPage.tsx` assim que o fluxo de contas reais do MVP estiver consolidado entre todas as áreas.
   - Conectar `IColecaoCartaConsulta` (`F001`) à **Minha Coleção** real de Ricardo e ao catálogo oficial de Thiago.
