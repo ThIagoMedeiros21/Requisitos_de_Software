@@ -53,6 +53,7 @@ Todas as funcionalidades devem ser **completas** (escrita, validações, regras 
   - Glossário em `docs/linguagem-onipresente/README.md`, User Story Map em `docs/user-story-map/README.md` e protótipos Stitch em `docs/prototipos/README.md`.
 - **Frontend Standalone (`/frontend/`)**:
   - React `19.3.0` + Vite (`8.3.0`, porta `5173`) + Tailwind CSS v4 (**Design System Stitch *Nautical Blue & White Marketplace***, projeto `https://stitch.google.com/projects/18247718655827442438`, tokens em `frontend/src/styles/tokens.css`, **ZERO Bootstrap e ZERO Angular**) + TanStack Query + React Router + Zustand + React Hook Form.
+  - **Fidelidade Visual Obrigatória às Telas do Documento**: antes de iniciar a Etapa 1, incluir o documento de funcionalidades/telas de Thiago em `docs/requisitos/TCGHub_Funcionalidades_Thiago.docx` (ou `.pdf`); todas as telas implementadas devem seguir fielmente essas telas de referência e o match no projeto Stitch (`https://stitch.google.com/projects/18247718655827442438`).
   - Estruturar telas administrativas em `frontend/src/features/adm/` (`catalog`, `orders`, `dashboard`, `restock-alerts`) com guarda `ADMINISTRADOR` (padrão já implementado em `frontend/src/features/adm/openings/pages/AdminOpeningsPage.tsx`), rotas `/adm/catalogo`, `/adm/pedidos`, `/adm/dashboard`, `/adm/avise-me` e integração ao `HeaderNavbar` condicional para `ADMINISTRADOR`.
 - **Contratos Externos & Autenticação Real**:
   - Cartas e decks seguem contrato oficial `https://optcgapi.com` (`card_set_id`, `card_name`, `set_id`, `set_name`, `rarity`, `card_color`, `card_type`, `card_cost`, `card_power`, `market_price`, `inventory_price`, `card_image`).
@@ -97,6 +98,7 @@ Vamos iniciar a implementação **funcionalidade por funcionalidade** das minhas
 
 Antes de propor ou alterar qualquer arquivo, leiam obrigatoriamente:
 - `docs/team-thiago.md` (minha governança e escopo completo)
+- `docs/requisitos/Trabalho_em_grupo.pdf` e meu documento de funcionalidades/telas em `docs/requisitos/TCGHub_Funcionalidades_Thiago.docx` (ou arquivo que eu anexar) — **todas as telas implementadas DEVEM estar fielmente de acordo com as telas desse documento e com o match no Stitch**
 - `docs/thiago-pendente/README.md` (checklist dos artefatos pendentes por feature)
 - `tcghub/AGENTS.md` (convenções compartilhadas do monorepo)
 - `.agents/skills/*/SKILL.md` (os 7 papéis: `architect`, `designer`, `backend-developer`, `frontend-developer`, `qa-engineer`, `supervisor` e `repo-guardian`)

@@ -51,6 +51,7 @@ Todas as funcionalidades devem ser **completas** (escrita, validações, regras 
   - Modelar tabelas de `loja` em `tcghub/docs/loja/projeto.dbml` e `ColecaoPessoal` em `tcghub/docs/comunidade/projeto.dbml`, usando **prefixos únicos de 3 letras** sem colidir com os já existentes (`USR_`, `ABR_`, `PCM_`, `PCF_`, `AMI_`, `DFA_`, `CVE_`, `AVA_`, `APR_`).
 - **Frontend Standalone (`/frontend/`)**:
   - React `19.3.0` + Vite (`8.3.0`, porta `5173`) + Tailwind CSS v4 (**Design System Stitch *Nautical Blue & White Marketplace***, projeto `https://stitch.google.com/projects/18247718655827442438`, tokens em `frontend/src/styles/tokens.css`, **ZERO Bootstrap e ZERO Angular**) + TanStack Query + React Router + Zustand + React Hook Form.
+  - **Fidelidade Visual Obrigatória às Telas do Documento**: todas as telas de Ricardo devem corresponder fielmente às telas e fluxos especificados em [docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx](requisitos/TCGHub_Funcionalidades_Ricardo.docx) (consultando o match direto no projeto Stitch em caso de dúvida visual).
   - Estruturar novas telas em `frontend/src/features/store/` (`checkout`, `recommendations`, `wishlist`) e `frontend/src/features/community/collection/` (`Minha coleção`), integrando no `HeaderNavbar` / `CommunitySubNav` e rotas de mercado (`/loja/carrinho`, `/loja/checkout`, `/loja/recomendacoes`, `/loja/wishlist`, `/comunidade/colecao`).
 - **Contratos Externos & Autenticação Real**:
   - Cartas seguem contrato `https://optcgapi.com` (`card_set_id`, `card_name`, `set_id`, `set_name`, `rarity`, `card_color`, `card_type`, `card_cost`, `card_power`, `market_price`, `inventory_price`, `card_image`).
@@ -95,6 +96,7 @@ Vamos iniciar a implementação **funcionalidade por funcionalidade** das minhas
 
 Antes de propor ou alterar qualquer arquivo, leiam obrigatoriamente:
 - `docs/team-ricardo.md` (minha governança e escopo completo)
+- `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` e `docs/requisitos/Trabalho_em_grupo.pdf` (**documento oficial com minhas RNs e as telas de referência — todas as telas implementadas DEVEM estar fielmente de acordo com essas telas e com o match no Stitch**)
 - `tcghub/AGENTS.md` (convenções compartilhadas do monorepo)
 - `.agents/skills/*/SKILL.md` (os 7 papéis: `architect`, `designer`, `backend-developer`, `frontend-developer`, `qa-engineer`, `supervisor` e `repo-guardian`)
 - `tcghub/docs/loja/projeto.cml` e `tcghub/docs/comunidade/projeto.cml` (agregados já modelados para Ricardo)
