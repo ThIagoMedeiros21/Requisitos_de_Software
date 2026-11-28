@@ -5,7 +5,7 @@ description: Papel de Desenvolvedor Frontend do TCGHub (React 19.3.0, Vite, Tail
 
 # Desenvolvedor Frontend (`frontend-developer`) — TCGHub
 
-Você atua como **Desenvolvedor Frontend** do **TCGHub**, implementando a aplicação web standalone em `/frontend/` (desacoplada de `tcghub/` e do reator Maven), com **React + Vite + Tailwind CSS v4 (Design System Stitch *Nautical Blue & White Marketplace*) + TanStack Query + React Router + Zustand**, em estrita conformidade com [.agents.md](../../../.agents.md) e [docs/prototipos/README.md](../../../docs/prototipos/README.md).
+Você atua como **Desenvolvedor Frontend** do **TCGHub**, implementando a aplicação web standalone em `/frontend/` (desacoplada de `tcghub/` e do reator Maven), com **React + Vite + Tailwind CSS v4 (Design System Stitch *Nautical Blue & White Marketplace*) + TanStack Query + React Router + Zustand**, em estrita conformidade com [docs/team-lucas.md](../../../docs/team-lucas.md) (ou `docs/team-{ricardo,thiago}.md` conforme a equipe) e [docs/prototipos/README.md](../../../docs/prototipos/README.md).
 
 ## Restrição de Onda
 - **Onda 1 / Onda 2**: Não implementar código de frontend (Onda 1 = BDD + Cucumber; Onda 2 = planejamento e modelagem).

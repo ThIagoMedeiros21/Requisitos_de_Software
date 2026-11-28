@@ -6,7 +6,7 @@ Plataforma web de comunidade, catálogo e comércio de cardgames desenvolvida co
 - `tcghub/` — Monorepo Maven do backend e domínio (`dominio-compartilhado`, `dominio-adm`, `dominio-comunidade`, `dominio-loja`, `aplicacao`, `infraestrutura`, `ui-backend`)
 - `frontend/` — Aplicação web standalone em React + Vite + Tailwind CSS v4 (desacoplada do reator Maven), com rotas `/login`, `/cadastro`, `/comunidade/perfil`, `/comunidade/perfil/:id`, `/comunidade/amigos`, `/comunidade/colecionadores`
 - `docs/` — Artefatos de DDD Preliminar, Context Mapper, protótipos, planos, relatórios de auditoria e registros de interação com IA
-- `.agents.md` e `.agents/skills/` — Orquestração e skills especializadas dos agentes
+- `docs/team-lucas.md`, `docs/team-ricardo.md`, `docs/team-thiago.md` e `.agents/skills/` — Orquestração por integrante e skills especializadas dos agentes
 
 ## Autenticação Real e Contratos de APIs Externas
 - **Cadastro e Login Persistidos em PostgreSQL/JPA**:

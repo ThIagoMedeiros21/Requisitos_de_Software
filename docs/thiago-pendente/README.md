@@ -21,5 +21,5 @@
 | **Escolha final do Padrão GoF** | Pendente | Escolher **exatamente 1 padrão exclusivo** dentre **`Strategy`**, **`Decorator`** ou **`Iterator`**. **`Observer`** (Ricardo), **`Proxy`** (Lucas) e **`Template Method`** (transversal D5) estão **bloqueados**. |
 
 ## Regras de Incorporação Contínua
-- **Escopo**: Todas as 4 funcionalidades devem ser completas (escrita + leitura, nunca apenas leitura), seguindo Clean Architecture + DDD (4 níveis) + stack D5 (`Java 25`, `Spring Boot 4.1.1`, `JPA/ORM`, `React 19`), em conformidade com [.agents.md](../../.agents.md).
+- **Escopo**: Todas as 4 funcionalidades devem ser completas (escrita + leitura, nunca apenas leitura), seguindo Clean Architecture + DDD (4 níveis) + stack D5 (`Java 25`, `Spring Boot 4.1.1`, `JPA/ORM`, `React 19`), em conformidade com [docs/team-thiago.md](../team-thiago.md) e [tcghub/AGENTS.md](../../tcghub/AGENTS.md).
 - **Gate de Planejamento**: Antes de planejar ou implementar qualquer uma dessas funcionalidades neste repositório, verificar e confirmar com o usuário.
