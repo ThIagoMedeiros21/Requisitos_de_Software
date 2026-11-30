@@ -22,6 +22,7 @@ import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.amizade.AmizadeServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoServico;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.ColecaoPessoalServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.deckfavorito.DeckFavoritoServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.Apelido;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.PerfilComunitario;
@@ -47,6 +48,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final AberturaServico aberturaServico;
 	private final AberturaPreferidaServico aberturaPreferidaServico;
 	private final AvaliacaoProdutoServico avaliacaoProdutoServico;
+	private final ColecaoPessoalServico colecaoPessoalServico;
 	private final IUsuarioContaRepositorio contaRepositorio;
 	private final IPerfilComunitarioRepositorio perfilRepositorio;
 	private final PasswordEncoder codificadorSenha;
@@ -55,8 +57,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			PerfilComunitarioServico perfilComunitarioServico, AmizadeServico amizadeServico,
 			DeckFavoritoServico deckFavoritoServico, AberturaServico aberturaServico,
 			AberturaPreferidaServico aberturaPreferidaServico, AvaliacaoProdutoServico avaliacaoProdutoServico,
-			IUsuarioContaRepositorio contaRepositorio, IPerfilComunitarioRepositorio perfilRepositorio,
-			PasswordEncoder codificadorSenha) {
+			ColecaoPessoalServico colecaoPessoalServico, IUsuarioContaRepositorio contaRepositorio,
+			IPerfilComunitarioRepositorio perfilRepositorio, PasswordEncoder codificadorSenha) {
 		super(segurancaServico);
 		this.perfilComunitarioServico = Objects.requireNonNull(perfilComunitarioServico);
 		this.amizadeServico = Objects.requireNonNull(amizadeServico);
@@ -64,6 +66,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.aberturaServico = Objects.requireNonNull(aberturaServico);
 		this.aberturaPreferidaServico = Objects.requireNonNull(aberturaPreferidaServico);
 		this.avaliacaoProdutoServico = Objects.requireNonNull(avaliacaoProdutoServico);
+		this.colecaoPessoalServico = Objects.requireNonNull(colecaoPessoalServico);
 		this.contaRepositorio = Objects.requireNonNull(contaRepositorio);
 		this.perfilRepositorio = Objects.requireNonNull(perfilRepositorio);
 		this.codificadorSenha = Objects.requireNonNull(codificadorSenha);
@@ -77,8 +80,9 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		var abertura = aberturaServico.criarAutorizacoes(Optional.empty());
 		var aberturaPreferida = aberturaPreferidaServico.criarAutorizacoes(Optional.empty());
 		var avaliacaoProduto = avaliacaoProdutoServico.criarAutorizacoes(Optional.empty());
+		var colecaoPessoal = colecaoPessoalServico.criarAutorizacoes(Optional.empty());
 		return new AutenticacaoRecurso(segurancaServico.getUsuario(), perfilComunitario, amizade, deckFavorito,
-				abertura, aberturaPreferida, avaliacaoProduto);
+				abertura, aberturaPreferida, avaliacaoProduto, colecaoPessoal);
 	}
 
 	@PostMapping("cadastro")

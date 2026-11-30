@@ -25,13 +25,13 @@ import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.IAvaliacaoEle
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.NotaAvaliacao;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.ResumoAvaliacoesProduto;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.spi.IAvaliacaoProdutoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.ICatalogoCartaConsulta;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.CompraVerificada;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.CompraVerificadaServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.PedidoIdentificador;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.ProdutoIdentificador;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.spi.ICompraVerificadaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.CartaColecaoResumo;
-import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.spi.IColecaoCartaConsulta;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.spi.IPerfilComunitarioRepositorio;
 
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
@@ -46,20 +46,20 @@ public class AvaliacaoProdutoControlador {
 	private final IAvaliacaoProdutoRepositorio avaliacaoRepositorio;
 	private final CompraVerificadaServico compraServico;
 	private final ICompraVerificadaRepositorio compraRepositorio;
-	private final IColecaoCartaConsulta colecaoCartaConsulta;
+	private final ICatalogoCartaConsulta catalogoCartaConsulta;
 	private final IPerfilComunitarioRepositorio perfilRepositorio;
 
 	public AvaliacaoProdutoControlador(ISegurancaServico segurancaServico, AvaliacaoProdutoServico avaliacaoServico,
 			IAvaliacaoElegibilidadeProxy elegibilidadeProxy, IAvaliacaoProdutoRepositorio avaliacaoRepositorio,
 			CompraVerificadaServico compraServico, ICompraVerificadaRepositorio compraRepositorio,
-			IColecaoCartaConsulta colecaoCartaConsulta, IPerfilComunitarioRepositorio perfilRepositorio) {
+			ICatalogoCartaConsulta catalogoCartaConsulta, IPerfilComunitarioRepositorio perfilRepositorio) {
 		this.segurancaServico = Objects.requireNonNull(segurancaServico);
 		this.avaliacaoServico = Objects.requireNonNull(avaliacaoServico);
 		this.elegibilidadeProxy = Objects.requireNonNull(elegibilidadeProxy);
 		this.avaliacaoRepositorio = Objects.requireNonNull(avaliacaoRepositorio);
 		this.compraServico = Objects.requireNonNull(compraServico);
 		this.compraRepositorio = Objects.requireNonNull(compraRepositorio);
-		this.colecaoCartaConsulta = Objects.requireNonNull(colecaoCartaConsulta);
+		this.catalogoCartaConsulta = Objects.requireNonNull(catalogoCartaConsulta);
 		this.perfilRepositorio = Objects.requireNonNull(perfilRepositorio);
 	}
 
@@ -68,7 +68,7 @@ public class AvaliacaoProdutoControlador {
 		var solicitante = usuarioAutenticado();
 		var filtro = Objects.requireNonNullElse(termo, "").trim().toLowerCase(Locale.ROOT);
 
-		return colecaoCartaConsulta.listarCartasDisponiveis(solicitante).stream()
+		return catalogoCartaConsulta.listarCatalogoCartas().stream()
 				.filter(carta -> filtro.isEmpty()
 						|| carta.getCodigo().toLowerCase(Locale.ROOT).contains(filtro)
 						|| carta.getNomeCarta().toLowerCase(Locale.ROOT).contains(filtro)
@@ -83,7 +83,7 @@ public class AvaliacaoProdutoControlador {
 		var solicitante = usuarioAutenticado();
 		var produto = new ProdutoIdentificador(produtoId.trim());
 
-		var cartaRecurso = resolverCartaRecurso(solicitante, produto);
+		var cartaRecurso = resolverCartaRecurso(produto);
 		var resumo = avaliacaoServico.consultarResumo(produto);
 		var elegibilidade = elegibilidadeProxy.verificarElegibilidade(solicitante, produto);
 		var minhaAvaliacao = buscarMinhaAvaliacaoValida(solicitante, produto);
@@ -154,8 +154,8 @@ public class AvaliacaoProdutoControlador {
 				elegibilidade.getMotivoInelegibilidade().orElse(null), minhaAvaliacao);
 	}
 
-	private CartaMetadadosRecurso resolverCartaRecurso(UsuarioIdentificador solicitante, ProdutoIdentificador produto) {
-		var encontrada = colecaoCartaConsulta.listarCartasDisponiveis(solicitante).stream()
+	private CartaMetadadosRecurso resolverCartaRecurso(ProdutoIdentificador produto) {
+		var encontrada = catalogoCartaConsulta.listarCatalogoCartas().stream()
 				.filter(c -> c.getCarta().toString().equalsIgnoreCase(produto.toString())).findFirst();
 		if (encontrada.isPresent()) {
 			var c = encontrada.get();

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.comunidade.amizade.spi.IAmizadeRepositorio;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.ICatalogoCartaConsulta;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.Apelido;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.CartaColecaoResumo;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.CartaIdentificador;
@@ -26,7 +27,6 @@ import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.IPerfilComunitarioVisib
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.PerfilComunitarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.PerfilComunitarioServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.PerfilComunitarioVisao;
-import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.spi.IColecaoCartaConsulta;
 
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
@@ -38,16 +38,16 @@ public class PerfilComunitarioControlador {
 	private final ISegurancaServico segurancaServico;
 	private final PerfilComunitarioServico servico;
 	private final IPerfilComunitarioVisibilidadeProxy proxy;
-	private final IColecaoCartaConsulta colecaoCartaConsulta;
+	private final ICatalogoCartaConsulta catalogoCartaConsulta;
 	private final IAmizadeRepositorio amizadeRepositorio;
 
 	public PerfilComunitarioControlador(ISegurancaServico segurancaServico, PerfilComunitarioServico servico,
-			IPerfilComunitarioVisibilidadeProxy proxy, IColecaoCartaConsulta colecaoCartaConsulta,
+			IPerfilComunitarioVisibilidadeProxy proxy, ICatalogoCartaConsulta catalogoCartaConsulta,
 			IAmizadeRepositorio amizadeRepositorio) {
 		this.segurancaServico = Objects.requireNonNull(segurancaServico);
 		this.servico = Objects.requireNonNull(servico);
 		this.proxy = Objects.requireNonNull(proxy);
-		this.colecaoCartaConsulta = Objects.requireNonNull(colecaoCartaConsulta);
+		this.catalogoCartaConsulta = Objects.requireNonNull(catalogoCartaConsulta);
 		this.amizadeRepositorio = Objects.requireNonNull(amizadeRepositorio);
 	}
 
@@ -126,7 +126,7 @@ public class PerfilComunitarioControlador {
 
 	private PerfilVisualizacaoRecurso paraVisualizacaoRecurso(UsuarioIdentificador solicitante,
 			PerfilComunitarioVisao visao) {
-		var catalogo = colecaoCartaConsulta.listarCartasDisponiveis(visao.getUsuario()).stream()
+		var catalogo = catalogoCartaConsulta.listarCatalogoCartas().stream()
 				.collect(Collectors.toMap(item -> item.getCarta().toString(), Function.identity(), (a, b) -> a));
 		var idsFavoritas = visao.getCartasFavoritas().stream().map(CartaIdentificador::toString)
 				.collect(Collectors.toSet());

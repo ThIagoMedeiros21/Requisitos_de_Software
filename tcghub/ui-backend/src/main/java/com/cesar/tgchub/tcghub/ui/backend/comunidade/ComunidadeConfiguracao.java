@@ -1,5 +1,6 @@
 package com.cesar.tgchub.tcghub.ui.backend.comunidade;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -28,6 +29,13 @@ import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProd
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.IAvaliacaoElegibilidadeProxy;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.NotaAvaliacao;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.spi.IAvaliacaoProdutoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.ColecaoPessoal;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.CondicaoCarta;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.CotacaoReferencia;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.IdiomaCarta;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.ItemColecaoPessoal;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.IColecaoPessoalRepositorio;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.ICotacaoReferenciaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.CompraVerificada;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.PedidoIdentificador;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.ProdutoIdentificador;
@@ -79,7 +87,9 @@ public class ComunidadeConfiguracao {
 			IPerfilComunitarioRepositorio perfilRepositorio, IDeckFavoritoRepositorio deckFavoritoRepositorio,
 			IAberturaRepositorio aberturaRepositorio, IAberturaPreferidaRepositorio aberturaPreferidaRepositorio,
 			ICompraVerificadaRepositorio compraVerificadaRepositorio,
-			IAvaliacaoProdutoRepositorio avaliacaoProdutoRepositorio, PasswordEncoder codificadorSenha) {
+			IAvaliacaoProdutoRepositorio avaliacaoProdutoRepositorio,
+			IColecaoPessoalRepositorio colecaoPessoalRepositorio,
+			ICotacaoReferenciaRepositorio cotacaoReferenciaRepositorio, PasswordEncoder codificadorSenha) {
 		return args -> {
 			criarContaEPerfilSeAusente(contaRepositorio, perfilRepositorio, codificadorSenha, "lucas",
 					"lucas@tcghub.com", "lucas", Autorizacao.USUARIO, "LuffyBR", "Recife",
@@ -107,7 +117,56 @@ public class ComunidadeConfiguracao {
 			criarAberturaPreferidaSeAusente(aberturaRepositorio, aberturaPreferidaRepositorio, "thiago", 22);
 
 			criarComprasEAvaliacoesIniciaisSeAusentes(compraVerificadaRepositorio, avaliacaoProdutoRepositorio);
+			criarCotacoesReferenciaIniciaisSeAusentes(cotacaoReferenciaRepositorio);
+			criarColecoesPessoaisIniciaisSeAusentes(colecaoPessoalRepositorio);
 		};
+	}
+
+	private static void criarCotacoesReferenciaIniciaisSeAusentes(
+			ICotacaoReferenciaRepositorio cotacaoRepositorio) {
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-001", "68.90");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-016", "18.50");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-006", "9.90");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-025", "54.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-047", "42.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-120", "320.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP05-119", "490.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP02-013", "75.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP03-123", "110.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-003", "140.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP07-038", "95.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-013", "12.00");
+	}
+
+	private static void registrarCotacaoSeAusente(ICotacaoReferenciaRepositorio cotacaoRepositorio, String carta,
+			String valor) {
+		var cartaId = new CartaIdentificador(carta);
+		if (!cotacaoRepositorio.existePorChave(cartaId, IdiomaCarta.PORTUGUES, CondicaoCarta.NEAR_MINT)) {
+			cotacaoRepositorio.incluir(new CotacaoReferencia(Optional.empty(), cartaId, IdiomaCarta.PORTUGUES,
+					CondicaoCarta.NEAR_MINT, new BigDecimal(valor), Instant.now()));
+		}
+	}
+
+	private static void criarColecoesPessoaisIniciaisSeAusentes(
+			IColecaoPessoalRepositorio colecaoRepositorio) {
+		criarColecaoPessoalSeAusente(colecaoRepositorio, "lucas",
+				List.of("OP01-001", "OP01-016", "OP05-119", "OP02-013", "OP03-123"));
+		criarColecaoPessoalSeAusente(colecaoRepositorio, "ricardo", List.of("OP01-025", "OP01-001", "OP07-038"));
+		criarColecaoPessoalSeAusente(colecaoRepositorio, "u", List.of("OP01-001"));
+	}
+
+	private static void criarColecaoPessoalSeAusente(IColecaoPessoalRepositorio colecaoRepositorio, String usuario,
+			List<String> cartas) {
+		var usuarioId = new UsuarioIdentificador(usuario);
+		if (!colecaoRepositorio.existePorUsuario(usuarioId)) {
+			var agora = Instant.now();
+			var colecao = ColecaoPessoal.nova(usuarioId, agora);
+			for (var carta : cartas) {
+				colecao = colecao.adicionarCarta(new ItemColecaoPessoal(new CartaIdentificador(carta),
+						IdiomaCarta.PORTUGUES, CondicaoCarta.NEAR_MINT, 1, Optional.empty(), agora, agora));
+			}
+			colecaoRepositorio.incluir(colecao);
+		}
 	}
 
 	private static void criarComprasEAvaliacoesIniciaisSeAusentes(ICompraVerificadaRepositorio compraRepositorio,

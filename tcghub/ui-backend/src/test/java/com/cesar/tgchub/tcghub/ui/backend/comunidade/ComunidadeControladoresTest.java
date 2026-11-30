@@ -87,6 +87,19 @@ class ComunidadeControladoresTest {
 				.andExpect(jsonPath("$.apelido").value("NamiNavigator"))
 				.andExpect(jsonPath("$.cidade").value("Cocoyasi"))
 				.andExpect(jsonPath("$.ehProprietario").value(true))
+				.andExpect(jsonPath("$.cartasColecaoDisponiveis").isEmpty());
+
+		mockMvc.perform(post("/backend/comunidade/colecao-pessoal/itens/incluir")
+						.with(httpBasic("nami", "berri123")).with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"cartaId":"OP01-001","idioma":"Português","condicao":"Near Mint","quantidade":1}
+								"""))
+				.andExpect(status().isOk());
+
+		mockMvc.perform(get("/backend/comunidade/perfil-comunitario/visualizacao")
+						.with(httpBasic("nami", "berri123")))
+				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartasColecaoDisponiveis[0].card_set_id").value("OP01-001"))
 				.andExpect(jsonPath("$.cartasColecaoDisponiveis[0].card_name").value("Roronoa Zoro"))
 				.andExpect(jsonPath("$.cartasColecaoDisponiveis[0].set_name").value("Romance Dawn"))

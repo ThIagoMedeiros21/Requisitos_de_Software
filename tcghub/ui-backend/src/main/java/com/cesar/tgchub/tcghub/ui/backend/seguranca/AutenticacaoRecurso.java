@@ -6,6 +6,7 @@ import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.amizade.AmizadeAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.ColecaoPessoalAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.deckfavorito.DeckFavoritoAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.PerfilComunitarioAutorizacoes;
 
@@ -18,10 +19,12 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final AberturaAutorizacoes abertura;
 	private final AberturaPreferidaAutorizacoes aberturaPreferida;
 	private final AvaliacaoProdutoAutorizacoes avaliacaoProduto;
+	private final ColecaoPessoalAutorizacoes colecaoPessoal;
 
 	public AutenticacaoRecurso(String usuario, PerfilComunitarioAutorizacoes perfilComunitario,
 			AmizadeAutorizacoes amizade, DeckFavoritoAutorizacoes deckFavorito, AberturaAutorizacoes abertura,
-			AberturaPreferidaAutorizacoes aberturaPreferida, AvaliacaoProdutoAutorizacoes avaliacaoProduto) {
+			AberturaPreferidaAutorizacoes aberturaPreferida, AvaliacaoProdutoAutorizacoes avaliacaoProduto,
+			ColecaoPessoalAutorizacoes colecaoPessoal) {
 		super(usuario);
 		this.perfilComunitario = Objects.requireNonNull(perfilComunitario);
 		this.amizade = Objects.requireNonNull(amizade);
@@ -29,6 +32,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.abertura = Objects.requireNonNull(abertura);
 		this.aberturaPreferida = Objects.requireNonNull(aberturaPreferida);
 		this.avaliacaoProduto = Objects.requireNonNull(avaliacaoProduto);
+		this.colecaoPessoal = Objects.requireNonNull(colecaoPessoal);
 	}
 
 	public PerfilComunitarioAutorizacoes getPerfilComunitario() {
@@ -53,5 +57,9 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public AvaliacaoProdutoAutorizacoes getAvaliacaoProduto() {
 		return avaliacaoProduto;
+	}
+
+	public ColecaoPessoalAutorizacoes getColecaoPessoal() {
+		return colecaoPessoal;
 	}
 }
