@@ -11,9 +11,9 @@ Este documento consolida o modelo estratégico e tático unificado (**DDD Estrat
 | **Raiz CML** | [tcghub/docs/projeto.cml](../../tcghub/docs/projeto.cml) | Importação global dos bounded contexts (`compartilhado`, `adm`, `comunidade`, `loja`) |
 | **Compartilhado CML** | [tcghub/docs/compartilhado/projeto.cml](../../tcghub/docs/compartilhado/projeto.cml) | Domínio, subdomínios, `Autorizacao`, `UsuarioIdentificador` |
 | **Administração CML** | [tcghub/docs/adm/projeto.cml](../../tcghub/docs/adm/projeto.cml) | **Lucas** (`Abertura`) + **Thiago** (`Admin`, `Colecao`, `Carta`, `Deck`, `Produto`, `PedidoAdm`, `EventoNegocio`, `ProjecaoPedido`, `ProjecaoProduto`, `ProjecaoColecao`, `SnapshotDashboard`, `ProdutoDisponibilidade`, `AvisoReposicao`, `LoteDisparo`, `Notificacao`) |
-| **Comunidade CML** | [tcghub/docs/comunidade/projeto.cml](../../tcghub/docs/comunidade/projeto.cml) | **Lucas** (`PerfilComunitario`, `Amizade`, `DeckFavorito`, `CompraVerificada`, `AvaliacaoProduto`, `AberturaPreferida`) + **Ricardo** (`ColecaoPessoal`) |
+| **Comunidade CML** | [tcghub/docs/comunidade/projeto.cml](../../tcghub/docs/comunidade/projeto.cml) | **Lucas** (`PerfilComunitario`, `Amizade`, `DeckFavorito`, `CompraVerificada`, `AvaliacaoProduto`, `AberturaPreferida`) + **Ricardo** (`ColecaoPessoal`, `CotacaoReferencia`) |
 | **Loja CML** | [tcghub/docs/loja/projeto.cml](../../tcghub/docs/loja/projeto.cml) | **Ricardo** (`Carrinho`, `Pedido`, `DisponibilidadeProduto`, `PreferenciasUsuario`, `Wishlist`) |
-| **Banco DBML** | [tcghub/docs/adm/projeto.dbml](../../tcghub/docs/adm/projeto.dbml), [tcghub/docs/comunidade/projeto.dbml](../../tcghub/docs/comunidade/projeto.dbml), [tcghub/docs/projeto.dbml](../../tcghub/docs/projeto.dbml) | Esquema relacional da Onda 2 (Lucas: `ABR_`, `PCM_`, `PCF_`, `AMI_`, `DFA_`, `CVE_`, `AVA_`, `APR_`) |
+| **Banco DBML** | [tcghub/docs/adm/projeto.dbml](../../tcghub/docs/adm/projeto.dbml), [tcghub/docs/comunidade/projeto.dbml](../../tcghub/docs/comunidade/projeto.dbml), [tcghub/docs/projeto.dbml](../../tcghub/docs/projeto.dbml) | Esquema relacional consolidado — **Lucas**: `ABR_`, `PCM_`, `PCF_`, `AMI_`, `DFA_`, `CVE_`, `AVA_`, `APR_`; **Ricardo (`R1`)**: `CPE_COLECAO_PESSOAL`, `ICP_ITEM_COLECAO_PESSOAL`, `COT_COTACAO_REFERENCIA` (`CPE_`, `ICP_`, `COT_` em `comunidade/projeto.dbml`) |
 
 ---
 
@@ -23,7 +23,7 @@ Este documento consolida o modelo estratégico e tático unificado (**DDD Estrat
 flowchart TD
     COMPARTILHADO["BoundedContext compartilhado\n(Autorizacao, UsuarioIdentificador)\n[GoF Transversal: Template Method D5]"]
     ADM["BoundedContext adm\nLucas: Abertura\nThiago: Admin, Colecao, Carta, Deck, Produto,\nPedidoAdm, EventoNegocio, Projecao*, SnapshotDashboard,\nProdutoDisponibilidade, AvisoReposicao, LoteDisparo, Notificacao\n[GoF Thiago: 1 reservado (Strategy/Decorator/Iterator)]"]
-    COMUNIDADE["BoundedContext comunidade\nLucas: PerfilComunitario, Amizade, DeckFavorito,\nCompraVerificada, AvaliacaoProduto, AberturaPreferida [GoF: Proxy]\nRicardo: ColecaoPessoal [GoF: Observer]"]
+    COMUNIDADE["BoundedContext comunidade\nLucas: PerfilComunitario, Amizade, DeckFavorito,\nCompraVerificada, AvaliacaoProduto, AberturaPreferida [GoF: Proxy]\nRicardo: ColecaoPessoal, CotacaoReferencia [GoF: Observer]"]
     LOJA["BoundedContext loja\nRicardo: Carrinho, Pedido, DisponibilidadeProduto,\nPreferenciasUsuario, Wishlist\n[GoF exclusivo Ricardo: Observer]"]
 
     ADM -->|"Downstream-Upstream"| COMPARTILHADO
@@ -63,7 +63,12 @@ flowchart TD
 | `loja` | Comprar produto | `DisponibilidadeProduto` | `DisponibilidadeProdutoIdentificador` | `DisponibilidadeEstoqueObserver` (observa eventos de pedido e publica reposição/preço) |
 | `loja` | Recomendação de cartas | `PreferenciasUsuario` | `PreferenciasUsuarioIdentificador` | `RecomendacaoPerfilObserver` (atualiza perfil de consumo a partir de pagamento e reembolso sem duplicidade) |
 | `loja` | Wishlist | `Wishlist` | `WishlistIdentificador` | `WishlistAlertaObserver` (observa preço/disponibilidade na transição falso → verdadeiro e reservas de presente) |
-| `comunidade` | Minha coleção | `ColecaoPessoal` | `ColecaoPessoalIdentificador` | `ColecaoPessoalObserver` (reage a atualizações de `CotacaoReferencia` e fornece consulta de posse à Wishlist) |
+| `comunidade` | [F005](../../tcghub/docs/comunidade/funcionalidades/F005.md) — Minha coleção (`R1`) | `ColecaoPessoal`, `CotacaoReferencia` *(usa `ColecaoIdentificador` de `adm`)* | `ColecaoPessoalIdentificador`, `CotacaoReferenciaIdentificador` | `ColecaoPessoalObserver` (exclusivo em `comunidade.colecaopessoal`: reage a atualizações de `CotacaoReferencia` via `aoAtualizarCotacao` e eventos de alteração do acervo via `aoAlterarAcervo`, sustentando `Valuation`, `ProgressoColecao`, `ResumoPublicoColecao` e `AvisoPosseColecao`) |
+
+> [!NOTE]
+> **Desacoplamento SPI (`ICatalogoCartaConsulta` vs. `IColecaoCartaConsulta`) na Etapa `R1`**:
+> - **`ICatalogoCartaConsulta`**: fornece metadados globais das cartas (`optcgapi.com` e total catalogado por `ColecaoIdentificador`) para `AvaliacaoProdutoControlador` (`F003`), enriquecimento de cartas já fixadas no perfil (`F001`) e busca/auto-completar do modal de `Minha coleção` (`F005`).
+> - **`IColecaoCartaConsulta`**: adapter real em `infraestrutura` conectado ao repositório JPA de `ColecaoPessoal`, respondendo `usuarioPossuiCarta` e `listarCartasDisponiveis` exclusivamente a partir do acervo real do usuário (com seeds compatíveis em `ComunidadeConfiguracao`, preservando 100% dos fluxos de `F001` e `F003`).
 
 ### 3.3 Thiago Medeiros — Padrão GoF Reservado *(1 dentre `Strategy`, `Decorator`, `Iterator` — PROIBIDO `Observer` e `Proxy`)*
 

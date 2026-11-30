@@ -1,7 +1,7 @@
 # Linguagem Onipresente — TCGHub
 
 > [!NOTE]
-> Artefato de **DDD Preliminar (Etapa 1 — Planejar, Onda 2)** para as funcionalidades de **Lucas Menezes** no projeto **TCGHub**, em conformidade com [.agents.md](../../.agents.md) e [tcghub/AGENTS.md](../../tcghub/AGENTS.md).
+> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `adm/F001`, `comunidade/F001`–`F004`) e a entrega **`R1 — Minha coleção`** de **Ricardo Freitas** (`comunidade/F005`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
 
 ---
 
@@ -9,20 +9,26 @@
 
 Este glossário estabelece a **Linguagem Onipresente** oficial (em **português do Brasil**) compartilhada entre negócio, protótipos de alta fidelidade, especificações de funcionalidade (`tcghub/docs/<subdominio>/funcionalidades/`), cenários BDD (`.feature`), modelos Context Mapper (`.cml`), modelo relacional (`.dbml`) e código Java/React D5.
 
-- **Escopo da Onda 2**: As **4 funcionalidades de Lucas Menezes** (`Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo o cadastro administrativo de aberturas em `adm`) e os conceitos compartilhados que as sustentam.
-- **Trava de Padrão GoF**: Todo controle de acesso, visibilidade, privacidade, elegibilidade ou integração de consulta das funcionalidades de Lucas Menezes é mediado pelo padrão **Proxy** (exclusivo de Lucas), enquanto os fluxos estruturais base do framework D5 utilizam **Template Method** (exclusivo da camada compartilhada/transversal). O padrão **Observer** é exclusivo de Ricardo Freitas e **não** integra este vocabulário operacional de Lucas.
+- **Escopo Atual**:
+  - **Lucas Menezes (Onda 2 — concluída)**: `Perfil e amigos` (`comunidade/F001`), `Decks favoritos` (`comunidade/F002`), `Avaliação de cartas` (`comunidade/F003`) e `Abertura preferida do anime One Piece` (`adm/F001` + `comunidade/F004`).
+  - **Ricardo Freitas (Etapa R1)**: `Minha coleção` (`comunidade/F005`), com persistência relacional (`CPE_`, `ICP_`, `COT_`) e integração real de `IColecaoCartaConsulta`.
+- **Trava Rígida de Padrão GoF**:
+  - **Lucas Menezes (`Proxy`)**: Todo controle de acesso, visibilidade, privacidade, elegibilidade ou integração de consulta das funcionalidades de Lucas é mediado pelo padrão **Proxy** (exclusivo de Lucas; **zero `Observer`** nos pacotes de Lucas).
+  - **Ricardo Freitas (`Observer`)**: A reatividade de domínio de Ricardo (atualização de cotações de referência e eventos de alteração do acervo em `Minha coleção`) utiliza **exclusivamente** o padrão **Observer** via `ColecaoPessoalObserver` em `comunidade.colecaopessoal` (**proibido `Proxy`** nas classes de Ricardo).
+  - **Camada Compartilhada (`Template Method`)**: Os fluxos estruturais base do framework D5 utilizam **Template Method** exclusivamente nas superclasses transversais.
 
 ---
 
-## 2. Mapa de Subdomínios e Agregados (Escopo Lucas Menezes)
+## 2. Mapa de Subdomínios e Agregados
 
-| Funcionalidade (Negócio) | Subdomínio | ID na Especificação | Agregado(s) / Projeção | Proxy GoF Associado |
-| :--- | :--- | :--- | :--- | :--- |
-| Gestão administrativa de aberturas de One Piece | `adm` | `F001` | `Abertura` (`AberturaIdentificador`) | *(mediado por autorização `ADMINISTRADOR` no D5)* |
-| Perfil comunitário e rede de amigos | `comunidade` | `F001` | `PerfilComunitario` (`PerfilComunitarioIdentificador`), `Amizade` (`AmizadeIdentificador`) | `PerfilComunitarioVisibilidadeProxy` |
-| Decks favoritos | `comunidade` | `F002` | `DeckFavorito` (`DeckFavoritoIdentificador`) | `CatalogoDeckProxy` |
-| Avaliação de cartas | `comunidade` | `F003` | `AvaliacaoProduto` (`AvaliacaoProdutoIdentificador`) + projeção local `CompraVerificada` | `AvaliacaoElegibilidadeProxy` |
-| Abertura preferida do anime One Piece | `comunidade` | `F004` | `AberturaPreferida` (`AberturaPreferidaIdentificador`) | `AberturaPreferidaPrivacidadeProxy` |
+| Responsável | Funcionalidade (Negócio) | Subdomínio | ID na Especificação | Agregado(s) / Projeção | Padrão GoF Associado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Lucas Menezes | Gestão administrativa de aberturas de One Piece | `adm` | `F001` | `Abertura` (`AberturaIdentificador`) | *(autorização `ADMINISTRADOR` D5)* |
+| Lucas Menezes | Perfil comunitário e rede de amigos | `comunidade` | `F001` | `PerfilComunitario` (`PerfilComunitarioIdentificador`), `Amizade` (`AmizadeIdentificador`) | `Proxy`: `PerfilComunitarioVisibilidadeProxy` |
+| Lucas Menezes | Decks favoritos | `comunidade` | `F002` | `DeckFavorito` (`DeckFavoritoIdentificador`) | `Proxy`: `CatalogoDeckProxy` |
+| Lucas Menezes | Avaliação de cartas | `comunidade` | `F003` | `AvaliacaoProduto` (`AvaliacaoProdutoIdentificador`) + projeção `CompraVerificada` | `Proxy`: `AvaliacaoElegibilidadeProxy` |
+| Lucas Menezes | Abertura preferida do anime One Piece | `comunidade` | `F004` | `AberturaPreferida` (`AberturaPreferidaIdentificador`) | `Proxy`: `AberturaPreferidaPrivacidadeProxy` |
+| Ricardo Freitas | Minha coleção (`R1`) | `comunidade` | `F005` | `ColecaoPessoal` (`ColecaoPessoalIdentificador`), `CotacaoReferencia` (`CotacaoReferenciaIdentificador`) | `Observer`: `ColecaoPessoalObserver` |
 
 ---
 
@@ -38,9 +44,10 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 | **Produto** | Conceito de Referência (`loja`) | Item comercializável no Catálogo (como uma carta avulsa) vinculado a pedidos de compra e elegível a avaliações da comunidade. | — |
 | **Pedido Pago** | Evento / Estado de Referência (`loja`) | Compra confirmada com pagamento aprovado e **não reembolsada**, contendo determinado produto para um usuário. É o pré-requisito para emissão do registro na projeção local `CompraVerificada`. | Pedido pendente ou cancelado não habilita avaliação. |
 | **Reembolso** | Evento de Referência (`loja`) | Estorno de um pedido pago. Caso o usuário não possua outro pedido pago e não reembolsado para o mesmo produto, invalida sua avaliação na média da comunidade. | — |
-| **Coleção Pessoal** | Contexto de Apoio (`comunidade`) | Acervo particular de cartas do usuário (*Binder*). Atua como fonte para fixar cartas nos 4 destaques do perfil e como ponto de entrada para avaliar cartas elegíveis. | Sob responsabilidade paralela de Ricardo (`Minha coleção`), integrada apenas como ponto de entrada/consulta. |
+| **Coleção Pessoal** | Agregado (`comunidade / F005`) | Acervo particular de cartas do usuário (*Binder*), inclusive adquiridas fora da plataforma, com controle de idioma, condição, quantidade, observações, progresso por coleção, valuation estimado e resumo público opcional. Também alimenta `IColecaoCartaConsulta` para os 4 destaques do perfil (`F001`) e fornece consulta de posse à Wishlist (`RN007`). | Sob responsabilidade de Ricardo Freitas (`R1 — Minha coleção`), integrado via `IColecaoCartaConsulta` real. |
 | **Wishlist Pública** | Área Pública de Apoio (`loja`/`comunidade`) | Bloco opcional exibido no perfil comunitário com link verificado por token seguro quando habilitado nas preferências de visibilidade do usuário. | — |
-| **Proxy** | Padrão GoF (Exclusivo Lucas) | Intermediário estrutural que controla acesso, visibilidade, privacidade, elegibilidade de compra e integração segura com SPIs externas sem alterar o contrato do objeto real. | Uso exclusivo de Lucas Menezes; `Observer` é bloqueado. |
+| **Proxy** | Padrão GoF (Exclusivo Lucas) | Intermediário estrutural que controla acesso, visibilidade, privacidade, elegibilidade de compra e integração segura com SPIs externas sem alterar o contrato do objeto real. | Uso exclusivo de Lucas Menezes; `Observer` é bloqueado para Lucas. |
+| **Observer** | Padrão GoF (Exclusivo Ricardo) | Mecanismo reativo de assinatura/notificação utilizado nas funcionalidades de Ricardo Freitas (em `R1`, `ColecaoPessoalObserver` reage a atualizações de `CotacaoReferencia` e eventos de alteração do acervo). | Uso exclusivo de Ricardo Freitas; proibido nos pacotes de Lucas e Thiago. |
 | **Template Method** | Padrão GoF (Transversal D5) | Esqueleto invariante das operações de domínio, aplicação e infraestrutura no framework D5 (`AgregadoServicoAbstrato`, `AgregadoRepositorioAbstrato`), delegando variações a ganchos das subclasses. | Exclusivo da camada compartilhada/transversal. |
 
 ---
@@ -157,11 +164,38 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 
 ---
 
-## 9. Termos de Integração e Eventos / SPIs
+## 9. Subdomínio `comunidade` — `F005`: Minha Coleção (`R1` — Ricardo Freitas)
+
+> Especificação oficial: [F005.md](../../tcghub/docs/comunidade/funcionalidades/F005.md) (`RN001`–`RN007`) | Cenários BDD: [minha-colecao.feature](../../tcghub/dominio-comunidade/src/test/resources/features/minha-colecao.feature) (`9` cenários).
+
+### 9.1 Conceitos, Entidades e Objetos de Valor
+
+| Termo | Tipo DDD | Definição e Regras |
+| :--- | :--- | :--- |
+| **Coleção Pessoal** | Entidade Raiz de Agregado (`ColecaoPessoal`) | Acervo particular (*Binder Digital*) de um usuário autenticado (`CPE_COLECAO_PESSOAL`), contendo suas cartas possuídas (inclusive adquiridas fora da plataforma), flag de visibilidade do resumo público (`resumoPublico`, padrão `false`), timestamps (`criadoEm`, `atualizadoEm`) e itens consolidados (`RN001`–`RN007`). Compras pagas na loja não alimentam automaticamente a coleção pessoal neste escopo. |
+| **Identificador da Coleção Pessoal** | Objeto de Valor (`ColecaoPessoalIdentificador`) | Chave identificadora única do agregado `ColecaoPessoal` vinculada ao `UsuarioIdentificador` proprietário. |
+| **Item da Coleção Pessoal** | Objeto de Valor / Registro (`ItemColecaoPessoal`) | Entrada individual do acervo (`ICP_ITEM_COLECAO_PESSOAL`) identificada de forma única pela combinação composta **`(colecaoPessoal, carta, idioma, condicao)`**, com quantidade inteira positiva (`> 0`), observações opcionais (`observacoes`) e datas (`criadoEm`, `atualizadoEm`). |
+| **Idioma da Carta** | Enumeração (`IdiomaCarta`) | Idioma padronizado do exemplar possuído no acervo (`PORTUGUES` / `Português`, `INGLES` / `Inglês`, `JAPONES` / `Japonês`). Compõe a chave de consolidação do item (`RN001`, `RN003`, `RN005`). |
+| **Condição da Carta** | Enumeração (`CondicaoCarta`) | Estado físico padronizado de conservação do exemplar (`MINT` / `Mint`, `NEAR_MINT` / `Near Mint`, `SLIGHTLY_PLAYED` / `Slightly Played`, `MODERATELY_PLAYED` / `Moderately Played`, `PLAYED` / `Played`). Compõe a chave de consolidação do item (`RN001`, `RN003`, `RN005`). |
+| **Consolidação de Exemplares** | Regra / Ação de Domínio (`RN003`) | Ao cadastrar novamente uma carta com a **mesma combinação `(carta, idioma, condicao)`**, o sistema soma automaticamente a nova quantidade ao registro já existente em vez de duplicá-lo. Combinações com idioma ou condição diferentes permanecem em registros separados. |
+| **Remoção por Quantidade Zero** | Invariante de Quantidade (`RN002`) | No cadastro inicial, a quantidade deve ser inteira e estritamente positiva (`>= 1`); valores `<= 0` são rejeitados. Na edição, quantidades negativas (`< 0`) são rejeitadas e reduzir a quantidade para **`0`** remove automaticamente o item da coleção ativa. |
+| **Cotação de Referência** | Entidade Raiz de Agregado (`CotacaoReferencia` / `CotacaoReferenciaIdentificador`) | Referência monetária de mercado em `BigDecimal` (`COT_COTACAO_REFERENCIA`) associada à combinação `(carta, idioma, condicao)` e data `atualizadoEm`, sem duplicidade corrente por chave. É distinta de `Produto.preco_atual` e pode atender outros módulos. |
+| **Valuation Estimado** | Objeto de Valor (`Valuation`) | Valor monetário total estimado do acervo em `BigDecimal`, calculado pela soma de **`quantidade × valorReferencia`** de cada item utilizando a cotação específica de `(carta, idioma, condicao)` (`RN005`). |
+| **Valuation Parcial** | Estado / Sinalização de `Valuation` (`RN005`) | Indicador explícito (`parcial = true`, acompanhado de `itensSemCotacao`) exibido quando um ou mais itens da coleção não possuem `CotacaoReferencia` cadastrada para sua combinação `(carta, idioma, condicao)`. O sistema **informa a ausência de cotação** (rótulo `"Sem cotação"` na UI) **sem atribuir valor zero** como cotação válida. |
+| **Progresso da Coleção** | Objeto de Valor (`ProgressoColecao`) | Métrica percentual por conjunto oficial (`ColecaoIdentificador` do subdomínio `adm`, ex.: `OP-01`), dada por **`(COUNT DISTINCT carta possuída / totalCatalogado) × 100`**, sem contar cópias extras, idiomas ou condições diferentes da mesma carta mais de uma vez (`RN004`). |
+| **Resumo Público da Coleção** | Objeto de Valor (`ResumoPublicoColecao`) | Visão resumida exibida no perfil público (`ProfilePage.tsx`) somente quando `resumoPublico == true` (`RN006`). Expõe apenas o progresso por coleção e o valuation autorizado, garantindo privacidade absoluta da listagem detalhada de cartas e das observações pessoais. |
+| **Aviso de Posse na Wishlist** | Objeto de Valor (`AvisoPosseColecao`) | Resposta informativa (`RN007`) retornada ao adicionar uma carta à Wishlist, informando a soma total de exemplares da mesma carta (`SUM(quantidade)` independentemente de idioma e condição) que o usuário já possui na `Coleção Pessoal`, **sem impedir ou bloquear** o cadastro na lista de desejos. |
+| **Observador da Coleção Pessoal** | Observer GoF (`ColecaoPessoalObserver`) | Implementação exclusiva do padrão **`Observer`** em `comunidade.colecaopessoal` (proibido `Proxy` nas classes de Ricardo). Reage a atualizações de `CotacaoReferencia` (`aoAtualizarCotacao`) e alterações no acervo (`aoAlterarAcervo`), mantendo `Valuation` e notificações desacopladas. |
+
+---
+
+## 10. Termos de Integração e Eventos / SPIs
 
 | Contrato / SPI / Evento | Origem → Destino | Descrição na Linguagem Onipresente |
 | :--- | :--- | :--- |
-| **SPI de Consulta ao Catálogo de Decks e Cartas** | `comunidade` → `loja` (`CatalogoDeckProxy`) | Consulta leitura de existência/status de deck, listagem pesquisável de decks ativos e composição detalhada (líder, cartas, quantidades e preços unitários). |
+| **SPI de Consulta ao Catálogo de Decks** | `comunidade` → `loja` (`CatalogoDeckProxy`) | Consulta leitura de existência/status de deck, listagem pesquisável de decks ativos e composição detalhada (líder, cartas, quantidades e preços unitários). |
 | **Projeção `CompraVerificada` (Pedido Pago / Reembolso)** | `loja` → `comunidade` (`AvaliacaoElegibilidadeProxy`) | Atualização da elegibilidade de compra por usuário e produto a partir de confirmação de pagamento e estorno/reembolso, mantendo isolamento de banco entre subdomínios. |
 | **SPI de Aberturas Administrativas** | `comunidade` → `adm` | Leitura de aberturas `ATIVAS` para escolha comunitária, verificação de existência de escolhas em `AberturaPreferida` (para impedir exclusão física no `adm`) e preservação de dados de abertura inativada já escolhida. |
-| **Integração de Leitura da Coleção Pessoal** | `comunidade` (`ColecaoPessoal`) → `PerfilComunitario` / `AvaliacaoProduto` | Consulta das cartas pertencentes à coleção do usuário para fixação nos 4 destaques e atalho de entrada na avaliação de cartas. |
+| **SPI de Catálogo Global de Cartas (`ICatalogoCartaConsulta`)** | `comunidade.perfil.spi` → `infraestrutura` (`CatalogoCartaInfra`) | Fornece metadados globais das cartas (`optcgapi.com`: código, nome, coleção/`set_id`, total catalogado por coleção, raridade, cor, tipo, preço de referência e imagem) para `AvaliacaoProdutoControlador` (`F003`), enriquecimento de destaques fixados (`F001`) e busca/auto-completar de `Minha coleção` (`F005`). |
+| **SPI Real de Posse da Coleção Pessoal (`IColecaoCartaConsulta`)** | `comunidade` (`ColecaoPessoal`) → `PerfilComunitario` (`infraestrutura`: `ColecaoCartaConsultaInfra`) | Adapter real conectado ao repositório JPA de `ColecaoPessoal` (substituindo o stub estático anterior em `R1`, mantendo seeds compatíveis em `ComunidadeConfiguracao`). Responde `usuarioPossuiCarta` e `listarCartasDisponiveis` exclusivamente com as cartas efetivamente possuídas pelo usuário para fixação nos 4 destaques do perfil (`F001`). |
+| **Consulta de Posse na Wishlist (`RN007`)** | `loja` (`Wishlist`) → `comunidade` (`ColecaoPessoalServico`) | Consulta informativa (`contarExemplaresUsuario` / `consultarAvisoPosseWishlist` e endpoint `GET /backend/comunidade/colecao-pessoal/posse/{cartaId}`) que retorna a soma de exemplares já possuídos da carta em todos os idiomas/condições, emitindo aviso não bloqueante ao incluir item na Wishlist. |

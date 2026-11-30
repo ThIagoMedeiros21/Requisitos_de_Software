@@ -1,7 +1,7 @@
 # Mapa da História do Usuário (User Story Map) — TCGHub
 
 > [!NOTE]
-> Artefato de **DDD Preliminar (Etapa 1 — Planejar, Onda 2)** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo a gestão administrativa em `adm`), em conformidade com [.agents.md](../../.agents.md) e [tcghub/AGENTS.md](../../tcghub/AGENTS.md).
+> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e a entrega **`R1 — Minha coleção`** de **Ricardo Freitas** (`comunidade / F005`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
 
 ---
 
@@ -14,8 +14,9 @@ Todas as funcionalidades mapeadas entregam ciclos completos de **escrita (criaç
   2. `comunidade / F002`: **Decks favoritos** (`DeckFavorito`, `CatalogoDeckProxy`)
   3. `comunidade / F003`: **Avaliação de cartas** (`AvaliacaoProduto`, projeção `CompraVerificada`, `AvaliacaoElegibilidadeProxy`)
   4. `adm / F001` + `comunidade / F004`: **Abertura preferida do anime One Piece** (`Abertura`, `AberturaPreferida`, `AberturaPreferidaPrivacidadeProxy`)
+  5. `comunidade / F005`: **Minha coleção (`R1` — Ricardo Freitas)** (`ColecaoPessoal`, `CotacaoReferencia`, `ColecaoPessoalObserver`)
 - **Glossário base**: [docs/linguagem-onipresente/README.md](../linguagem-onipresente/README.md).
-- **Funcionalidades pendentes de incorporação futura**: [docs/thiago-pendente/README.md](../thiago-pendente/README.md) (4 funcionalidades de Thiago Medeiros).
+- **Funcionalidades pendentes de incorporação futura**: [docs/thiago-pendente/README.md](../thiago-pendente/README.md) (4 funcionalidades de Thiago Medeiros) e entregas futuras de Ricardo em `loja` (`R2`–`R4`).
 
 ---
 
@@ -28,6 +29,7 @@ flowchart LR
     A3 --> A4["4. Avaliar Cartas Compradas"]
     A4 --> A5["5. Administrar Aberturas (Admin)"]
     A5 --> A6["6. Escolher Abertura e Ver Ranking"]
+    A6 --> A7["7. Gerenciar Colecao Pessoal e Acompanhar Valuation"]
 ```
 
 | Coluna do Backbone | Atividade do Usuário / Administrador | Subdomínio / Funcionalidade | Operações de Escrita & Validação | Operações de Leitura & Privacidade |
@@ -38,6 +40,7 @@ flowchart LR
 | **A4** | Registrar e atualizar avaliações confiáveis de cartas | `comunidade / F003` | Avaliar (nota 1–5 + comentário), reavaliar, invalidar após reembolso | Consultar média, distribuição 5★–1★, selo *Compra Verificada* |
 | **A5** | Manter base canônica de aberturas de One Piece | `adm / F001` | Cadastrar abertura (nº único), editar, inativar/reativar, excluir se sem uso | Pesquisar/filtrar por status (`Todas`, `Ativas`, `Inativas`), prévia de imagem |
 | **A6** | Escolher abertura preferida e acompanhar comunidade/amigos | `comunidade / F004` | Escolher/substituir abertura ativa (1 por usuário), ocultar/reexibir no perfil | Listar ativas com contagem de amigos, ranking Top 5, detalhes e correspondência |
+| **A7** | Gerenciar acervo pessoal (*Binder*), progresso e valuation (`R1`) | `comunidade / F005` | Cadastrar/consolidar `(carta, idioma, condicao)`, editar/zerar (`0` remove), remover, alternar `resumoPublico` | Consultar binder, progresso por coleção (`COUNT DISTINCT`), valuation (com sinalização parcial), resumo público autorizado e aviso de posse na Wishlist |
 
 ---
 
@@ -137,6 +140,37 @@ flowchart LR
 | **US-32**, **US-33** | `comunidade/F004`: `RN004`, `RN005` | `abertura-preferida.feature` (3 cenários): Consultar Ranking Top 5 com percentuais e ocultas contabilizadas; Consultar ranking vazio (`0`); Consultar detalhes com posição e amigos | `P17`, `P18` (`/comunidade/aberturas`) |
 | **US-35**, **US-36** | `comunidade/F004`: `RN003`, `RN005` | `abertura-preferida.feature` (5 cenários): Ocultar do perfil público sem perder escolha; Reexibir no perfil público; Indicar correspondência no perfil do amigo; Não indicar quando diferente; Não expor correspondência quando amigo ocultou | `P01`, `P17`, `P18` (`/comunidade/perfil`, `/comunidade/perfil/:id`, `/comunidade/aberturas`) |
 
+### 3.5 `comunidade / F005` — Minha Coleção (Detalhamento Etapa `R1` — Ricardo Freitas)
+
+> [!NOTE]
+> Detalhamento operacional da **Etapa `R1` (`comunidade / F005 — Minha coleção`)** alinhado ao frontend standalone `/frontend/` (Design System Stitch *Nautical Blue & White Marketplace*, `projects/18247718655827442438`, zero Bootstrap/Angular), ao padrão GoF exclusivo **`Observer`** (`ColecaoPessoalObserver`, **zero `Proxy`** nos pacotes de Ricardo), ao grafo acíclico **`comunidade → adm → compartilhado`**, à integração real de `IColecaoCartaConsulta` (com `ICatalogoCartaConsulta` para metadados globais `https://optcgapi.com`), aos protótipos oficiais **`R-P15`** (`image15.png`) e **`R-P16`** (`image16.png`) e aos **9 cenários BDD** de [minha-colecao.feature](../../tcghub/dominio-comunidade/src/test/resources/features/minha-colecao.feature).
+
+```mermaid
+flowchart LR
+    C1["1. Buscar Carta no Catalogo optcgapi.com (/comunidade/colecao)"] --> C2["2. Cadastrar ou Consolidar Exemplar (Carta + Idioma + Condicao)"]
+    C2 --> C3["3. Editar Observacoes/Quantidade (Stepper 0 Remove)"]
+    C3 --> C4["4. Acompanhar Progresso por Colecao (COUNT DISTINCT)"]
+    C4 --> C5["5. Calcular Valuation Estimado via Observer (Sinalizar Parcial)"]
+    C5 --> C6["6. Configurar Resumo Publico e Consultar Posse na Wishlist"]
+```
+
+| Atividade | Fatia 1 — Escrita, Consolidação e Edição (`R-P15`, `R-P16`) | Fatia 2 — Progresso, Valuation e `Observer` (`R-P16`, `R-P15`) | Fatia 3 — Privacidade Pública e Posse Wishlist (`R-P16`, `ProfilePage.tsx`) |
+| :--- | :--- | :--- | :--- |
+| **Acervo Pessoal (`/comunidade/colecao`)** | **US-37**: Como usuário autenticado, quero abrir o modal **`Adicionar Carta à Coleção`** (`R-P15`), buscar cartas do catálogo (`optcgapi.com` via `Auto-completar`), selecionar coleção, carta, idioma, condição, quantidade inteira positiva (`> 0`) e observações opcionais para registrar cartas no meu binder — rejeitando quantidade `<= 0` (`RN001`, `RN002`).<br>**US-38**: Como usuário, quero que ao adicionar novamente uma carta com o **mesmo idioma e condição**, o sistema **consolide** somando as quantidades em um único registro, mantendo combinações com idioma ou condição diferentes separadas (`RN003`). | **US-40**: Como colecionador, quero acompanhar o **Progresso por Coleção** (`ProgressoColecao` por `ColecaoIdentificador`) contando apenas cartas **distintas** possuídas sobre o total catalogado (`(COUNT DISTINCT carta / totalCatalogado) × 100`), sem inflar o percentual por cópias extras ou múltiplos idiomas/condições (`RN004`).<br>**US-41**: Como colecionador, quero visualizar o **Valuation Estimado** (`Valuation`) multiplicando quantidades pela `CotacaoReferencia` por `(carta, idioma, condicao)` com atualização reativa via **`ColecaoPessoalObserver`** — e ser explicitamente informado com **valuation parcial** / rótulo **`Sem cotação`** quando faltar cotação, sem atribuir valor zero (`RN005`). | **US-42**: Como proprietário, quero ativar/desativar o toggle **`Resumo no Perfil Público`** (`resumoPublico`, padrão `false`) para que visitantes em `/comunidade/perfil/:id` vejam apenas progresso e valuation autorizado (`CollectionSummaryProfileCard`), mantendo a listagem detalhada de cartas e minhas observações estritamente privadas (`RN006`). |
+| **Manutenção e Integração (`Wishlist` & `Perfil`)** | **US-39**: Como usuário, quero editar quantidade e observações de um item existente (ou reduzir pelo stepper `- / +` até **`0`**) para atualizar meu binder ou remover automaticamente o registro ao zerar a quantidade, rejeitando quantidades negativas (`-1`) (`RN001`, `RN002`). | — | **US-43**: Como usuário adicionando cartas à Wishlist (e ao fixar destaques em `F001`), quero que o sistema consulte a soma total de exemplares possuídos na `Coleção Pessoal` (`AvisoPosseColecao` / `IColecaoCartaConsulta` real), exibindo aviso informativo não bloqueante quando já possuir cópias (`RN007`) e sem aviso quando tiver `0`. |
+
+#### Rastreabilidade Completa da Etapa `R1` ↔ Regras de Negócio ↔ Cenários BDD (9/9)
+
+| História | Regras (`comunidade/F005`) | Cenários de `minha-colecao.feature` (9/9) | Protótipos / Telas |
+| :--- | :--- | :--- | :--- |
+| **US-37**, **US-39** | `RN001`, `RN002` | `Cadastrar, consultar, editar e remover carta na coleção pessoal`; `Não é possível cadastrar carta na coleção com quantidade zero ou negativa` | `R-P15`, `R-P16` (`/comunidade/colecao`) |
+| **US-39** | `RN002` | `Remover automaticamente o item ao reduzir a quantidade para zero`; `Não é possível alterar a quantidade de um item da coleção para valor negativo` | `R-P16` (stepper `- / +` e edição) |
+| **US-38** | `RN003` | `Consolidar quantidade ao adicionar novamente carta com mesmo idioma e condição e separar combinações distintas` | `R-P15`, `R-P16` (banner de consolidação) |
+| **US-40** | `RN004` | `Calcular progresso por coleção contando apenas cartas distintas independentemente de cópias, idiomas e condições` | `R-P16` (`CollectionProgressCards`) |
+| **US-41** | `RN005` | `Calcular valuation estimado com cotação por idioma e condição e sinalizar ausência de cotação` | `R-P15`, `R-P16` (badge parcial + `"Sem cotação"`) |
+| **US-42** | `RN006` | `Controlar a exibição do resumo da coleção no perfil público sem expor a listagem detalhada` | `R-P16` + `ProfilePage.tsx` (`CollectionSummaryProfileCard`) |
+| **US-43** | `RN007` | `Exibir aviso informativo na wishlist com a soma de cópias já possuídas sem impedir o cadastro` | `R-P16` / consulta SPI `GET .../posse/{cartaId}` |
+
 ---
 
 ## 4. Resumo de Cobertura Escrita vs. Leitura (Sem Funcionalidades Read-Only)
@@ -148,9 +182,10 @@ flowchart LR
 | `comunidade / F003` (Avaliação de cartas) | Registrar avaliação (1–5 + comentário); atualizar avaliação; invalidar por reembolso | Consultar resumo (média, total, histograma) e lista de avaliações com selo *Compra Verificada* |
 | `adm / F001` (Abertura admin) | Cadastrar abertura; editar abertura; inativar; reativar; excluir abertura sem escolhas | Pesquisar e filtrar aberturas por status e termo; consultar detalhes e contagem de preferências |
 | `comunidade / F004` (Abertura preferida) | Escolher abertura ativa; substituir preferência; ocultar/reexibir visibilidade pública | Listar aberturas ativas com filtros e contagem de amigos; consultar ranking Top 5; consultar detalhes e correspondência entre amigos |
+| `comunidade / F005` (Minha coleção — `R1`) | Cadastrar/consolidar item `(carta, idioma, condicao)`; editar quantidade/observações (`0` remove); remover item; registrar/atualizar cotação (`ColecaoPessoalObserver`); alternar `resumoPublico` | Consultar binder pessoal e catálogo `optcgapi.com`; calcular progresso por coleção (`COUNT DISTINCT`) e valuation (com sinalização parcial); consultar resumo público autorizado; consultar posse total para Wishlist (`RN007`) e destaques (`IColecaoCartaConsulta`) |
 
 ---
 
-## 5. Evolução Futura (Fora do Escopo da Onda 2)
+## 5. Evolução Futura (Fora do Escopo Atual)
 
-As 4 funcionalidades de **Thiago Medeiros** (`Gestão do catálogo`, `Gestão de pedidos`, `Dashboard de vendas` e `Avise-me`) permanecem registradas em [docs/thiago-pendente/README.md](../thiago-pendente/README.md) e serão adicionadas como novas colunas do backbone após entrega formal de seus requisitos e confirmação explícita do usuário.
+As entregas subsequentes de **Ricardo Freitas** em `loja` (`R2 — Comprar produto`, `R3 — Recomendação de cartas` e `R4 — Wishlist`) e as 4 funcionalidades de **Thiago Medeiros** (`Gestão do catálogo`, `Gestão de pedidos`, `Dashboard de vendas` e `Avise-me`, registradas em [docs/thiago-pendente/README.md](../thiago-pendente/README.md)) serão incorporadas como novas seções e colunas do backbone etapa a etapa, após validação e confirmação explícita do usuário.

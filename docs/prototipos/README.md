@@ -1,7 +1,7 @@
 # Protótipos de Alta Fidelidade, Design System e Fluxos de Tela — TCGHub
 
 > [!NOTE]
-> Artefato de **DDD Preliminar, Design System e UX** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo a gestão administrativa em `adm`), em conformidade com [.agents.md](../../.agents.md), [frontend-developer](../../.agents/skills/frontend-developer/SKILL.md) e o Design System Stitch **`Nautical Blue & White Marketplace`** (`projects/18247718655827442438`).
+> Artefato de **DDD Preliminar, Design System e UX** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e a entrega **`R1 — Minha coleção`** de **Ricardo Freitas** (`comunidade / F005`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-ricardo.md](../team-ricardo.md), [frontend-developer](../../.agents/skills/frontend-developer/SKILL.md) e o Design System Stitch **`Nautical Blue & White Marketplace`** (`https://stitch.google.com/projects/18247718655827442438`).
 
 ---
 
@@ -15,7 +15,7 @@
   - `src/stores/` — Stores Zustand exclusivamente para estado efêmero de UI (abas ativas, modais abertos, filtros locais).
   - `src/components/layout/` — `AppHeader` (navegação principal + busca global `⌘K` + badge de carrinho + menu do perfil), `MobileDrawer`, `CommunitySubNav` (pílulas da comunidade) e banners de notificação.
   - `src/features/auth/` — Autenticação (`/login`, contexto de sessão e `RequireAuth`).
-  - `src/features/community/` — Componentes, hooks TanStack Query e formulários de `PerfilComunitario`, `Amizade`, `DeckFavorito`, `AvaliacaoProduto` e `AberturaPreferida`.
+  - `src/features/community/` — Componentes, hooks TanStack Query e formulários de `PerfilComunitario`, `Amizade`, `DeckFavorito`, `AvaliacaoProduto`, `AberturaPreferida` e `ColecaoPessoal` (`collection/`, `R1`).
   - `src/routes/` — Mapeamento de rotas de mercado em React Router (`lazy` + `ErrorBoundary`).
 - **Integração com BFF (`/backend/...`)**: O servidor Vite (`pnpm dev` na porta `5173`) faz proxy para o `ui-backend` Spring Boot (`http://localhost:8080/backend/...`), preservando os endpoints REST do BFF sem acoplar o roteamento visual do React às convenções internas de backend.
 
@@ -88,6 +88,8 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 | **P16** | Cadastro/edição administrativo de abertura (Modal) | `b2a45fd86fd84870b32e71fbd1c43fc4` (modal *Cadastrar abertura*) | Modal em `/adm/aberturas` | `features/adm/openings/components/AdminOpeningFormModal.tsx`<br>BFF: `POST /backend/adm/abertura/incluir`, `POST .../{id}/alterar` |
 | **P17** | Catálogo, ranking Top 5 e card no perfil | `4734db8f5e32474ca6da6c27f95b7ada` / `8a09531ad18f495bbc2f422ed9d3f34d` | `/comunidade/aberturas`<br>Card em `/comunidade/perfil` e `/comunidade/perfil/:id` | `features/community/openings/pages/FavoriteOpeningsPage.tsx`, `components/FavoriteOpeningProfileCard.tsx`, `stores/openingsUiStore.ts`<br>BFF: `GET /backend/comunidade/abertura-preferida/{pesquisa,ranking,perfil/:id}`, `POST .../{escolher,ocultar,reexibir}` |
 | **P18** | Detalhes da abertura preferida (Modal/Visualização) | `eb3be1f6e46e4ad8ae22f2fb8b39731e` | Modal em `/comunidade/aberturas` (e `/comunidade/perfil`) | `features/community/openings/components/OpeningDetailsModal.tsx`<br>BFF: `GET /backend/comunidade/abertura-preferida/{id}/visualizacao` |
+| **R-P15** | **Protótipo 15 (Ricardo)** — Adicionar Carta à Coleção (Modal) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image15.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | Modal em `/comunidade/colecao` | `features/community/collection/components/AddCollectionCardModal.tsx`, `stores/collectionUiStore.ts`<br>BFF: `GET /backend/comunidade/colecao-pessoal/catalogo?termo=&colecao=`, `POST .../itens/incluir`, `POST .../itens/alterar` |
+| **R-P16** | **Protótipo 16 (Ricardo)** — Minha Coleção (Binder, Progresso, Valuation e Resumo Público) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image16.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | `/comunidade/colecao`<br>Card resumo em `/comunidade/perfil` e `/comunidade/perfil/:id` | `features/community/collection/pages/MyCollectionPage.tsx`, `CollectionProgressCards.tsx`, `CollectionBinderGrid.tsx`, `CollectionSummaryProfileCard.tsx`<br>BFF: `GET /backend/comunidade/colecao-pessoal/pesquisa`, `GET .../perfil/{usuarioId}/resumo`, `GET .../posse/{cartaId}`, `POST .../itens/{alterar,excluir}`, `POST .../visibilidade` |
 
 ---
 
@@ -387,6 +389,92 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 
 ---
 
+## 6.5 Protótipos de Alta Fidelidade — `comunidade / F005`: Minha Coleção (`R1` — Ricardo Freitas)
+
+> [!NOTE]
+> Especificação detalhada alinhada à especificação [F005.md](../../tcghub/docs/comunidade/funcionalidades/F005.md) (`RN001`–`RN007`), aos **9 cenários** de [minha-colecao.feature](../../tcghub/dominio-comunidade/src/test/resources/features/minha-colecao.feature), ao projeto Stitch (`https://stitch.google.com/projects/18247718655827442438`), às telas oficiais de [TCGHub_Funcionalidades_Ricardo.docx](../requisitos/TCGHub_Funcionalidades_Ricardo.docx) (**Protótipo 15** / `image15.png` e **Protótipo 16** / `image16.png`), aos tokens de [tokens.css](../../frontend/src/styles/tokens.css) (*Nautical Blue & White Marketplace*, **zero Bootstrap/Angular**), ao padrão GoF exclusivo **`Observer`** (`ColecaoPessoalObserver`, **zero `Proxy`**) e ao contrato oficial **`https://optcgapi.com`**. Os IDs **`R-P15`** e **`R-P16`** preservam integralmente os IDs **`P01`–`P20`** de Lucas Menezes sem colisão.
+
+### 6.5.1 Inventário de Componentes, Store e Rotas (`frontend/src/`)
+- **Store Zustand (`frontend/src/stores/collectionUiStore.ts` — `useCollectionUiStore`)** *(somente estado efêmero de UI)*:
+  - `modalAdicionarAberto: boolean`, `itemEmEdicao: ItemColecaoEditavel | null`, `termoBuscaCatalogo: string`, `filtroColecaoCatalogo: string`, `termoFiltroBinder: string`, `filtroColecaoBinder: string`, `filtroIdiomaBinder: string`, `filtroCondicaoBinder: string`, `bannerFeedback: BannerFeedbackColecao | null`, ações de controle e `resetarEstadoUi()`.
+- **Feature (`frontend/src/features/community/collection/`)**:
+  - `types/collection.types.ts` (contratos alinhados ao BFF e aos metadados `optcgapi.com`: `card_set_id`, `card_name`, `set_id`, `set_name`, `rarity`, `card_color`, `card_type`, `card_cost`, `card_power`, `attribute`, `market_price`, `inventory_price`, `card_image`).
+  - `api/collectionApi.ts` e `api/collectionQueries.ts` (`queryOptions`, loader `carregarMinhaColecao` para `routes/index.tsx`, `useSuspenseQuery` + `useMutation` invalidando conjuntamente `['comunidade', 'colecao-pessoal']` e `['comunidade', 'perfil-comunitario']` para manter os destaques de `F001` sincronizados via `IColecaoCartaConsulta`).
+  - `components/AddCollectionCardModal.tsx` (**`R-P15`**).
+  - `components/CollectionProgressCards.tsx` (cards por coleção + card/resumo de Valuation Total com sinalização parcial).
+  - `components/CollectionBinderGrid.tsx` (grid do binder com stepper inline `- / +`, editar/remover e estado de cotação).
+  - `components/CollectionSummaryProfileCard.tsx` (card compacto integrado em `ProfilePage.tsx` — `RN006`).
+  - `pages/MyCollectionPage.tsx` (**`R-P16`**).
+- **Rotas e Navegação**:
+  - `frontend/src/routes/index.tsx`: adiciona rota protegida `/comunidade/colecao` com `loader: carregarMinhaColecao` e redirect legado `comunidade/colecao-pessoal/pesquisa` → `/comunidade/colecao`.
+  - `frontend/src/features/community/profile/stores/useProfileUiStore.ts`: adiciona `'minha-colecao'` ao tipo `AbaComunidade`.
+  - `frontend/src/components/layout/CommunitySubNav.tsx`: atualiza o botão **`Minha Coleção`** (`<Icon nome="auto_stories" />`) para `to="/comunidade/colecao"`, `definirAbaAtiva('minha-colecao')` e `classeAba(abaAtiva === 'minha-colecao')`.
+  - `frontend/src/components/layout/HeaderNavbar.tsx`: adiciona `<Link to="/comunidade/colecao">` com `<Icon nome="auto_stories" />` `"Minha Coleção"` no drawer mobile (`lg:hidden`).
+  - `frontend/src/features/community/profile/pages/ProfilePage.tsx`: integra `CollectionSummaryProfileCard` respeitando `resumoPublico` (`RN006`).
+
+### Protótipo 15 (Ricardo) — Adicionar Carta à Coleção (`R-P15`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 15 — Adicionar carta à coleção*, `image15.png`), Stitch `https://stitch.google.com/projects/18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rota / Componente**: Modal `AddCollectionCardModal.tsx` aberto sobre `/comunidade/colecao`.
+- **Operações BFF**: `GET /backend/comunidade/colecao-pessoal/catalogo?termo=&colecao=`, `POST /backend/comunidade/colecao-pessoal/itens/incluir`, `POST /backend/comunidade/colecao-pessoal/itens/alterar`.
+- **Layout Pixel-a-Pixel e Tokens Stitch (`React Hook Form` + `optcgapi.com`)**:
+  - **Overlay & Container**: Backdrop escuro translúcido (`bg-deep-navy/55 backdrop-blur-sm`) e modal `bg-pure-white rounded-2xl shadow-level-4` com botão fechar (`×`) no canto superior direito.
+  - **Cabeçalho**: Eyebrow com ícone `library_add` + `ENTRADA DE ESTOQUE • TCGHUB MESH` (`font-label-sm uppercase text-ocean-blue`), `h2` **`Adicionar Carta à Coleção`** (`font-headline-lg text-deep-navy`, ou `Editar Item da Coleção` no modo edição) e subtítulo `"Adicione uma nova carta ao seu binder digital e acompanhe sua coleção em tempo real."`.
+  - **Layout Interno em 2 Colunas (`grid-cols-1 lg:grid-cols-12 gap-space-lg`)**:
+    - **Coluna Esquerda (Formulário)**:
+      1. Campo `Buscar carta` com ícone `search`, input (`"Monkey D. Luffy OP01-003"`) e botão inline à direita **`Auto-completar`** (consulta `/catalogo` com metadados `optcgapi.com` e preenche automaticamente coleção, carta e metadados).
+      2. Grid 2 colunas: `Coleção` (select, ex.: `Romance Dawn [OP-01]`) + `Carta` (select/campo, ex.: `Monkey D. Luffy`).
+      3. Faixa de metadados *readonly* (`bg-surface-container-low rounded-xl p-3`): 4 colunas — `Número / Código` (`OP01-003` em `tabular-stat`), `Raridade` (`Líder (L)` em `text-ocean-blue`), `Cor` (indicador colorido + `Vermelho`) e `Tipo` (`Líder`).
+      4. Linha 4 colunas: `Idioma` (valores padronizados: `Português` / `PT-BR`, `Inglês` / `EN`, `Japonês` / `JP`), `Condição` (valores padronizados: `Near Mint` / `NM`, `Mint`, `Slightly Played` / `SP`, `Moderately Played` / `MP`, `Played`), `Qtd` (stepper `-  1  +` + campo numérico editável) e **`Cotação Média`** (pílula *readonly* `bg-status-positive-bg text-ocean-blue font-tabular-price`, ex.: `R$ 480,00`; quando não existir `CotacaoReferencia` para `(carta, idioma, condicao)`, exibe badge explícito **`Sem cotação`** em `bg-status-warning-bg text-status-warning-text` — **nunca** `R$ 0,00` como cotação válida, `RN005`).
+      5. `Observações` (`textarea` opcional, até 500 caracteres, placeholder `"Ex: Código foil em estado impecável guardada no binder principal sleeve duplo..."`).
+    - **Coluna Direita (`PRÉ-VISUALIZAÇÃO • Ao Vivo`)**:
+      - Card `bg-surface-container-low rounded-xl p-4`: topo `PRÉ-VISUALIZAÇÃO` + indicador `● Ao Vivo`.
+      - Card interno `bg-pure-white rounded-xl border border-ice-border p-3`: imagem `aspect-[2.5/3.5]` com fallback SVG náutico e badges flutuantes: top-left (`LÍDER`, `bg-deep-navy text-pure-white`), top-right (`NM • PT-BR` refletindo condição + idioma selecionados, `bg-pure-white/95 text-ocean-blue`).
+      - Abaixo da imagem: `OP01-003 • Romance Dawn` (esq.) + `Valor Ref.` (`R$ 480,00` em `font-tabular-price text-deep-navy`, ou `Sem cotação` quando ausente — `RN005`), e linha `Líder • Strike` (`card_type • attribute`).
+      - Nota informativa com ícone `info`: *"Pré-visualização da carta que será adicionada à sua coleção."*
+      - **Banner Contextual de Consolidação (`RN003`)**: quando a combinação `(carta, idioma, condicao)` selecionada **já existir** no binder do usuário no modo inclusão, exibe alerta informativo em `bg-status-warning-bg text-status-warning-text border border-steel-border`: *"Você já possui X exemplar(es) desta carta neste idioma e condição — ao confirmar, a quantidade será consolidada para X + Qtd."*
+  - **Rodapé**: Alinhado à direita — `Cancelar` (ghost, fecha sem mutação) e **`+ Adicionar à Coleção`** (`bg-ocean-blue hover:bg-deep-navy text-pure-white`, ou `Salvar Alterações` no modo edição).
+- **Estados e Validações (`RN001`, `RN002`, `RN003`, `RN005`)**:
+  - **Carregamento**: Skeleton/spinner no dropdown de busca ao consultar `/catalogo`.
+  - **Quantidade Inválida (`RN002`)**: No cadastro inicial, `quantidade <= 0` exibe erro inline (`text-error`: `"A quantidade deve ser inteira e positiva."`) e rejeição no `#tcg-toast` (`bg-error-container text-on-error-container`). Na edição, valores `< 0` (`-1`) são bloqueados (`"A quantidade não pode ser negativa."`), enquanto alterar para `0` aciona remoção automática da coleção ativa com aviso claro.
+  - **Sem Cotação (`RN005`)**: Exibe `"Sem cotação"` de forma explícita na pílula e na prévia sem atribuir zero.
+  - **Erro de Rede / BFF**: Publicado no `#tcg-toast` sem perder os campos preenchidos no modal.
+
+### Protótipo 16 (Ricardo) — Minha Coleção (`R-P16`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 16 — Minha coleção*, `image16.png`), Stitch `https://stitch.google.com/projects/18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rotas / Componentes**: `/comunidade/colecao` (`MyCollectionPage.tsx`, `CollectionProgressCards.tsx`, `CollectionBinderGrid.tsx`) e resumo público em `/comunidade/perfil` e `/comunidade/perfil/:id` (`CollectionSummaryProfileCard.tsx` dentro de `ProfilePage.tsx`).
+- **Operações BFF**: `GET /backend/comunidade/colecao-pessoal/pesquisa`, `GET /backend/comunidade/colecao-pessoal/perfil/{usuarioId}/resumo`, `GET /backend/comunidade/colecao-pessoal/posse/{cartaId}`, `POST /backend/comunidade/colecao-pessoal/itens/alterar`, `POST /backend/comunidade/colecao-pessoal/itens/excluir`, `POST /backend/comunidade/colecao-pessoal/visibilidade`.
+- **Layout Pixel-a-Pixel e Tokens Stitch**:
+  - **Navegação (`CommunitySubNav`)**: Pílula **`Minha Coleção`** ativa (`bg-deep-navy text-pure-white`) ao lado das demais abas comunitárias, com selo à direita `• Sincronizado via TCGHub Ledger`.
+  - **Banner de Feedback (Condicional após inclusão ou consolidação — `RN001`, `RN003`)**: Alert dismissível (`bg-status-positive-bg border border-sky-tint rounded-xl`) com ícone `check_circle`, mensagem principal (ex.: `Boa Hancock (OP07-038) adicionada com sucesso à sua Coleção!` ou `Quantidade consolidada para N exemplares!`), sublinha com quantidade, cotação de referência (ou `Sem cotação`) e condição, e botão `×` para dispensar.
+  - **Cabeçalho da Página**:
+    - Eyebrow `COLEÇÃO ATIVA • One Piece Card Game` (`font-label-sm text-ocean-blue`).
+    - Título `h1` **`Minha Coleção`** (`font-headline-xl text-deep-navy`) + subtítulo `"Monitore a evolução dos seus conjuntos selados, singles catalogados e valuation de mercado em tempo real."`.
+    - Controles à direita:
+      1. Card compacto **`Resumo no Perfil Público`** (`RN006`): `role="switch"` (`aria-checked={resumoPublico}`) controlando `POST /visibilidade` (padrão `false`), com sublabel dinâmica `"Público para a comunidade"` (quando ativo) ou `"Privado — oculto no perfil"` (quando inativo).
+      2. CTA primário **`+ Adicionar Carta`** (`bg-ocean-blue hover:bg-deep-navy text-pure-white`) abrindo `R-P15`.
+  - **Faixa de Progresso por Coleção & Valuation (`CollectionProgressCards.tsx` — `RN004`, `RN005`)**:
+    - **Card/Banner de Valuation Total da Coleção**: Exibe `Valuation Total Estimado` em `font-tabular-price text-deep-navy` (ex.: `R$ 180,00`); quando `valuation.parcial === true` (`RN005`), exibe badge explícito **`Valuation Parcial (N item(ns) sem cotação)`** em `bg-status-warning-bg text-status-warning-text border border-steel-border` e lista/sinaliza os itens sem cotação sem atribuir valor zero.
+    - **Grid 3 Colunas (`grid-cols-1 md:grid-cols-3 gap-space-md`) por Coleção (`OP-01`, `OP-02`, `OP-03`, ...)**:
+      - Topo: badge numérico (`01`, `02`, `03` em `bg-surface-container-low text-deep-navy`), eyebrow `BOOSTER PACK` + nome da coleção (`Romance Dawn`, `Paramount War`, `Pillars of Strength`), e pílula de percentual à direita (`56.5%` em `bg-sky-tint text-ocean-blue font-tabular-stat`).
+      - Meio: `Progresso da Coleção` (esq.) e **`87 / 154`** (dir., cartas distintas possuídas / total catalogado — `RN004`, sem contar cópias ou variantes de idioma/condição), seguido de barra horizontal (`bg-surface-container` com preenchimento `bg-ocean-blue` / `bg-cobalt-accent`).
+      - Base: `Valuation estimado` (esq.) e valor em `font-tabular-price text-deep-navy` (ou sinalização parcial quando aplicável — `RN005`).
+  - **Seção `Cards Recentes no Binder` (`CollectionBinderGrid.tsx` — `RN001`, `RN002`, `RN003`, `RN005`)**:
+    - Cabeçalho com título `Cards Recentes no Binder`, subtítulo `"Últimas adições ao seu catálogo pessoal de colecionador."`, contador `N Cards Registrados` e barra de filtros rápidos (termo por nome/código, coleção, idioma e condição).
+    - Grid 4 colunas (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md`) de cards `bg-pure-white rounded-2xl border border-ice-border p-space-sm shadow-sm`:
+      - Imagem `aspect-[2.5/3.5]` (fallback SVG náutico) com badges flutuantes: top-left raridade (`bg-deep-navy text-pure-white`), top-right condição + idioma (`NM • PT-BR` em `bg-pure-white/95 text-ocean-blue`), e opcional bottom-left `RECÉM-ADICIONADO` (`bg-ocean-blue text-pure-white`).
+      - Corpo: `<card_set_id> • <Cor>`, nome `h3`, atalho de avaliações (`★` / `Avaliar` → `/comunidade/avaliacoes/:card_set_id`), observações pessoais (quando preenchidas) e rodapé com cotação em `font-tabular-price` (ou badge explícito **`Sem cotação`** em `bg-status-warning-bg text-status-warning-text` — `RN005`, nunca `0`).
+      - **Stepper Inline `-  Qtd  +` (`RN002`)**: Permite incrementar ou decrementar a quantidade diretamente no card; ao reduzir de `1` para **`0`**, dispara `POST /itens/alterar` (`quantidade = 0`) e **remove o item da coleção ativa** com feedback visual. Inclui também ações rápidas de **Editar** (abre `R-P15` em modo edição para alterar quantidade/observações) e **Remover** (`POST /itens/excluir`).
+  - **Resumo Público Integrado ao Perfil (`CollectionSummaryProfileCard.tsx` em `ProfilePage.tsx` — `RN006`)**:
+    - **Visitante (`/comunidade/perfil/:id`)**: Renderiza somente quando `resumoPublico === true` (retornado por `GET /perfil/{usuarioId}/resumo`). Exibe **exclusivamente** progresso por coleção e valuation autorizado (com sinalização parcial se aplicável) — **nunca** exibe listagem de cartas do binder nem observações privadas. Quando `resumoPublico === false`, o bloco fica completamente oculto para visitantes.
+    - **Proprietário (`/comunidade/perfil`)**: Exibe o resumo + badge de status (`Público no perfil` / `Privado — oculto para visitantes`) e link `Gerenciar Coleção` (`/comunidade/colecao`).
+- **Estados Obrigatórios**:
+  - **Carregamento**: Skeleton em `bg-surface-container-low` via `Suspense` / TanStack Query.
+  - **Binder Vazio**: Card pontilhado náutico (`border-2 border-dashed border-steel-border bg-surface-container-low/60`) com ícone `auto_stories`, mensagem `"Sua coleção pessoal ainda está vazia. Adicione sua primeira carta para acompanhar progresso e valuation."` e CTA **`+ Adicionar Primeira Carta`**.
+  - **Erro (`#tcg-toast`)**: Qualquer rejeição de domínio (`quantidade <= 0` no cadastro, `< 0` na edição, acesso não autorizado ou erro HTTP) é publicada no `#tcg-toast` (`bg-error-container text-on-error-container`).
+  - **Consulta de Posse na Wishlist (`RN007`)**: Endpoint `GET /backend/comunidade/colecao-pessoal/posse/{cartaId}` retorna `{ cartaId, totalExemplares, avisoPosse }`, somando todas as cópias da carta independentemente de idioma e condição para exibição informativa e não bloqueante ao adicionar item na Wishlist.
+
+---
+
 ## 7. Matriz de Rastreabilidade (Protótipos ↔ Especificações `RN00X` ↔ Cenários BDD)
 
 | Protótipo | Funcionalidade / Subdomínio | Rota Frontend (`/frontend`) | Regras de Negócio (`tcghub/docs/.../funcionalidades/`) | Cenários BDD (`.feature`) Relacionados |
@@ -411,6 +499,8 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 | **P16** — Cadastro administrativo de abertura | `adm / F001` | Modal em `/adm/aberturas` | `adm/F001`: `RN001`, `RN002`, `RN003` | `abertura.feature`: Cadastrar ativa/inativa, Editar dados, Rejeitar sem autorização, Rejeitar número duplicado (cadastro/edição), Rejeitar dados inválidos, Rejeitar edição inexistente |
 | **P17** — Catálogo, ranking Top 5 e card no perfil | `comunidade / F004` | `/comunidade/aberturas`, `/comunidade/perfil`, `/comunidade/perfil/:id` | `comunidade/F004`: `RN001`, `RN002`, `RN003`, `RN004`, `RN005`, `RN006` | `abertura-preferida.feature`: Listar apenas ativas com contagem de amigos, Pesquisar por nome/artista, Escolher/substituir preferida, Rejeitar inativa/inexistente, Ocultar/reexibir, Ranking Top 5 (com ocultas e vazio), Manter escolha inativada e permitir troca, Correspondência no perfil do amigo |
 | **P18** — Detalhes da abertura preferida | `comunidade / F004` | Modal em `/comunidade/aberturas` (e `/comunidade/perfil`) | `comunidade/F004`: `RN003`, `RN004`, `RN005` | `abertura-preferida.feature`: Consultar detalhes com posição e amigos, Indicar/não indicar/ocultar correspondência no perfil do amigo |
+| **R-P15** — Adicionar carta à coleção *(Protótipo 15 — `image15.png`)* | `comunidade / F005` (`R1`) | Modal em `/comunidade/colecao` | `comunidade/F005`: `RN001`, `RN002`, `RN003`, `RN005` | `minha-colecao.feature`: Cadastrar, consultar, editar e remover carta; Rejeitar quantidade zero ou negativa; Rejeitar alteração para negativo; Consolidar mesma `(carta, idioma, condicao)` e separar combinações distintas; Sinalizar ausência de cotação sem atribuir zero |
+| **R-P16** — Minha coleção *(Protótipo 16 — `image16.png`)* | `comunidade / F005` (`R1`) | `/comunidade/colecao`, `/comunidade/perfil`, `/comunidade/perfil/:id` | `comunidade/F005`: `RN001`, `RN002`, `RN003`, `RN004`, `RN005`, `RN006`, `RN007` | `minha-colecao.feature` (`9/9`): Cadastrar/editar/remover; Remover automaticamente ao zerar stepper (`0`); Consolidar exemplares; Calcular progresso por coleção (`COUNT DISTINCT`); Calcular valuation estimado e sinalizar parcialidade sem zero; Controlar resumo público sem expor listagem/observações; Expor consulta de posse total (`RN007`) |
 
 ---
 
