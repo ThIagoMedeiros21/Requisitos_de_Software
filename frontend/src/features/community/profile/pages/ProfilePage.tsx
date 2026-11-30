@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { CommunitySubNav } from '../../../../components/layout/CommunitySubNav';
+import { CollectionSummaryProfileCard } from '../../collection/components/CollectionSummaryProfileCard';
 import { FavoriteDecksProfileCard } from '../../decks/components/FavoriteDecksProfileCard';
 import { FavoriteOpeningProfileCard } from '../../openings/components/FavoriteOpeningProfileCard';
 import { consultaPerfilVisao } from '../api/profileQueries';
@@ -49,6 +50,8 @@ export function ProfilePage() {
         <ProfileHeaderCard perfil={perfil} />
 
         <FavoriteCardsSection perfil={perfil} />
+
+        <CollectionSummaryProfileCard perfil={perfil} />
 
         <div className="grid grid-cols-1 gap-space-md md:grid-cols-2">
           <FavoriteDecksProfileCard perfil={perfil} />

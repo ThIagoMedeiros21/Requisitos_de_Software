@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 export type AbaComunidade =
   | 'meu-perfil'
+  | 'minha-colecao'
   | 'decks-favoritos'
   | 'avaliacoes'
   | 'rede-amigos'

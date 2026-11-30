@@ -59,9 +59,9 @@ export function CommunitySubNav({
         </Link>
 
         <Link
-          to="/comunidade/avaliacoes"
-          onClick={() => definirAbaAtiva('avaliacoes')}
-          className={classeAba(false)}
+          to="/comunidade/colecao"
+          onClick={() => definirAbaAtiva('minha-colecao')}
+          className={classeAba(abaAtiva === 'minha-colecao')}
         >
           <Icon nome="auto_stories" className="text-[18px]" />
           <span>Minha Coleção</span>

@@ -10,6 +10,10 @@ export interface IAgregadoAutorizacoes {
   excluir: boolean;
 }
 
+export interface ColecaoPessoalAutorizacoes extends IAgregadoAutorizacoes {
+  alterarVisibilidade: boolean;
+}
+
 /**
  * Espelha o JSON devolvido pela subclasse de AutenticacaoControladorAbstrato do backend: o nome do
  * usuário, as authorities (opcional) e, por agregado exposto na UI, um objeto de autorizações
@@ -18,6 +22,7 @@ export interface IAgregadoAutorizacoes {
 export interface Usuario {
   usuario: string;
   autorizacoes?: string[];
+  colecaoPessoal?: ColecaoPessoalAutorizacoes;
   [agregado: string]: unknown;
 }
 

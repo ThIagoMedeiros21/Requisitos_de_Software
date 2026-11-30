@@ -234,6 +234,14 @@ export function HeaderNavbar() {
                 Meu Perfil
               </Link>
               <Link
+                to="/comunidade/colecao"
+                onClick={() => definirGavetaAberta(false)}
+                className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 font-label-md text-label-md font-semibold text-deep-navy no-underline hover:bg-surface-container-low"
+              >
+                <Icon nome="auto_stories" className="text-[18px]" />
+                Minha Coleção
+              </Link>
+              <Link
                 to="/comunidade/decks-favoritos"
                 onClick={() => definirGavetaAberta(false)}
                 className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 font-label-md text-label-md font-semibold text-deep-navy no-underline hover:bg-surface-container-low"

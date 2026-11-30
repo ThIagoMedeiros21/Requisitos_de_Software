@@ -57,6 +57,16 @@ export const rotas = [
             },
           },
           {
+            path: 'comunidade/colecao',
+            lazy: async () => {
+              const [{ MyCollectionPage }, { carregarMinhaColecao }] = await Promise.all([
+                import('../features/community/collection/pages/MyCollectionPage'),
+                import('../features/community/collection/api/collectionQueries'),
+              ]);
+              return { Component: MyCollectionPage, loader: carregarMinhaColecao };
+            },
+          },
+          {
             path: 'comunidade/decks-favoritos',
             lazy: async () => {
               const [{ FavoriteDecksPage }, { carregarDecksFavoritos }] = await Promise.all([
@@ -166,6 +176,10 @@ export const rotas = [
               ]);
               return { Component: ProfilePage, loader: carregarPerfilPorId };
             },
+          },
+          {
+            path: 'comunidade/colecao-pessoal/pesquisa',
+            element: <Navigate to="/comunidade/colecao" replace />,
           },
           {
             path: 'comunidade/deck-favorito/pesquisa',
