@@ -94,3 +94,42 @@ Table APR_ABERTURA_PREFERIDA {
   APR_VISIVEL_NO_PERFIL boolean [not null]
   APR_ESCOLHIDA_EM timestamp [not null]
 }
+
+Table CPE_COLECAO_PESSOAL {
+  CPE_ID bigint [pk, increment]
+  CPE_USR_ID varchar(100) [not null, unique]
+  CPE_RESUMO_PUBLICO boolean [not null]
+  CPE_CRIADO_EM timestamp [not null]
+  CPE_ATUALIZADO_EM timestamp [not null]
+}
+
+Table ICP_ITEM_COLECAO_PESSOAL {
+  ICP_ID bigint [pk, increment]
+  CPE_ID bigint [not null, ref: > CPE_COLECAO_PESSOAL.CPE_ID]
+  ICP_INDICE int [not null]
+  ICP_CARTA_ID varchar(100) [not null]
+  ICP_IDIOMA varchar(50) [not null]
+  ICP_CONDICAO varchar(50) [not null]
+  ICP_QUANTIDADE int [not null]
+  ICP_OBSERVACOES varchar(500)
+  ICP_CRIADO_EM timestamp [not null]
+  ICP_ATUALIZADO_EM timestamp [not null]
+
+  indexes {
+    (CPE_ID, ICP_INDICE) [unique]
+    (CPE_ID, ICP_CARTA_ID, ICP_IDIOMA, ICP_CONDICAO) [unique]
+  }
+}
+
+Table COT_COTACAO_REFERENCIA {
+  COT_ID bigint [pk, increment]
+  COT_CARTA_ID varchar(100) [not null]
+  COT_IDIOMA varchar(50) [not null]
+  COT_CONDICAO varchar(50) [not null]
+  COT_VALOR_REFERENCIA decimal(12,2) [not null]
+  COT_ATUALIZADO_EM timestamp [not null]
+
+  indexes {
+    (COT_CARTA_ID, COT_IDIOMA, COT_CONDICAO) [unique]
+  }
+}

@@ -314,13 +314,15 @@ BoundedContext comunidade implements comunidade {
 				-UsuarioIdentificador usuario
 				boolean resumoPublico
 				-List<ItemColecaoPessoal> itens
+				DateTime criadoEm
+				DateTime atualizadoEm
 
 				def void adicionarCarta(@ItemColecaoPessoal item);
-				def void removerCarta(@CartaIdentificador carta, String idioma, String condicao);
-				def void alterarQuantidade(@CartaIdentificador carta, String idioma, String condicao, int quantidade);
-				def void alterarObservacoes(@CartaIdentificador carta, String idioma, String condicao, String observacoes);
+				def void removerCarta(@CartaIdentificador carta, @IdiomaCarta idioma, @CondicaoCarta condicao);
+				def void alterarItem(@CartaIdentificador carta, @IdiomaCarta idioma, @CondicaoCarta condicao, int quantidade, String observacoes);
 				def void alterarVisibilidade(boolean publico);
 				def int contarExemplares(@CartaIdentificador carta);
+				def int contarCartasDistintas(List<@CartaIdentificador> cartasDaColecao);
 
 				Repository ColecaoPessoalRepository {
 					@ColecaoPessoal incluir(@ColecaoPessoal agregado);
@@ -337,20 +339,22 @@ BoundedContext comunidade implements comunidade {
 				String valor
 			}
 
-			ValueObject ItemColecaoPessoal {
-				-CartaIdentificador carta
-				String idioma
-				String condicao
-				int quantidade
-				String observacoes nullable
+			enum IdiomaCarta {
+				PORTUGUES, INGLES, JAPONES
 			}
 
-			ValueObject CotacaoReferencia {
+			enum CondicaoCarta {
+				MINT, NEAR_MINT, SLIGHTLY_PLAYED, MODERATELY_PLAYED, PLAYED
+			}
+
+			ValueObject ItemColecaoPessoal {
 				-CartaIdentificador carta
-				String idioma
-				String condicao
-				BigDecimal valor
-				Date atualizadoEm
+				-IdiomaCarta idioma
+				-CondicaoCarta condicao
+				int quantidade
+				String observacoes nullable
+				DateTime criadoEm
+				DateTime atualizadoEm
 			}
 
 			ValueObject Valuation {
@@ -359,17 +363,79 @@ BoundedContext comunidade implements comunidade {
 				-List<ItemColecaoPessoal> itensSemCotacao
 			}
 
+			ValueObject ProgressoColecao {
+				-ColecaoIdentificador colecao
+				String nomeColecao
+				int cartasDistintasPossuidas
+				int totalCatalogado
+				BigDecimal percentual
+			}
+
+			ValueObject ResumoPublicoColecao {
+				boolean visivel
+				boolean resumoPublico
+				-List<ProgressoColecao> progressos
+				-Valuation valuation
+			}
+
+			ValueObject AvisoPosseColecao {
+				-CartaIdentificador carta
+				int quantidadePossuida
+				boolean possuiExemplares
+				String mensagem nullable
+			}
+
 			Service ColecaoPessoalServico {
-				BigDecimal calcularProgresso(@UsuarioIdentificador usuario, @ColecaoIdentificador colecao);
+				@ColecaoPessoal cadastrarOuConsolidarItem(@UsuarioIdentificador usuario, @CartaIdentificador carta, @IdiomaCarta idioma, @CondicaoCarta condicao, int quantidade, String observacoes);
+				@ColecaoPessoal alterarItem(@UsuarioIdentificador usuario, @CartaIdentificador carta, @IdiomaCarta idioma, @CondicaoCarta condicao, int quantidade, String observacoes);
+				@ColecaoPessoal removerItem(@UsuarioIdentificador usuario, @CartaIdentificador carta, @IdiomaCarta idioma, @CondicaoCarta condicao);
+				@ColecaoPessoal alterarVisibilidadeResumo(@UsuarioIdentificador usuario, boolean resumoPublico);
+				@ColecaoPessoal consultarColecao(@UsuarioIdentificador usuario);
+				@ResumoPublicoColecao consultarResumoPublico(@UsuarioIdentificador solicitante, @UsuarioIdentificador alvo);
+				@ProgressoColecao calcularProgresso(@UsuarioIdentificador usuario, @ColecaoIdentificador colecao);
 				@Valuation calcularValuation(@UsuarioIdentificador usuario);
-				@CotacaoReferencia buscarCotacao(@CartaIdentificador carta, String idioma, String condicao);
 				int contarExemplaresUsuario(@UsuarioIdentificador usuario, @CartaIdentificador carta);
+				@AvisoPosseColecao consultarAvisoPosseWishlist(@UsuarioIdentificador usuario, @CartaIdentificador carta);
 			}
 
 			// Padrao GoF Observer (exclusivo de Ricardo): reage a atualizacoes de cotacao e eventos de posse
 			Service ColecaoPessoalObserver {
 				void aoAtualizarCotacao(@CotacaoReferencia cotacao);
 				void aoAlterarAcervo(@UsuarioIdentificador usuario, @CartaIdentificador carta);
+			}
+		}
+
+		Aggregate CotacaoReferencia {
+			Entity CotacaoReferencia {
+				aggregateRoot
+
+				-CotacaoReferenciaIdentificador identificador key
+				-CartaIdentificador carta
+				-IdiomaCarta idioma
+				-CondicaoCarta condicao
+				BigDecimal valorReferencia
+				DateTime atualizadoEm
+
+				def void atualizarValor(BigDecimal novoValor, DateTime momento);
+
+				Repository CotacaoReferenciaRepository {
+					@CotacaoReferencia incluir(@CotacaoReferencia agregado);
+					boolean existePorIdentificador(@CotacaoReferenciaIdentificador identificador);
+					@CotacaoReferencia buscarPorIdentificador(@CotacaoReferenciaIdentificador identificador);
+					void alterar(@CotacaoReferencia agregado);
+					void excluir(@CotacaoReferenciaIdentificador identificador);
+					boolean existePorChave(@CartaIdentificador carta, @IdiomaCarta idioma, @CondicaoCarta condicao);
+					@CotacaoReferencia buscarPorChave(@CartaIdentificador carta, @IdiomaCarta idioma, @CondicaoCarta condicao);
+				}
+			}
+
+			ValueObject CotacaoReferenciaIdentificador {
+				String valor
+			}
+
+			Service CotacaoReferenciaServico {
+				@CotacaoReferencia registrarOuAtualizarCotacao(@CartaIdentificador carta, @IdiomaCarta idioma, @CondicaoCarta condicao, BigDecimal valorReferencia);
+				@CotacaoReferencia buscarCotacao(@CartaIdentificador carta, @IdiomaCarta idioma, @CondicaoCarta condicao);
 			}
 		}
 	}
