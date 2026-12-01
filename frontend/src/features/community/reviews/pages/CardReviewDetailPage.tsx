@@ -169,9 +169,18 @@ export function CardReviewDetailPage() {
                 {formatarPreco(carta.market_price)}
               </p>
             </div>
-            <span className="rounded-full bg-sky-tint px-3 py-1 font-label-sm text-xs font-semibold text-ocean-blue">
-              Preço Médio de Mercado
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-sky-tint px-3 py-1 font-label-sm text-xs font-semibold text-ocean-blue">
+                Preço Médio de Mercado
+              </span>
+              <Link
+                to={`/loja/catalogo?termo=${encodeURIComponent(carta.card_set_id)}`}
+                className="inline-flex items-center gap-1 rounded-full bg-ocean-blue px-3 py-1 font-label-sm text-xs font-semibold text-pure-white no-underline transition-colors hover:bg-deep-navy"
+              >
+                <Icon nome="shopping_bag" className="text-[14px]" />
+                <span>Comprar na Loja</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>

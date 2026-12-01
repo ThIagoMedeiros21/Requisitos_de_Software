@@ -1,5 +1,5 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
-import { mensagemErro } from '../../lib/api';
+import { ErroHttp, mensagemErro } from '../../lib/api';
 import { Icon } from '../ui/Icon';
 
 /**
@@ -8,8 +8,18 @@ import { Icon } from '../ui/Icon';
  */
 export function ErrorFallback() {
   const erro = useRouteError();
-  const mensagem =
-    isRouteErrorResponse(erro) && erro.status === 404 ? 'Página não encontrada.' : mensagemErro(erro);
+  let mensagem: string;
+  if (isRouteErrorResponse(erro) && erro.status === 404) {
+    mensagem = 'Página não encontrada.';
+  } else if (erro instanceof ErroHttp && erro.status === 403) {
+    const msgApi = mensagemErro(erro);
+    mensagem =
+      msgApi !== 'Não foi possível concluir a operação. Tente novamente.'
+        ? msgApi
+        : 'Acesso não autorizado para consultar este recurso.';
+  } else {
+    mensagem = mensagemErro(erro);
+  }
 
   return (
     <div className="mx-auto max-w-2xl px-margin py-space-xxl">

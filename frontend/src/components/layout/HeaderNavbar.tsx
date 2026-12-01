@@ -1,6 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { sair, useAutenticacao } from '../../features/auth/api/authApi';
+import { consultaCarrinho } from '../../features/store/checkout/api/storeQueries';
 import { useToastStore } from '../../stores/useToastStore';
 import { Icon } from '../ui/Icon';
 
@@ -12,11 +14,23 @@ export function HeaderNavbar() {
   const [gavetaAberta, definirGavetaAberta] = useState(false);
 
   const podeAdministrarAberturas = Boolean(autorizacoesDe('abertura')?.incluir);
+  const podeConsultarCarrinho = autenticado && Boolean(autorizacoesDe('carrinho')?.buscar);
+
+  const carrinhoQuery = useQuery({
+    ...consultaCarrinho(),
+    enabled: podeConsultarCarrinho,
+    retry: false,
+    throwOnError: false,
+  });
+  const quantidadeTotalItens = carrinhoQuery.data?.quantidadeTotalItens ?? 0;
 
   const emAdmAberturas = pathname.startsWith('/adm/aberturas');
   const emCatalogo = pathname.startsWith('/comunidade/avaliacoes');
   const emDecks = pathname.startsWith('/comunidade/decks-favoritos');
-  const emComunidade = !emAdmAberturas && !emCatalogo && !emDecks;
+  const emLojaPedidos = pathname.startsWith('/loja/pedidos');
+  const emLojaCatalogo = pathname.startsWith('/loja') && !emLojaPedidos;
+  const emLoja = pathname.startsWith('/loja');
+  const emComunidade = !emAdmAberturas && !emCatalogo && !emDecks && !emLoja;
 
   const classeItemNav = (ativo: boolean) =>
     ativo
@@ -98,6 +112,26 @@ export function HeaderNavbar() {
                     <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
                   )}
                 </Link>
+                <Link
+                  to="/loja/catalogo"
+                  aria-current={emLojaCatalogo ? 'page' : undefined}
+                  className={classeItemNav(emLojaCatalogo)}
+                >
+                  Loja
+                  {emLojaCatalogo && (
+                    <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
+                  )}
+                </Link>
+                <Link
+                  to="/loja/pedidos"
+                  aria-current={emLojaPedidos ? 'page' : undefined}
+                  className={classeItemNav(emLojaPedidos)}
+                >
+                  Meus Pedidos
+                  {emLojaPedidos && (
+                    <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
+                  )}
+                </Link>
                 <button
                   type="button"
                   onClick={() => publicar('info', 'Wishlist disponível em breve.')}
@@ -163,17 +197,21 @@ export function HeaderNavbar() {
               </div>
 
               <div className="flex flex-shrink-0 items-center gap-space-sm">
-                <button
-                  type="button"
+                <Link
+                  to="/loja/carrinho"
                   aria-label="Carrinho de Compras"
-                  onClick={() => publicar('info', 'Carrinho do marketplace.')}
-                  className="relative rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface"
+                  className="relative rounded-lg p-2 text-on-surface-variant no-underline transition-colors hover:bg-surface-container-low hover:text-on-surface"
                 >
                   <Icon nome="shopping_bag" className="text-[24px]" />
-                  <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-ocean-blue font-label-sm text-[10px] leading-tight font-bold text-pure-white">
-                    3
-                  </span>
-                </button>
+                  {quantidadeTotalItens > 0 && (
+                    <span
+                      data-testid="badge-carrinho-itens"
+                      className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ocean-blue px-1 font-label-sm text-[10px] leading-tight font-bold text-pure-white"
+                    >
+                      {quantidadeTotalItens}
+                    </span>
+                  )}
+                </Link>
 
                 <Link
                   to="/comunidade/perfil"
@@ -225,6 +263,37 @@ export function HeaderNavbar() {
             </div>
 
             <div className="flex-1 space-y-2 overflow-y-auto p-space-md">
+              <Link
+                to="/loja/catalogo"
+                onClick={() => definirGavetaAberta(false)}
+                className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 font-label-md text-label-md font-semibold text-deep-navy no-underline hover:bg-surface-container-low"
+              >
+                <Icon nome="storefront" className="text-[18px]" />
+                Loja (Catálogo)
+              </Link>
+              <Link
+                to="/loja/carrinho"
+                onClick={() => definirGavetaAberta(false)}
+                className="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 font-label-md text-label-md font-semibold text-deep-navy no-underline hover:bg-surface-container-low"
+              >
+                <span className="flex items-center gap-2">
+                  <Icon nome="shopping_bag" className="text-[18px]" />
+                  Carrinho de Compras
+                </span>
+                {quantidadeTotalItens > 0 && (
+                  <span className="rounded-full bg-ocean-blue px-2 py-0.5 font-label-sm text-[11px] font-bold text-pure-white">
+                    {quantidadeTotalItens}
+                  </span>
+                )}
+              </Link>
+              <Link
+                to="/loja/pedidos"
+                onClick={() => definirGavetaAberta(false)}
+                className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 font-label-md text-label-md font-semibold text-deep-navy no-underline hover:bg-surface-container-low"
+              >
+                <Icon nome="receipt_long" className="text-[18px]" />
+                Meus Pedidos
+              </Link>
               <Link
                 to="/comunidade/perfil"
                 onClick={() => definirGavetaAberta(false)}
