@@ -76,7 +76,7 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('valida nota 1..5, preserva estado ao cancelar, salva avaliação com Compra Verificada e recalcula média no reembolso', async () => {
+  it('valida nota 1..5, preserva estado ao cancelar, salva avaliação com Compra Verificada e exibe pedidos reais com links para a loja', async () => {
     let estado = detalheBase();
     let chamadasAvaliar = 0;
 
@@ -136,33 +136,6 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
           };
           return Response.json(novaAvaliacao);
         }
-        if (
-          url === '/backend/comunidade/avaliacao-produto/compras/PED-1001/reembolsar' &&
-          init?.method === 'POST'
-        ) {
-          estado = {
-            ...estado,
-            podeAvaliar: false,
-            motivoInelegibilidade:
-              'Apenas compradores com pedido pago e não reembolsado podem avaliar esta carta.',
-            minhaAvaliacao: null,
-            avaliacoes: [],
-            comprasDoUsuario: [
-              {
-                ...estado.comprasDoUsuario[0]!,
-                reembolsada: true,
-                elegivel: false,
-              },
-            ],
-            resumo: {
-              produtoId: 'OP01-001',
-              media: 0.0,
-              quantidadeValida: 0,
-              distribuicao: { '5': 0, '4': 0, '3': 0, '2': 0, '1': 0 },
-            },
-          };
-          return Response.json(estado.resumo);
-        }
         return new Response(null, { status: 404 });
       }),
     );
@@ -208,19 +181,24 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
     expect(screen.getAllByText('5.0').length).toBeGreaterThanOrEqual(2);
     expect(chamadasAvaliar).toBe(1);
 
-    // Expande painel de pedidos e simula reembolso (RN005: invalidação síncrona + recálculo 0.0)
-    await user.click(screen.getByRole('button', { name: /Meus Pedidos desta Carta/i }));
-    expect(screen.getByText('PED-1001')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Simular Reembolso' }));
-
-    expect(
-      await screen.findByText('Esta carta ainda não possui avaliações da comunidade.'),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText('0.0').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Reembolsado')).toBeInTheDocument();
+    // Expande seção real de pedidos verificados (zero botões de simulação, links reais para R2)
+    await user.click(screen.getByRole('button', { name: /Meus Pedidos Verificados desta Carta/i }));
+    const principal = screen.getByRole('main');
+    expect(within(principal).getByText('PED-1001')).toBeInTheDocument();
+    expect(within(principal).getByText('Pago • Elegível')).toBeInTheDocument();
+    expect(within(principal).getByRole('link', { name: /Ver pedido/i })).toHaveAttribute(
+      'href',
+      '/loja/pedidos/PED-1001',
+    );
+    expect(within(principal).getByRole('link', { name: 'Meus Pedidos' })).toHaveAttribute(
+      'href',
+      '/loja/pedidos',
+    );
+    expect(screen.queryByRole('button', { name: /Simular Reembolso/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Registrar Compra Paga/i })).not.toBeInTheDocument();
   });
 
-  it('bloqueia envio quando usuário não é elegível para avaliar (RN001)', async () => {
+  it('bloqueia envio quando usuário não é elegível (RN001) e oferece links reais para Loja e Meus Pedidos', async () => {
     const estadoInelegivel = detalheBase({
       podeAvaliar: false,
       motivoInelegibilidade:
@@ -259,6 +237,16 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
         'Apenas compradores com pedido pago e não reembolsado podem avaliar esta carta.',
       ),
     ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Meus Pedidos Verificados desta Carta/i }));
+    const principal = screen.getByRole('main');
+    const linksLoja = within(principal).getAllByRole('link', { name: /Comprar na Loja/i });
+    expect(linksLoja.length).toBeGreaterThanOrEqual(2);
+    expect(linksLoja[0]).toHaveAttribute('href', '/loja/catalogo?termo=OP01-001');
+    expect(within(principal).getByRole('link', { name: 'Meus Pedidos' })).toHaveAttribute(
+      'href',
+      '/loja/pedidos',
+    );
 
     await user.click(screen.getByRole('button', { name: /Avaliar Carta/i }));
     const dialogo = await screen.findByRole('dialog');

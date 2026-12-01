@@ -2,11 +2,8 @@ import { chamarApi } from '../../../../lib/api';
 import type {
   AvaliacaoItemDto,
   CartaCatalogoAvaliacaoDto,
-  CompraVerificadaItemDto,
   DetalheAvaliacoesCartaDto,
   RegistrarAvaliacaoEntrada,
-  RegistrarCompraEntrada,
-  ResumoAvaliacaoDto,
 } from '../types/reviews.types';
 
 const BASE = '/backend/comunidade/avaliacao-produto';
@@ -30,21 +27,4 @@ export function registrarOuAtualizarAvaliacao(
     method: 'POST',
     corpo: entrada,
   });
-}
-
-export function registrarCompraVerificada(entrada: RegistrarCompraEntrada) {
-  return chamarApi<CompraVerificadaItemDto>(`${BASE}/compras/registrar`, {
-    method: 'POST',
-    corpo: entrada,
-  });
-}
-
-export function reembolsarCompraVerificada(pedidoId: string, produtoId: string) {
-  return chamarApi<ResumoAvaliacaoDto>(
-    `${BASE}/compras/${encodeURIComponent(pedidoId)}/reembolsar`,
-    {
-      method: 'POST',
-      corpo: { produtoId },
-    },
-  );
 }

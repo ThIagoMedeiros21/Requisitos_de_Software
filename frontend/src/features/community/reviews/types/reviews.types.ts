@@ -68,9 +68,3 @@ export interface RegistrarAvaliacaoEntrada {
   nota: number;
   comentario?: string | null;
 }
-
-export interface RegistrarCompraEntrada {
-  pedidoId: string;
-  produtoId: string;
-  paga: boolean;
-}

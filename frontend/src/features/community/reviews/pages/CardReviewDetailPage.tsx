@@ -5,11 +5,7 @@ import { CommunitySubNav } from '../../../../components/layout/CommunitySubNav';
 import { Icon } from '../../../../components/ui/Icon';
 import { useReviewsUiStore } from '../../../../stores/reviewsUiStore';
 import { useProfileUiStore } from '../../profile/stores/useProfileUiStore';
-import {
-  consultaDetalhesAvaliacoesCarta,
-  useReembolsarCompraVerificada,
-  useRegistrarCompraVerificada,
-} from '../api/reviewsQueries';
+import { consultaDetalhesAvaliacoesCarta } from '../api/reviewsQueries';
 import { RatingDistributionBars } from '../components/RatingDistributionBars';
 import { ReviewFormModal } from '../components/ReviewFormModal';
 import { StarRating } from '../components/StarRating';
@@ -36,9 +32,6 @@ export function CardReviewDetailPage() {
   const alternarPainelPedidos = useReviewsUiStore((estado) => estado.alternarPainelPedidos);
   const [imagemFalhou, definirImagemFalhou] = useState(false);
 
-  const registrarCompra = useRegistrarCompraVerificada();
-  const reembolsar = useReembolsarCompraVerificada();
-
   useEffect(() => {
     definirAbaAtiva('avaliacoes');
   }, [definirAbaAtiva]);
@@ -47,15 +40,7 @@ export function CardReviewDetailPage() {
     detalhe;
   const temMinha = Boolean(minhaAvaliacao && minhaAvaliacao.valida);
   const exibirImagem = Boolean(carta.card_image) && !imagemFalhou;
-
-  function registrarPedidoDemo(paga: boolean) {
-    const sufixo = Math.floor(1000 + Math.random() * 9000);
-    registrarCompra.mutate({
-      pedidoId: `PED-${sufixo}`,
-      produtoId: carta.produtoId,
-      paga,
-    });
-  }
+  const urlComprarNaLoja = `/loja/catalogo?termo=${encodeURIComponent(carta.card_set_id)}`;
 
   return (
     <div className="mx-auto max-w-7xl space-y-space-xl px-margin py-space-lg md:px-margin-lg">
@@ -295,7 +280,7 @@ export function CardReviewDetailPage() {
         )}
       </section>
 
-      {/* Painel Colapsável Demonstrativo de Pedidos (CompraVerificada — RN001 / RN005) */}
+      {/* Seção Real de Pedidos Verificados da Loja (R2 → CompraVerificada) */}
       <section className="overflow-hidden rounded-2xl border border-ice-border bg-pure-white shadow-sm">
         <button
           type="button"
@@ -303,10 +288,13 @@ export function CardReviewDetailPage() {
           aria-expanded={painelPedidosAberto}
           className="flex w-full items-center justify-between px-space-lg py-4 text-left transition-colors hover:bg-surface-container-low/50"
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Icon nome="receipt_long" className="text-[20px] text-ocean-blue" />
             <span className="font-headline-sm text-headline-sm text-deep-navy">
-              Meus Pedidos desta Carta (CompraVerificada — RN001 / RN005)
+              Meus Pedidos Verificados desta Carta
+            </span>
+            <span className="rounded-full bg-surface-container px-2.5 py-0.5 font-label-sm text-[11px] font-semibold text-secondary">
+              {comprasDoUsuario.length} {comprasDoUsuario.length === 1 ? 'pedido' : 'pedidos'}
             </span>
           </div>
           <Icon
@@ -319,79 +307,90 @@ export function CardReviewDetailPage() {
           <div className="space-y-4 border-t border-ice-border p-space-lg">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-body-sm text-body-sm text-text-muted">
-                Gerencie pedidos demonstrativos na projeção <code>CompraVerificada</code> para testar
-                elegibilidade (RN001) e invalidação síncrona após reembolso (RN005).
+                Pedidos pagos e não reembolsados na loja TCGHub habilitam automaticamente sua
+                avaliação com selo <strong>Compra Verificada</strong>.
               </p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={registrarCompra.isPending}
-                  onClick={() => registrarPedidoDemo(true)}
-                  className="rounded-lg bg-ocean-blue px-3.5 py-1.5 font-label-sm text-label-sm font-semibold text-pure-white hover:bg-deep-navy disabled:opacity-50"
-                >
-                  + Registrar Compra Paga
-                </button>
-                <button
-                  type="button"
-                  disabled={registrarCompra.isPending}
-                  onClick={() => registrarPedidoDemo(false)}
-                  className="rounded-lg bg-surface-container px-3.5 py-1.5 font-label-sm text-label-sm font-semibold text-secondary hover:bg-surface-container-high disabled:opacity-50"
-                >
-                  + Registrar Pedido Pendente
-                </button>
-              </div>
+              <Link
+                to="/loja/pedidos"
+                className="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-3 py-1.5 font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:bg-sky-tint"
+              >
+                <Icon nome="inventory_2" className="text-[16px]" />
+                <span>Meus Pedidos</span>
+              </Link>
             </div>
 
             {comprasDoUsuario.length === 0 ? (
-              <p className="rounded-xl bg-surface-container-low p-3 font-body-sm text-body-sm text-text-muted">
-                Você ainda não possui pedidos registrados para esta carta.
-              </p>
+              <div className="flex flex-col justify-between gap-3 rounded-xl border border-dashed border-steel-border bg-surface-container-low/50 p-4 sm:flex-row sm:items-center">
+                <p className="font-body-sm text-body-sm text-text-muted">
+                  Você ainda não possui compras registradas desta carta na loja. Adquira o item e
+                  conclua o pagamento para liberar sua avaliação verificada.
+                </p>
+                <Link
+                  to={urlComprarNaLoja}
+                  className="inline-flex flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ocean-blue px-4 py-2 font-label-sm text-label-sm font-semibold text-pure-white no-underline shadow-sm transition-colors hover:bg-deep-navy"
+                >
+                  <Icon nome="shopping_bag" className="text-[16px]" />
+                  <span>Comprar na Loja</span>
+                </Link>
+              </div>
             ) : (
-              <ul className="m-0 list-none space-y-2 p-0">
-                {comprasDoUsuario.map((compra) => (
-                  <li
-                    key={compra.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ice-border bg-surface-container-low/40 p-3"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-deep-navy">
-                        {compra.pedidoId}
-                      </span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 font-label-sm text-[11px] font-semibold ${
-                          compra.elegivel
-                            ? 'bg-status-positive-bg text-status-positive-text'
+              <>
+                <ul className="m-0 list-none space-y-2 p-0">
+                  {comprasDoUsuario.map((compra) => (
+                    <li
+                      key={compra.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ice-border bg-surface-container-low/40 p-3"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-deep-navy">
+                          {compra.pedidoId}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-label-sm text-[11px] font-semibold ${
+                            compra.elegivel
+                              ? 'bg-status-positive-bg text-status-positive-text'
+                              : compra.reembolsada
+                                ? 'bg-error-container text-on-error-container'
+                                : 'bg-status-warning-bg text-status-warning-text'
+                          }`}
+                        >
+                          {compra.elegivel
+                            ? 'Pago • Elegível'
                             : compra.reembolsada
-                              ? 'bg-error-container text-on-error-container'
-                              : 'bg-status-warning-bg text-status-warning-text'
-                        }`}
-                      >
-                        {compra.elegivel
-                          ? 'Pago • Elegível'
-                          : compra.reembolsada
-                            ? 'Reembolsado'
-                            : 'Pagamento Pendente'}
-                      </span>
-                    </div>
+                              ? 'Reembolsado'
+                              : 'Pagamento Pendente'}
+                        </span>
+                        <span className="font-body-sm text-xs text-text-muted">
+                          Atualizado em {formatarData(compra.atualizadoEm)}
+                        </span>
+                      </div>
 
-                    {compra.elegivel && (
-                      <button
-                        type="button"
-                        disabled={reembolsar.isPending}
-                        onClick={() =>
-                          reembolsar.mutate({
-                            pedidoId: compra.pedidoId,
-                            produtoId: compra.produtoId,
-                          })
-                        }
-                        className="rounded-lg border border-error/40 bg-pure-white px-3 py-1 font-label-sm text-label-sm font-semibold text-error transition-colors hover:bg-error-container/30 disabled:opacity-50"
+                      <Link
+                        to={`/loja/pedidos/${encodeURIComponent(compra.pedidoId)}`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-pure-white px-3 py-1.5 font-label-sm text-label-sm font-semibold text-ocean-blue no-underline ring-1 ring-ice-border transition-colors hover:bg-sky-tint hover:text-deep-navy"
                       >
-                        Simular Reembolso
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
+                        <span>Ver pedido →</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                {!podeAvaliar && (
+                  <div className="flex flex-col justify-between gap-3 rounded-xl bg-status-warning-bg/60 p-3.5 sm:flex-row sm:items-center">
+                    <p className="font-body-sm text-body-sm text-status-warning-text">
+                      Nenhuma compra elegível ativa no momento. Conclua o pagamento em{' '}
+                      <strong>Meus Pedidos</strong> ou adquira uma nova unidade na loja.
+                    </p>
+                    <Link
+                      to={urlComprarNaLoja}
+                      className="inline-flex flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ocean-blue px-3.5 py-1.5 font-label-sm text-label-sm font-semibold text-pure-white no-underline shadow-sm transition-colors hover:bg-deep-navy"
+                    >
+                      <Icon nome="shopping_bag" className="text-[16px]" />
+                      <span>Comprar na Loja</span>
+                    </Link>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
