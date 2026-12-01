@@ -86,12 +86,13 @@ class ColecaoCartaConsultaInfraTest {
 	@Test
 	void catalogoPreservaNoveCartasIniciaisMaisCartasR1ETotaisPorColecao() {
 		var cartas = catalogo.listarCatalogoCartas();
-		assertEquals(13, cartas.size());
+		assertEquals(16, cartas.size());
 		assertEquals(List.of("OP01-001", "OP01-016", "OP01-006", "OP01-025", "OP01-047", "OP01-120", "OP05-119",
-				"OP02-013", "OP03-123", "OP01-003", "OP07-038", "OP01-013", "OP01-015"),
+				"OP02-013", "OP03-123", "OP01-003", "OP07-038", "OP01-013", "OP01-015", "OP01-121", "OP01-017",
+				"OP02-120"),
 				cartas.stream().map(c -> c.getCarta().toString()).toList());
 
-		assertEquals(9, catalogo.contarCartasCatalogadasPorColecao(new ColecaoIdentificador("op-01")));
+		assertEquals(11, catalogo.contarCartasCatalogadasPorColecao(new ColecaoIdentificador("op-01")));
 		assertEquals(1, catalogo.contarCartasCatalogadasPorColecao(new ColecaoIdentificador("OP-07")));
 		assertEquals("Boa Hancock",
 				catalogo.buscarCartaPorIdentificador(new CartaIdentificador("OP07-038")).orElseThrow().getNomeCarta());
@@ -99,6 +100,6 @@ class ColecaoCartaConsultaInfraTest {
 		var colecoes = catalogo.listarColecoesCatalogadas();
 		assertEquals(5, colecoes.size());
 		assertEquals("OP-01", colecoes.get(0).getColecao().toString());
-		assertEquals(9, colecoes.get(0).getTotalCatalogado());
+		assertEquals(11, colecoes.get(0).getTotalCatalogado());
 	}
 }

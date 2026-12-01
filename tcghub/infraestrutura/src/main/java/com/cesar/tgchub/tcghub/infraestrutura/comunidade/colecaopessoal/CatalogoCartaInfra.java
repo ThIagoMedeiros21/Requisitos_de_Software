@@ -70,7 +70,19 @@ public class CatalogoCartaInfra implements ICatalogoCartaConsulta {
 			new CartaColecaoResumo(new CartaIdentificador("OP01-015"), "OP01-015", "Tony Tony.Chopper", "OP-01",
 					"Romance Dawn", "UC", "OP-01 · Near Mint", "Red", "Character", "3", "4000",
 					"Animal / Straw Hat Crew", 1000, "Strike", new BigDecimal("4.20"), new BigDecimal("3.50"),
-					"OP01-015", Optional.of(BASE_IMG + "OP01-015.jpg")));
+					"OP01-015", Optional.of(BASE_IMG + "OP01-015.jpg")),
+			new CartaColecaoResumo(new CartaIdentificador("OP01-121"), "OP01-121", "Yamato", "OP-01",
+					"Romance Dawn", "SEC", "OP-01 · Near Mint", "Green", "Character", "5", "5000",
+					"Land of Wano", 1000, "Strike", new BigDecimal("165.00"), new BigDecimal("148.00"),
+					"OP01-121", Optional.of(BASE_IMG + "OP01-121.jpg")),
+			new CartaColecaoResumo(new CartaIdentificador("OP01-017"), "OP01-017", "Nico Robin", "OP-01",
+					"Romance Dawn", "R", "OP-01 · Near Mint", "Red", "Character", "3", "4000",
+					"Straw Hat Crew", 1000, "Strike", new BigDecimal("24.90"), new BigDecimal("21.00"),
+					"OP01-017", Optional.of(BASE_IMG + "OP01-017.jpg")),
+			new CartaColecaoResumo(new CartaIdentificador("OP02-120"), "OP02-120", "Uta", "OP-02",
+					"Paramount War", "SEC", "OP-02 · Near Mint", "Purple", "Character", "8", "8000",
+					"FILM", 0, "Special", new BigDecimal("135.00"), new BigDecimal("120.00"),
+					"OP02-120", Optional.of(BASE_IMG + "OP02-120.jpg")));
 
 	@Override
 	public List<CartaColecaoResumo> listarCatalogoCartas() {
