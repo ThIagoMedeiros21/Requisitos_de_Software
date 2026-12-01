@@ -1,7 +1,7 @@
 # Protótipos de Alta Fidelidade, Design System e Fluxos de Tela — TCGHub
 
 > [!NOTE]
-> Artefato de **DDD Preliminar, Design System e UX** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e a entrega **`R1 — Minha coleção`** de **Ricardo Freitas** (`comunidade / F005`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-ricardo.md](../team-ricardo.md), [frontend-developer](../../.agents/skills/frontend-developer/SKILL.md) e o Design System Stitch **`Nautical Blue & White Marketplace`** (`https://stitch.google.com/projects/18247718655827442438`).
+> Artefato de **DDD Preliminar, Design System e UX** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e as entregas de **Ricardo Freitas** (**`R1 — Minha coleção`** em `comunidade / F005` e **`R2 — Comprar produto`** em `loja / F001`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-ricardo.md](../team-ricardo.md), [frontend-developer](../../.agents/skills/frontend-developer/SKILL.md) e o Design System Stitch **`Nautical Blue & White Marketplace`** (`https://stitch.google.com/projects/18247718655827442438`).
 
 ---
 
@@ -16,6 +16,7 @@
   - `src/components/layout/` — `AppHeader` (navegação principal + busca global `⌘K` + badge de carrinho + menu do perfil), `MobileDrawer`, `CommunitySubNav` (pílulas da comunidade) e banners de notificação.
   - `src/features/auth/` — Autenticação (`/login`, contexto de sessão e `RequireAuth`).
   - `src/features/community/` — Componentes, hooks TanStack Query e formulários de `PerfilComunitario`, `Amizade`, `DeckFavorito`, `AvaliacaoProduto`, `AberturaPreferida` e `ColecaoPessoal` (`collection/`, `R1`).
+  - `src/features/store/checkout/` — Componentes, hooks TanStack Query, formulários e páginas de `Comprar produto` (`R2`: catálogo, detalhes de variantes/simulação de frete, carrinho, checkout, endereços, pagamento `PIX`/`CARTAO`, retentativa/expiração, histórico e rastreamento de pedidos).
   - `src/routes/` — Mapeamento de rotas de mercado em React Router (`lazy` + `ErrorBoundary`).
 - **Integração com BFF (`/backend/...`)**: O servidor Vite (`pnpm dev` na porta `5173`) faz proxy para o `ui-backend` Spring Boot (`http://localhost:8080/backend/...`), preservando os endpoints REST do BFF sem acoplar o roteamento visual do React às convenções internas de backend.
 
@@ -90,6 +91,15 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 | **P18** | Detalhes da abertura preferida (Modal/Visualização) | `eb3be1f6e46e4ad8ae22f2fb8b39731e` | Modal em `/comunidade/aberturas` (e `/comunidade/perfil`) | `features/community/openings/components/OpeningDetailsModal.tsx`<br>BFF: `GET /backend/comunidade/abertura-preferida/{id}/visualizacao` |
 | **R-P15** | **Protótipo 15 (Ricardo)** — Adicionar Carta à Coleção (Modal) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image15.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | Modal em `/comunidade/colecao` | `features/community/collection/components/AddCollectionCardModal.tsx`, `stores/collectionUiStore.ts`<br>BFF: `GET /backend/comunidade/colecao-pessoal/catalogo?termo=&colecao=`, `POST .../itens/incluir`, `POST .../itens/alterar` |
 | **R-P16** | **Protótipo 16 (Ricardo)** — Minha Coleção (Binder, Progresso, Valuation e Resumo Público) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image16.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | `/comunidade/colecao`<br>Card resumo em `/comunidade/perfil` e `/comunidade/perfil/:id` | `features/community/collection/pages/MyCollectionPage.tsx`, `CollectionProgressCards.tsx`, `CollectionBinderGrid.tsx`, `CollectionSummaryProfileCard.tsx`<br>BFF: `GET /backend/comunidade/colecao-pessoal/pesquisa`, `GET .../perfil/{usuarioId}/resumo`, `GET .../posse/{cartaId}`, `POST .../itens/{alterar,excluir}`, `POST .../visibilidade` |
+| **R-P01** | **Protótipo 1 (Ricardo)** — Catálogo de Cartas (`R2`) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image1.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | `/loja/catalogo` *(link `Loja` em `HeaderNavbar`)* | `features/store/checkout/pages/StoreCatalogPage.tsx`, `StoreFilterSidebar.tsx`, `ProductCard.tsx`, `stores/storeUiStore.ts`<br>BFF: `GET /backend/loja/catalogo/produtos`, `POST /backend/loja/carrinho/itens/incluir` |
+| **R-P02** | **Protótipo 2 (Ricardo)** — Carta em Foco (`R2`) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image2.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | `/loja/produtos/:produtoId` | `features/store/checkout/pages/ProductDetailPage.tsx`, `ProductVariantsSelector.tsx`, `ShippingSimulatorCard.tsx`<br>BFF: `GET /backend/loja/catalogo/produtos/{produtoId}`, `GET /backend/loja/frete/simular`, `POST /backend/loja/carrinho/itens/incluir` |
+| **R-P03** | **Protótipo 3 (Ricardo)** — Carrinho e Checkout (`R2`) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image3.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | `/loja/carrinho`, `/loja/checkout` | `features/store/checkout/pages/CartPage.tsx`, `pages/CheckoutPage.tsx`, `components/CartItemsList.tsx`, `components/OrderSummaryCard.tsx`, `components/ShippingSimulatorCard.tsx`<br>BFF: `GET /backend/loja/carrinho`, `POST .../carrinho/itens/{alterar,excluir}`, `GET /backend/loja/frete/simular`, `POST /backend/loja/pedidos/{resumo,incluir}` |
+| **R-P04** | **Protótipo 4 (Ricardo)** — Selecionar Endereço (Modal) (`R2`) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image4.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | Modal/Drawer em `/loja/checkout` | `features/store/checkout/components/AddressSelectorModal.tsx`<br>BFF: `GET /backend/loja/enderecos`, `POST /backend/loja/enderecos/{enderecoId}/{alterar,principal,excluir}` |
+| **R-P05** | **Protótipo 5 (Ricardo)** — Novo Endereço (Modal) (`R2`) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image5.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | Modal em `/loja/checkout` | `features/store/checkout/components/AddressFormModal.tsx`<br>BFF: `POST /backend/loja/enderecos/incluir`, `POST /backend/loja/enderecos/{enderecoId}/alterar` |
+| **R-P06** | **Protótipo 6 (Ricardo)** — Forma de Pagamento (`PIX` / `CARTAO`) (`R2`) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image6.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | `/loja/checkout` (etapa pagamento do pedido) | `features/store/checkout/components/PaymentMethodPanel.tsx`<br>BFF: `POST /backend/loja/pedidos/{pedidoId}/tentativas`, `POST /backend/loja/pedidos/{pedidoId}/confirmar-pagamento` |
+| **R-P07** | **Protótipo 7 (Ricardo)** — Falha de Pagamento e Retentativa (`R2`) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image7.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | `/loja/checkout` (estado recusa/expiração) | `features/store/checkout/components/PaymentFailureBanner.tsx`<br>BFF: `GET /backend/loja/pedidos/{pedidoId}`, `POST /backend/loja/pedidos/{pedidoId}/tentativas`, `POST /backend/loja/pedidos/{pedidoId}/recusar-pagamento` |
+| **R-P08** | **Protótipo 8 (Ricardo)** — Meus Pedidos (`R2`) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image8.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | `/loja/pedidos` | `features/store/checkout/pages/MyOrdersPage.tsx`<br>BFF: `GET /backend/loja/pedidos` |
+| **R-P09** | **Protótipo 9 (Ricardo)** — Acompanhar Pedido (`R2`) | Projeto Stitch `18247718655827442438` + `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (`image9.png`) + [tokens.css](../../frontend/src/styles/tokens.css) | `/loja/pedidos/:pedidoId` | `features/store/checkout/pages/OrderTrackingPage.tsx`, `components/OrderTimelineCard.tsx`<br>BFF: `GET /backend/loja/pedidos/{pedidoId}`, `POST /backend/loja/pedidos/{pedidoId}/reembolsar` |
 
 ---
 
@@ -475,6 +485,222 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 
 ---
 
+## 6.6 Protótipos de Alta Fidelidade — `loja / F001`: Comprar Produto (`R2` — Ricardo Freitas)
+
+> [!NOTE]
+> Especificação detalhada alinhada às **10 Regras de Negócio (`RN001`–`RN010`)** e aos **5 Requisitos Funcionais** de [TCGHub_Funcionalidades_Ricardo.docx](../requisitos/TCGHub_Funcionalidades_Ricardo.docx), aos **21 cenários BDD** de [comprar-produto.feature](../../tcghub/dominio-loja/src/test/resources/features/comprar-produto.feature), ao projeto Stitch **`Nautical Blue & White Marketplace`** (`https://stitch.google.com/projects/18247718655827442438`), às **9 telas oficiais** (`Protótipo 1`–`Protótipo 9` / `image1.png`–`image9.png`), aos tokens de [tokens.css](../../frontend/src/styles/tokens.css) (**zero Bootstrap/Angular**), ao padrão GoF exclusivo **`Observer`** (`PedidoEventoObserver` e `DisponibilidadeEstoqueObserver`, **zero `Proxy`**) e ao contrato oficial **`https://optcgapi.com`**. Os IDs **`R-P01`–`R-P09`** não colidem com `P01`–`P20` (Lucas) nem com `R-P15`–`R-P16` (Ricardo `R1`).
+> **Exclusões Explícitas de Escopo (`.docx`)**: **Boleto Bancário** e **Custódia Escrow** eventualmente visíveis nas imagens de referência não fazem parte de `R2`; o botão **Adicionar à Wishlist** em `R-P02` pertence à entrega futura **`R4`**.
+
+### 6.6.1 Inventário de Componentes, Store e Rotas (`frontend/src/`)
+- **Store Zustand (`frontend/src/stores/storeUiStore.ts` — `useStoreUiStore`)** *(somente estado efêmero de UI)*:
+  - `termoBuscaCatalogo: string`, `tipoFiltro: 'TODOS' | 'CARTA_AVULSA' | 'BOOSTER_BOX' | 'DECK'`, `colecaoFiltro: string`, `corFiltro: string`, `raridadeFiltro: string`, `precoMin: string`, `precoMax: string`, `ordenacaoCatalogo: string`, `cepSimulacao: string`, `modalSelecionarEnderecoAberto: boolean`, `modalNovoEnderecoAberto: boolean`, `enderecoEditandoId: string | null`, `enderecoSelecionadoId: string | null`, `modalidadeFrete: 'PAC' | 'SEDEX'`, `metodoPagamento: 'PIX' | 'CARTAO'`, `pedidoAtivoId: string | null`, `filtroStatusPedidos: string`, `termoBuscaPedidos: string`, `feedbackRecente: string | null`, ações de controle e `resetarEstadoUi()`.
+- **Feature (`frontend/src/features/store/checkout/`)**:
+  - `types/store.types.ts` (contratos alinhados ao BFF e aos metadados `optcgapi.com`: `card_set_id`, `card_name`, `set_id`, `set_name`, `rarity`, `card_color`, `card_type`, `card_cost`, `card_power`, `sub_types`, `counter_amount`, `attribute`, `market_price`, `inventory_price`, `card_image`).
+  - `api/storeApi.ts` e `api/storeQueries.ts` (`queryOptions`, loaders `carregarCatalogoLoja`, `carregarProdutoLoja`, `carregarCarrinho`, `carregarCheckout`, `carregarMeusPedidos`, `carregarDetalhePedido` para `routes/index.tsx`, `useSuspenseQuery` + `useMutation` invalidando `['loja', 'catalogo']`, `['loja', 'carrinho']`, `['loja', 'enderecos']`, `['loja', 'pedidos']` e `['comunidade', 'avaliacao-produto']` após pagamento/reembolso).
+  - `pages/StoreCatalogPage.tsx`, `components/StoreFilterSidebar.tsx`, `components/ProductCard.tsx` (**`R-P01`** — `/loja/catalogo`).
+  - `pages/ProductDetailPage.tsx`, `components/ProductVariantsSelector.tsx`, `components/ShippingSimulatorCard.tsx` (**`R-P02`** — `/loja/produtos/:produtoId`).
+  - `pages/CartPage.tsx` (**`R-P03` (etapa carrinho)** — `/loja/carrinho`), `pages/CheckoutPage.tsx` (**`R-P03` (etapa checkout) + `R-P04`–`R-P07`** — `/loja/checkout`), `components/CartItemsList.tsx`, `components/OrderSummaryCard.tsx`.
+  - `components/AddressSelectorModal.tsx` (**`R-P04`**).
+  - `components/AddressFormModal.tsx` (**`R-P05`**).
+  - `components/PaymentMethodPanel.tsx` (**`R-P06`**).
+  - `components/PaymentFailureBanner.tsx` (**`R-P07`**).
+  - `pages/MyOrdersPage.tsx` (**`R-P08`** — `/loja/pedidos`).
+  - `pages/OrderTrackingPage.tsx`, `components/OrderTimelineCard.tsx` (**`R-P09`** — `/loja/pedidos/:pedidoId`).
+- **Rotas, Navegação e `AutenticacaoRecurso`**:
+  - `frontend/src/routes/index.tsx`: adiciona rotas protegidas `/loja/catalogo`, `/loja/produtos/:produtoId`, `/loja/carrinho`, `/loja/checkout`, `/loja/pedidos` e `/loja/pedidos/:pedidoId` (preservando `/comunidade/avaliacoes` intacto para `F003`).
+  - `frontend/src/components/layout/HeaderNavbar.tsx`: preserva o link **`Catálogo`** (`/comunidade/avaliacoes` — `F003`), adiciona navegação para **`Loja`** (`/loja/catalogo`) e **`Meus Pedidos`** (`/loja/pedidos`) na barra superior e no drawer mobile (`lg:hidden`, junto de `Carrinho` em `/loja/carrinho`), ajusta `emComunidade` para não marcar `Comunidade` em rotas `/loja/*`, e conecta o botão de **Carrinho** (`shopping_bag`, `aria-label="Carrinho de Compras"`) a `/loja/carrinho` com badge dinâmico (`quantidadeTotalItens`) consultado via TanStack Query **somente quando `autenticado && Boolean(autorizacoesDe('carrinho')?.buscar)`** (evitando regressões em testes como `CardReviewDetailPage.test.tsx`).
+  - `AutenticacaoRecurso` (`GET /backend/autenticacao`) e `frontend/src/features/auth/api/authApi.ts`: expõem campos planos no nível raiz do JSON — `produtoLoja`, `disponibilidadeProduto`, `carrinho`, `enderecoCliente` e `pedido` (alinhado a `autorizacoesDe(agregado)` e ao padrão de `perfilComunitario` / `colecaoPessoal`).
+
+### Protótipo 1 (Ricardo) — Catálogo de Cartas (`R-P01`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 1 — Catálogo de cartas*, `image1.png`), Stitch `18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rota / Componente**: `/loja/catalogo` (`StoreCatalogPage.tsx`, `StoreFilterSidebar.tsx`, `ProductCard.tsx`), integrado ao link `Loja` em `HeaderNavbar.tsx`.
+- **Operações BFF**: `GET /backend/loja/catalogo/produtos?termo=&tipo=&colecao=&cor=&raridade=&precoMin=&precoMax=&ordenacao=`, `POST /backend/loja/carrinho/itens/incluir`.
+- **Layout Pixel-a-Pixel e Tokens Stitch (`optcgapi.com`)**:
+  - **Cabeçalho**: Breadcrumb `Início / Catálogo`, `h1` **`Catálogo de Cartas`** (`font-headline-xl text-deep-navy`), pílula contadora `N cartas encontradas` (`bg-sky-tint text-ocean-blue font-label-sm`) e seletor à direita `Ordenar por:` (`Mais Recentes`, `Menor Preço`, `Maior Preço`, `Nome A-Z`).
+  - **Layout 2 Colunas (`grid-cols-1 lg:grid-cols-12 gap-space-lg`)**:
+    - **Sidebar Esquerda (`lg:col-span-3`, card `bg-pure-white rounded-xl border border-ice-border p-space-md`)**:
+      - Cabeçalho `Filtros` + botão `Limpar Filtros`.
+      - Busca por texto (`Código (ex: OP01) ou nome...`).
+      - **`TIPO DE PRODUTO`**: opções `Todos`, `Cartas Avulsas`, `Booster Box`, `Starter Deck` com contadores tabulares.
+      - **`COLEÇÃO`**: checkboxes `OP-01 Romance Dawn`, `OP-02 Paramount War`, `OP-03 Pillars of Strength`, `ST-01 Straw Hat Crew`, etc.
+      - **`COR DA CARTA`**: pílulas clicáveis `Todas`, `Vermelho`, `Azul`, `Verde`, `Roxo`, `Preto`, `Amarelo` (ativo em `bg-deep-navy text-pure-white`).
+      - **`RARIDADE`**: checkboxes `Líder (L)`, `Secreta (SEC)`, `Super Rara (SR)`, `Rara (R)`, `Incomum (UC)`, `Comum (C)`.
+      - **`PREÇO (R$)`**: campos numéricos `Mín` até `Máx` (`BigDecimal`).
+    - **Grid Principal (`lg:col-span-9`, `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md`)**:
+      - Card `bg-pure-white rounded-xl border border-ice-border p-space-sm shadow-sm`:
+        - Imagem `aspect-[2.5/3.5]` (`card_image` com fallback SVG náutico); badge top-left de raridade (`SEC`, `SR`, `R`, `LÍDER` em `bg-deep-navy text-pure-white`); badge top-right de condição/disponibilidade (`Near Mint`, `Played`, `Em estoque` em `bg-pure-white/95 text-ocean-blue` ou **`Esgotado`** quando `estoqueDisponivel === 0`).
+        - Linha de avaliação comunitária (`★ 4.9 (42)`), nome do produto (`font-headline-sm text-deep-navy`), código + cor (`OP01-001 • Vermelho`), preço unitário (`R$ 180,00` em `font-tabular-price text-deep-navy`) e botão primário **`+ Adicionar`** (`bg-ocean-blue hover:bg-deep-navy text-pure-white`, ou botão desabilitado **`Esgotado`** em `bg-surface-container text-outline` quando `estoqueDisponivel === 0`).
+        - Clicar na imagem ou título abre `R-P02` (`/loja/produtos/:produtoId`).
+      - Paginação inferior (`< 1 2 3 ... >`).
+- **Estados e Regras (`RN001`)**:
+  - **Vazio**: `"Nenhum produto encontrado para os filtros aplicados."` com botão `Limpar Filtros`.
+  - **Carregamento**: Skeleton de sidebar e cards em `bg-surface-container-low`.
+  - **Inclusão no Carrinho (`+ Adicionar`)**: adiciona `1` unidade ao carrinho **sem reservar estoque**; se já existir no carrinho, consolida a quantidade respeitando `estoqueDisponivel`.
+
+### Protótipo 2 (Ricardo) — Carta em Foco (`R-P02`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 2 — Carta em foco*, `image2.png`), Stitch `18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rota / Componente**: `/loja/produtos/:produtoId` (`ProductDetailPage.tsx`, `ProductVariantsSelector.tsx`, `ShippingSimulatorCard.tsx`).
+- **Operações BFF**: `GET /backend/loja/catalogo/produtos/{produtoId}`, `GET /backend/loja/frete/simular?cep=&modalidade=&produtoId=&quantidade=&pesoGramas=`, `POST /backend/loja/carrinho/itens/incluir`.
+- **Layout Pixel-a-Pixel e Tokens Stitch (`optcgapi.com`)**:
+  - Breadcrumb `Início / Catálogo / <card_set_id> — <card_name>`.
+  - **Grid Superior 2 Colunas (`grid-cols-1 lg:grid-cols-12 gap-space-lg`)**:
+    - **Coluna Esquerda (`lg:col-span-5`)**:
+      - Card da imagem (`aspect-[2.5/3.5]` com fallback SVG náutico), badges `rarity / card_type`, condição da variante selecionada (`Near Mint`, `Played`), rodapé com `set_id set_name` e identificador do produto.
+      - Card opcional informativo `Histórico de Mercado` (variação recente).
+    - **Coluna Direita (`lg:col-span-7`)**:
+      - Cabeçalho: pílula `card_set_id • One Piece Card Game`, nota comunitária `★ média (qtd)` à direita, `h1` `card_name` (`font-headline-xl text-deep-navy`).
+      - **Grade de 4 Mini-Cards `optcgapi.com`**: `TIPO` (`card_type`), `COR` (`card_color`), `PODER` (`card_power`), `VIDA / CUSTO` (`card_cost`), mais linha `Atributo` (`attribute`), `Subtipo` (`sub_types`) e `Peso` (`pesoGramas` em `g`).
+      - **Seletor de Variantes / Condição** *(Cenário 2 de `comprar-produto.feature`)*: pílulas/cards selecionáveis para alternar entre variantes ativas da mesma carta (ex.: `Near Mint — R$ 45,00 (3 disp.)` vs. `Played — R$ 30,00 (2 disp.)`), atualizando preço, condição e estoque exibidos sem alterar a rota base ou navegando para o `produtoId` da variante.
+      - **Bloco de Compra & Estoque (`RN001`)**:
+        - `Valor Unitário` em `font-display-lg text-deep-navy tabular-nums` + subtexto `5% de desconto à vista no PIX` (`RN004`);
+        - Indicador de disponibilidade à direita: `● N unidades em estoque` (`quantidadeDisponivel = quantidadeTotal - quantidadeReservada` em `text-status-positive-text`) ou `Esgotado` (`text-error`);
+        - Stepper `-  Qtd  +` (mínimo `1`, validando inteiro positivo `> 0` e `<= quantidadeDisponivel` — `RN001`) + botão primário **`Adicionar ao Carrinho`** (`bg-ocean-blue hover:bg-deep-navy text-pure-white`).
+        - **Escopo `R2` vs. `R4` (Wishlist)**: o botão **`Adicionar à Wishlist`** presente no mockup conceitual pertence exclusivamente à funcionalidade futura **`R4 — Wishlist`**; em `R2` fica **omitido** (ou exibido apenas como placeholder desabilitado `"Wishlist (R4 em breve)"`), sem ação de negócio.
+      - **Simulação de Envio (`RN003`)**:
+        - Campo CEP (`00000-000`) + botão **`Calcular`** (`bg-sky-tint text-ocean-blue`).
+        - Exibe opções retornadas por `FreteServico`: `Correios SEDEX` (valor `BigDecimal` + prazo em dias úteis) e `Correios PAC` (valor `BigDecimal` + prazo em dias úteis). Caso CEP ou peso total não tenham tarifa aplicável, exibe alerta explícito em `bg-error-container text-on-error-container`.
+  - **Seção Inferior**: `Avaliações da Comunidade` (resumo e atalho para `/comunidade/avaliacoes/:card_set_id` da `F003`).
+- **Estados e Validações (`RN001`, `RN003`)**:
+  - Tentativa de adicionar `<= 0` ou `> quantidadeDisponivel` exibe erro inline (`text-error`) e toast no `#tcg-toast`.
+  - Adição ao carrinho exibe confirmação sem reservar estoque.
+
+### Protótipo 3 (Ricardo) — Carrinho e Checkout (`R-P03`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 3 — Página de checkout*, `image3.png`), Stitch `18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rotas / Componentes**: `/loja/carrinho` (`CartPage.tsx`) e `/loja/checkout` (`CheckoutPage.tsx`), compartilhando `CartItemsList.tsx`, `ShippingSimulatorCard.tsx` e `OrderSummaryCard.tsx`.
+- **Operações BFF**: `GET /backend/loja/carrinho`, `POST /backend/loja/carrinho/itens/alterar`, `POST /backend/loja/carrinho/itens/excluir`, `GET /backend/loja/frete/simular?cep=&modalidade=`, `GET /backend/loja/enderecos`, `POST /backend/loja/pedidos/resumo`, `POST /backend/loja/pedidos/incluir`.
+- **Layout Pixel-a-Pixel e Tokens Stitch**:
+  - Breadcrumb `Início / Carrinho & Fechamento de Pedido` + **Stepper de 3 Etapas** à direita (`1 Revisão` — `2 Entrega` — `3 Pagamento`).
+  - **Coluna Esquerda (`lg:col-span-8`, blocos empilhados)**:
+    1. **Card `Itens no Carrinho`** (`N linhas • M itens`):
+       - Cada linha exibe miniatura `aspect-[2.5/3.5]` com badge de raridade (`SEC`, `SR`, `SEALED`), nome do produto + pílula de condição (`Near Mint`), `<card_set_id> • <set_name>`, indicação de estoque disponível e peso unitário;
+       - Stepper `-  Qtd  +` (dispara `POST /carrinho/itens/alterar`, validando inteiro `> 0` e `<= estoqueDisponivel` — `RN001`);
+       - Subtotal da linha + preço unitário (`un: R$ ...`) em `font-tabular-price` e botão lixeira (`POST /carrinho/itens/excluir`).
+    2. **Card `Cálculo de Frete & Envio`** (`Peso estimado total: Xg` calculado como `SUM(pesoGramas * quantidade)`):
+       - Input CEP (pré-preenchido pelo endereço selecionado ou digitado) + botão `Calcular`;
+       - Cards de rádio selecionáveis **`Envio Econômico (PAC)`** (prazo em dias úteis + valor `BigDecimal`) e **`Expresso (SEDEX)`** (prazo em dias úteis + valor `BigDecimal`) (`RN003`).
+    3. **Card `Endereço de Entrega Cadastrado`** (`RN005`):
+       - Exibe endereço ativo (`PADRÃO` quando `principal === true`, destinatário, logradouro, número, complemento, bairro, cidade - UF, CEP) e botão **`Alterar`** (abre `R-P04 — Selecionar endereço`), ou botão **`+ Cadastrar Endereço`** (`R-P05`) caso o usuário ainda não tenha nenhum endereço salvo.
+  - **Coluna Direita (`lg:col-span-4` — `Resumo do Pedido`)**:
+    - Linhas financeiras tabulares (`font-tabular-stat` / `font-tabular-price`):
+      - `Subtotal (N itens)` (`subtotalProdutos`);
+      - `Frete (PAC / SEDEX)` (`valorFrete`);
+      - `Desconto PIX (5% sobre o subtotal)` (`- R$ ...` em `text-status-positive-text` quando `PIX`, ou `R$ 0,00` quando `CARTAO` — **regra estrita `RN004`**: `desconto = 5% * subtotalProdutos`, nunca incidindo sobre o frete);
+      - **`Total Final`**: `subtotalProdutos + valorFrete - valorDesconto`.
+    - Nota informativa de reserva: `"Ao finalizar o pedido, o preço dos itens é congelado e o estoque fica reservado por 30 minutos para conclusão do pagamento."` (`RN002` — destacando que no carrinho, antes de finalizar o pedido, o estoque não é reservado).
+    - **Seletor de Forma de Pagamento (`RN004`)**: apenas **`PIX (5% OFF no subtotal)`** e **`Cartão de Crédito`** (trocar entre `PIX` e `CARTAO` recalcula imediatamente `valorDesconto` e `Total Final`). **Boleto Bancário e Garantia Escrow do mockup são explicitamente excluídos do escopo R2**.
+    - CTA primário: **`Finalizar Pedido • R$ ...`** (`bg-ocean-blue hover:bg-deep-navy text-pure-white`) — cria o `Pedido` `PENDENTE` com snapshot do endereço (`RN005`), preços congelados em `ItemPedido`, reserva de estoque por **30 minutos** (`RN002`) e avança para `R-P06`.
+    - Link inferior `← Continuar Comprando no Catálogo` (`/loja/catalogo`).
+- **Estados Obrigatórios**:
+  - **Carrinho Vazio**: Card pontilhado náutico com mensagem `"Seu carrinho está vazio."` e CTA `Explorar Catálogo` (`/loja/catalogo`).
+  - **Erros (`#tcg-toast`)**: Quantidade `<= 0` ou acima do estoque disponível (`RN001`), CEP/peso sem tarifa (`RN003`), ou ausência de endereço selecionado bloqueiam a criação do pedido com feedback claro.
+
+### Protótipo 4 (Ricardo) — Selecionar Endereço (`R-P04`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 4 — Selecionar endereço*, `image4.png`), Stitch `18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rota / Componente**: Modal `AddressSelectorModal.tsx` aberto a partir de `R-P03` (`/loja/checkout`).
+- **Operações BFF**: `GET /backend/loja/enderecos`, `POST /backend/loja/enderecos/{enderecoId}/alterar`, `POST /backend/loja/enderecos/{enderecoId}/principal`, `POST /backend/loja/enderecos/{enderecoId}/excluir`.
+- **Layout Pixel-a-Pixel e Tokens Stitch**:
+  - Overlay `bg-deep-navy/55 backdrop-blur-sm` + container `bg-pure-white rounded-2xl shadow-level-4 max-w-2xl`.
+  - Cabeçalho: ícone pin (`text-ocean-blue`) + `h2` **`Selecionar Endereço de Entrega`**, subtítulo `"Escolha onde você deseja receber o seu pedido ou adicione um novo local de entrega."`, botão fechar (`×`).
+  - Lista de cards de rádio selecionáveis (`border-2 border-ocean-blue bg-status-positive-bg/30` quando selecionado; `border-ice-border` nos demais):
+    - Nome do destinatário + badge **`Padrão`** (`bg-sky-tint text-ocean-blue`) quando `principal === true`;
+    - Logradouro, número, complemento, bairro, cidade - UF, CEP;
+    - Ação `Editar` à direita de cada item (abre `R-P05` em modo edição — lembrando `RN005`: editar um endereço salvo nunca altera pedidos já criados!).
+  - Botão pontilhado full-width **`+ Adicionar Novo Endereço`** (`border-2 border-dashed border-steel-border`, abre `R-P05`).
+  - Rodapé: `Cancelar` (ghost) e **`Confirmar Endereço`** (`bg-ocean-blue hover:bg-deep-navy text-pure-white`).
+- **Estados**: Lista vazia exibe atalho direto para `+ Adicionar Novo Endereço`; confirmar recalcula automaticamente o frete `PAC`/`SEDEX` pelo novo CEP selecionado (`RN003`).
+
+### Protótipo 5 (Ricardo) — Novo Endereço (`R-P05`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 5 — Novo endereço*, `image5.png`), Stitch `18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rota / Componente**: Modal `AddressFormModal.tsx` aberto sobre `/loja/checkout` (a partir de `R-P03` ou `R-P04`).
+- **Operações BFF**: `POST /backend/loja/enderecos/incluir` (e `POST /backend/loja/enderecos/{enderecoId}/alterar` na edição).
+- **Layout Pixel-a-Pixel e Campos (`React Hook Form`)**:
+  - Cabeçalho: ícone pin `+` + `h2` **`Novo Endereço de Entrega`** (ou `Editar Endereço`), subtítulo `"Cadastre um novo endereço para o envio seguro dos seus cards e colecionáveis."`, botão `×`.
+  - Formulário:
+    - `Nome do Destinatário *` (full-width)
+    - Grid 2 colunas: `CEP *` (formato `00000-000` com atalho `Buscar CEP`) + `Telefone de Contato (opcional)`
+    - Grid 3 colunas (`2 + 1`): `Rua / Avenida (Logradouro) *` + `Número *`
+    - Grid 2 colunas: `Complemento (opcional)` + `Bairro *`
+    - Grid 2 colunas: `Cidade *` + `Estado / UF *` (select com UFs)
+    - Checkbox `Definir como endereço padrão de entrega` (`principal`)
+  - Rodapé: `Cancelar` (ghost) e **`✓ Salvar Endereço`** (`bg-ocean-blue hover:bg-deep-navy text-pure-white`).
+- **Validações e Erros (`RN005`)**: Campos obrigatórios vazios e formato de CEP/UF inválido exibem erro inline (`text-error`); ao salvar, o novo endereço é selecionado automaticamente no checkout.
+
+### Protótipo 6 (Ricardo) — Forma de Pagamento (`R-P06`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 6 — Forma de pagamento*, `image6.png`), Stitch `18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rota / Componente**: `/loja/checkout` (etapa de pagamento de pedido `PENDENTE` — `PaymentMethodPanel.tsx`).
+- **Operações BFF**: `POST /backend/loja/pedidos/{pedidoId}/tentativas`, `POST /backend/loja/pedidos/{pedidoId}/confirmar-pagamento`, `POST /backend/loja/pedidos/{pedidoId}/recusar-pagamento`.
+- **Layout Pixel-a-Pixel e Tokens Stitch**:
+  - Stepper superior: `ETAPA 1 Revisão do Pedido (✓)` → `ETAPA 2 Entrega Segura (✓)` → `ETAPA ATUAL Pagamento` *(sem menção a Escrow)*.
+  - Cabeçalho: `h1` **`Forma de Pagamento`**, subtítulo `"Selecione o método de pagamento para concluir seu pedido dentro do prazo da reserva."` + contador regressivo ao vivo dos **30 minutos** (`expiraEm` — `RN002`, `RN007`).
+  - **Coluna Esquerda (`lg:col-span-8`)**:
+    - **Card Rádio 1 — `PIX Instantâneo`**: badges `5% OFF no subtotal` (`bg-status-positive-bg text-status-positive-text`) + `Aprovação imediata`, valor total recalculado com desconto de 5% apenas sobre o subtotal (`RN004`). Quando selecionado, expande caixa interna com QR Code dinâmico, campo `CÓDIGO PIX COPIA E COLA`, botão `Copiar` e prazo restante até `expiraEm` (sem reiniciar os 30 min — `RN007`, `RN008`).
+    - **Card Rádio 2 — `Cartão de Crédito`**: valor integral (`subtotal + frete`, desconto `0.00` — `RN004`), seleção/identificação de tentativa vigente (`TentativaPagamento` — `RN010`).
+    - **Exclusão Explícita de Escopo (`.docx`)**: **`Boleto Bancário`** e **`Retenção em Custódia Escrow`** exibidos na imagem de referência **NÃO** são renderizados nem suportados em `R2`.
+    - Rodapé: `← Voltar para Entrega` e CTA **`Confirmar Pagamento & Concluir Pedido`** (`bg-ocean-blue hover:bg-deep-navy text-pure-white` — dispara confirmação da tentativa vigente `RN006`, garantindo idempotência contra duplo clique/reenvio).
+  - **Coluna Direita (`lg:col-span-4` — `Resumo Financeiro`)**:
+    - Miniaturas dos itens do pedido + contagem (`N Itens`);
+    - `Subtotal`, `Frete (PAC/SEDEX)`, `Desconto PIX (5% sobre subtotal)`, **`TOTAL A PAGAR`** (`valorTotal` autorizado da tentativa vigente);
+    - Bloco **`DESTINATÁRIO & ENTREGA`** exibindo o snapshot imutável gravado no pedido (`RN005`).
+- **Regras Críticas (`RN004`, `RN006`, `RN010`)**:
+  - Trocar entre `PIX` e `CARTAO` cria uma nova `TentativaPagamento` vigente com o valor recalculado e marca automaticamente a tentativa anterior como **`INVALIDADA`** (`RN010`).
+  - Confirmação válida muda `Pedido` para `PAGO` (com `pagoEm`), `TentativaPagamento` para `APROVADA` e `ReservaEstoque` para `EFETIVADA`, baixando estoque sem duplicidade (`RN006`).
+
+### Protótipo 7 (Ricardo) — Falha de Pagamento (`R-P07`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 7 — Falha de pagamento*, `image7.png` + nota explícita do documento: *"A falha da tentativa não cancela imediatamente o pedido"*), Stitch `18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rota / Componente**: `/loja/checkout` (estado de falha de tentativa / expiração — `PaymentFailureBanner.tsx`).
+- **Operações BFF**: `GET /backend/loja/pedidos/{pedidoId}`, `POST /backend/loja/pedidos/{pedidoId}/tentativas`, `POST /backend/loja/pedidos/{pedidoId}/recusar-pagamento`, `POST /backend/loja/pedidos/{pedidoId}/cancelar`.
+- **Layout Pixel-a-Pixel e Conformidade Estrita (`RN007`, `RN008`, `RN010`)**:
+  - Stepper superior: `ETAPA 1 • Aprovada` → `ETAPA 2 • Entrega` → `ETAPA 3 • Recusado / Expirado` (`bg-error-container text-on-error-container`).
+  - **Banner Principal de Falha**:
+    - Quando `!pedido.estaExpirado()` (`status === 'PENDENTE'` dentro dos 30 min — `RN007`): badge `PAGAMENTO NÃO CONCLUÍDO`, timestamp da tentativa `RECUSADA`, título `Falha na Tentativa de Pagamento`, explicação clara de que **o pedido permanece `PENDENTE` e o estoque continua reservado até `expiraEm` (sem reiniciar o prazo de 30 min)**, e botão **`Repetir Pagamento`** (`bg-deep-navy text-pure-white`).
+    - Quando `pedido.estaExpirado()` ou `status === 'CANCELADO'` (`> 30 min` — `RN008`): badge `PEDIDO EXPIRADO / CANCELADO`, explicação de que o prazo de 30 minutos expirou e as reservas foram liberadas (`ReservaEstoque = LIBERADA`), bloqueando novas tentativas de pagamento e oferecendo `Voltar ao Catálogo`.
+  - **Coluna Esquerda (`lg:col-span-7`)**:
+    - Card **`Diagnóstico da Transação`**: status da tentativa (`RECUSADA` ou `INVALIDADA`), duas caixas informativas alinhadas às regras reais (`Reserva Mantida até expiraEm` vs. `Reserva Liberada após Expiração`, `Sem Cobrança Concluída` — sem menção a Escrow ou janela de 15 min).
+    - Card **`O que pode ter acontecido?`**: 4 cartões de causas (1. Tempo limite expirado, 2. Bloqueio preventivo, 3. Instabilidade de rede, 4. Dados divergentes / tentativa invalidada ou encaminhada para conciliação `RN010`).
+  - **Coluna Direita (`lg:col-span-5` — `Tentativa de Compra`)**:
+    - Lista dos itens do pedido (`ItemPedido` com preço congelado), `Subtotal`, `Frete`, `Desconto PIX` (se aplicável) e `Valor da Tentativa` *(excluindo `Taxa de Custódia Escrow` do mockup)*;
+    - Ações enquanto dentro de `expiraEm`: **`Tentar Pagamento Novamente`** (mesmo método) e **`Trocar para PIX / Cartão`** (recalcula o valor autorizado e invalida a tentativa anterior sem reiniciar `expiraEm` — `RN007`, `RN010`), além de `Continuar Comprando no Catálogo`.
+
+### Protótipo 8 (Ricardo) — Meus Pedidos (`R-P08`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 8 — Meus pedidos*, `image8.png`), Stitch `18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rota / Componente**: `/loja/pedidos` (`MyOrdersPage.tsx`).
+- **Operação BFF**: `GET /backend/loja/pedidos?status=&termo=&ordenacao=` (filtrado estritamente pelo `UsuarioIdentificador` autenticado — `RN009`).
+- **Layout Pixel-a-Pixel e Tokens Stitch**:
+  - Breadcrumb `Início / Minha Conta / Meus Pedidos`.
+  - **Cabeçalho + KPIs Superiores**: `h1` **`Meus Pedidos`**, subtítulo `"Acompanhe suas compras, pagamentos e rastreamento de entregas vinculados à sua conta."`, e cartões resumidos (`Total Comprado`, `Pedidos Ativos / Em Trânsito` — **excluindo** o cartão `Custódia Escrow` da imagem conceitual).
+  - **Barra de Busca & Filtros**: campo `Buscar por número do pedido (#...) ou nome da carta...`, ordenação (`Mais recentes`, `Maior valor`) e pílulas de status com contadores (`Todos`, `Pendente`, `Pago / Em Preparação`, `Em Transporte`, `Entregues`, `Cancelados`).
+  - **Lista de Cards de Pedido (`bg-pure-white rounded-2xl border border-ice-border p-space-md shadow-sm`)**:
+    - Topo: `Pedido #<id>`, data de realização, badge de status (`PENDENTE`, `PAGO`, `Em Preparação`, `Em Transporte`, `Entregue`, `CANCELADO`) e, quando existente, pílula copiável do código de rastreio (`BR123456789` — `Envio`);
+    - Quando em transporte, mini linha do tempo de envio (`Postado`, `Em Trânsito`, `Saiu para Entrega`, `Entregue`);
+    - Lista de `ItemPedido` (miniatura, código `card_set_id`, condição, coleção, nome, `Qtd: N`, valor unitário congelado);
+    - Rodapé: `Volume` (`N itens`), `Modalidade de Frete` (`PAC` ou `SEDEX`), `Valor Total` (`font-tabular-price text-deep-navy`), botão **`Ver Detalhes`** / **`Acompanhar Pedido`** (`bg-ocean-blue text-pure-white`, navega para `R-P09`) e, se `PENDENTE` dentro do prazo, atalho **`Concluir Pagamento`** (`R-P06`).
+    - **Exclusão Explícita de Escopo**: não exibir badges `Proteção Escrow Ativa`, `Custódia Liberada` nem o banner inferior `Garantia Escrow TCGHub de 7 Dias`.
+- **Estados e Privacidade (`RN009`)**:
+  - **Vazio**: `"Você ainda não realizou nenhum pedido."` + CTA `Explorar Catálogo`.
+  - **Privacidade (`RN009`)**: A listagem retorna exclusivamente os pedidos do usuário autenticado (nunca expondo pedidos de outros compradores).
+
+### Protótipo 9 (Ricardo) — Acompanhar Pedido (`R-P09`)
+- **Referência Oficial**: `docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx` (*Protótipo 9 — Acompanhar pedido*, `image9.png`), Stitch `18247718655827442438` e [tokens.css](../../frontend/src/styles/tokens.css).
+- **Rota / Componente**: `/loja/pedidos/:pedidoId` (`OrderTrackingPage.tsx`, `OrderTimelineCard.tsx`).
+- **Operação BFF**: `GET /backend/loja/pedidos/{pedidoId}`, `POST /backend/loja/pedidos/{pedidoId}/reembolsar` (autorização estrita do proprietário `RN009`).
+- **Layout Pixel-a-Pixel e Tokens Stitch**:
+  - Breadcrumb `Início / Minha Conta / Meus Pedidos / Pedido #<id>` + link `← Voltar para Meus Pedidos` (`/loja/pedidos`).
+  - **Cabeçalho do Pedido**: `h1` `Pedido #<id>`, badge de status (`PAGO` / `Em Preparação` / `Em Transporte` / `Entregue` / `PENDENTE` / `CANCELADO` / `REEMBOLSADO`), data/hora e quantidade de itens.
+  - **Card `Rastreamento do Envio` (`Envio` — `OrderTimelineCard.tsx`)**:
+    - Stepper horizontal de 5 marcos (`Pedido Confirmado`, `Em Preparação`, `Enviado`, `Em Transporte`, `Entregue`) + prazo estimado em dias úteis (`TarifaFrete.prazoDias`).
+  - **Grid 2 Colunas (`grid-cols-1 lg:grid-cols-12 gap-space-lg`)**:
+    - **Coluna Esquerda (`lg:col-span-8`)**:
+      1. **Card `Itens do Pedido (N)`**: lista de `ItemPedido` com miniatura `aspect-[2.5/3.5]`, nome, badges de raridade e condição, coleção, `Qtd: N`, preço unitário congelado e rodapé `Total de produtos: N unidades` / `Subtotal dos Itens`.
+      2. **Card `Histórico do Pedido` (`EventoPedido`)**: timeline vertical cronológica com eventos de criação, aprovações, recusas/invalidações de tentativa (`RN007`, `RN010`), conciliações registradas (`ConciliacaoPagamento` — `RN010`), expiração/cancelamento (`RN008`), postagem e entrega.
+    - **Coluna Direita (`lg:col-span-4`)**:
+      1. **Card `Informações de Entrega`**: snapshot imutável do destinatário e endereço salvo no pedido (`RN005`: nome, logradouro, número, complemento, bairro, cidade - UF, CEP), modalidade (`PAC` / `SEDEX`) e campo **`Código de Rastreamento`** (`Envio.codigo_rastreio`, ex.: `BR123456789` com botão copiar, ou `"Aguardando postagem"`).
+      2. **Card `Resumo do Pagamento`**: `Subtotal dos Produtos`, `Frete`, `Desconto PIX (5%)` (quando `PIX`), **`Total Pago / Autorizado`** (`font-display-lg text-deep-navy tabular-nums`), método (`PIX` ou `CARTAO`) e status da tentativa (`APROVADA`, etc.).
+      3. **Exclusão Explícita de Escopo (`.docx`)**: o card **`Garantia Escrow`** e a linha **`Taxa de Custódia Escrow`** presentes na imagem de referência são **excluídos** em `R2`.
+- **Estados e Segurança (`RN009`)**:
+  - Tentativa de acessar `/loja/pedidos/:pedidoId` pertencente a outro usuário é rejeitada pelo backend (`403 Forbidden`) e exibe tela tratada de acesso não autorizado com retorno para `/loja/pedidos`.
+
+---
+
 ## 7. Matriz de Rastreabilidade (Protótipos ↔ Especificações `RN00X` ↔ Cenários BDD)
 
 | Protótipo | Funcionalidade / Subdomínio | Rota Frontend (`/frontend`) | Regras de Negócio (`tcghub/docs/.../funcionalidades/`) | Cenários BDD (`.feature`) Relacionados |
@@ -501,6 +727,15 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 | **P18** — Detalhes da abertura preferida | `comunidade / F004` | Modal em `/comunidade/aberturas` (e `/comunidade/perfil`) | `comunidade/F004`: `RN003`, `RN004`, `RN005` | `abertura-preferida.feature`: Consultar detalhes com posição e amigos, Indicar/não indicar/ocultar correspondência no perfil do amigo |
 | **R-P15** — Adicionar carta à coleção *(Protótipo 15 — `image15.png`)* | `comunidade / F005` (`R1`) | Modal em `/comunidade/colecao` | `comunidade/F005`: `RN001`, `RN002`, `RN003`, `RN005` | `minha-colecao.feature`: Cadastrar, consultar, editar e remover carta; Rejeitar quantidade zero ou negativa; Rejeitar alteração para negativo; Consolidar mesma `(carta, idioma, condicao)` e separar combinações distintas; Sinalizar ausência de cotação sem atribuir zero |
 | **R-P16** — Minha coleção *(Protótipo 16 — `image16.png`)* | `comunidade / F005` (`R1`) | `/comunidade/colecao`, `/comunidade/perfil`, `/comunidade/perfil/:id` | `comunidade/F005`: `RN001`, `RN002`, `RN003`, `RN004`, `RN005`, `RN006`, `RN007` | `minha-colecao.feature` (`9/9`): Cadastrar/editar/remover; Remover automaticamente ao zerar stepper (`0`); Consolidar exemplares; Calcular progresso por coleção (`COUNT DISTINCT`); Calcular valuation estimado e sinalizar parcialidade sem zero; Controlar resumo público sem expor listagem/observações; Expor consulta de posse total (`RN007`) |
+| **R-P01** — Catálogo de cartas *(Protótipo 1 — `image1.png`)* | `loja / F001` (`R2`) | `/loja/catalogo` | `loja`: `RF Catálogo`, `RN001` | `comprar-produto.feature`: Consultar catálogo filtrando por coleção, cor, raridade, tipo e faixa de preço; Adicionar ao carrinho sem reservar estoque; Rejeitar quantidade superior ao estoque disponível |
+| **R-P02** — Carta em foco *(Protótipo 2 — `image2.png`)* | `loja / F001` (`R2`) | `/loja/produtos/:produtoId` | `loja`: `RF Catálogo`, `RF Carrinho`, `RN001`, `RN003` | `comprar-produto.feature`: Consultar detalhes de variantes distintas (`Near Mint` vs. `Played`); Adicionar produto ao carrinho sem reservar estoque; Consolidar quantidade; Rejeitar `0`/`-2` ou acima do estoque; Simular frete `PAC`/`SEDEX` e rejeitar CEP/peso sem tarifa |
+| **R-P03** — Carrinho e Checkout *(Protótipo 3 — `image3.png`)* | `loja / F001` (`R2`) | `/loja/carrinho`, `/loja/checkout` | `loja`: `RF Carrinho`, `RF Checkout`, `RN001`, `RN002`, `RN003`, `RN004`, `RN005` | `comprar-produto.feature`: Alterar quantidade e remover do carrinho; Criar pedido `PENDENTE` reservando estoque por 30 min com preço congelado; Impedir compra de estoque reservado; Calcular frete `PAC`/`SEDEX`; Calcular total `CARTAO` vs. `PIX` (5% sobre subtotal); Preservar endereço |
+| **R-P04** — Selecionar endereço *(Protótipo 4 — `image4.png`)* | `loja / F001` (`R2`) | Modal em `/loja/checkout` | `loja`: `RF Checkout`, `RN005` | `comprar-produto.feature`: Preservar os dados do endereço de entrega do pedido mesmo após alteração cadastral do cliente |
+| **R-P05** — Novo endereço *(Protótipo 5 — `image5.png`)* | `loja / F001` (`R2`) | Modal em `/loja/checkout` | `loja`: `RF Checkout`, `RN005` | `comprar-produto.feature`: Cadastrar endereço de entrega para seleção e snapshot no pedido |
+| **R-P06** — Forma de pagamento *(Protótipo 6 — `image6.png`)* | `loja / F001` (`R2`) | `/loja/checkout` | `loja`: `RF Pagamento`, `RN004`, `RN006`, `RN007`, `RN010` | `comprar-produto.feature`: Recalcular total `PIX` (5% subtotal) vs. `CARTAO`; Aprovar pagamento dentro do prazo com baixa idempotente de estoque; Invalidar tentativa anterior e encaminhar tardio/divergente para conciliação |
+| **R-P07** — Falha de pagamento *(Protótipo 7 — `image7.png`)* | `loja / F001` (`R2`) | `/loja/checkout` | `loja`: `RF Pagamento`, `RN007`, `RN008`, `RN010` | `comprar-produto.feature`: Permitir nova tentativa inclusive trocando de método sem reiniciar prazo de 30 min; Cancelar pedido expirado após 30 min liberando reservas; Rejeitar nova tentativa após expiração; Encaminhar pagamento tardio de pedido cancelado para conciliação |
+| **R-P08** — Meus pedidos *(Protótipo 8 — `image8.png`)* | `loja / F001` (`R2`) | `/loja/pedidos` | `loja`: `RF Pedidos`, `RN009` | `comprar-produto.feature`: Consultar somente os próprios pedidos (omitindo pedidos de outro usuário) e acessar rastreamento |
+| **R-P09** — Acompanhar pedido *(Protótipo 9 — `image9.png`)* | `loja / F001` (`R2`) | `/loja/pedidos/:pedidoId` | `loja`: `RF Pedidos`, `RN005`, `RN006`, `RN009`, `RN010` | `comprar-produto.feature`: Exibir itens, valores congelados, histórico e código de rastreio (`Envio`); Rejeitar consulta de pedido de terceiro por falta de autorização |
 
 ---
 

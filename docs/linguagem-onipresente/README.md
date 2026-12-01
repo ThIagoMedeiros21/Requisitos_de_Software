@@ -1,7 +1,7 @@
 # Linguagem Onipresente — TCGHub
 
 > [!NOTE]
-> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `adm/F001`, `comunidade/F001`–`F004`) e a entrega **`R1 — Minha coleção`** de **Ricardo Freitas** (`comunidade/F005`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
+> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `adm/F001`, `comunidade/F001`–`F004`) e as entregas de **Ricardo Freitas** (`R1 — Minha coleção` em `comunidade/F005` e **`R2 — Comprar produto`** em `loja`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
 
 ---
 
@@ -12,9 +12,10 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 - **Escopo Atual**:
   - **Lucas Menezes (Onda 2 — concluída)**: `Perfil e amigos` (`comunidade/F001`), `Decks favoritos` (`comunidade/F002`), `Avaliação de cartas` (`comunidade/F003`) e `Abertura preferida do anime One Piece` (`adm/F001` + `comunidade/F004`).
   - **Ricardo Freitas (Etapa R1)**: `Minha coleção` (`comunidade/F005`), com persistência relacional (`CPE_`, `ICP_`, `COT_`) e integração real de `IColecaoCartaConsulta`.
+  - **Ricardo Freitas (Etapa R2)**: `Comprar produto` (`loja`), cobrindo catálogo/variantes, carrinho, endereços de entrega, frete `PAC`/`SEDEX`, reserva atômica de 30 minutos, pagamento (`PIX`/`CARTAO`), retentativas, expiração, conciliação e rastreamento (`RN001`–`RN010`), além da ponte de `CompraVerificada` em `infraestrutura.loja`.
 - **Trava Rígida de Padrão GoF**:
   - **Lucas Menezes (`Proxy`)**: Todo controle de acesso, visibilidade, privacidade, elegibilidade ou integração de consulta das funcionalidades de Lucas é mediado pelo padrão **Proxy** (exclusivo de Lucas; **zero `Observer`** nos pacotes de Lucas).
-  - **Ricardo Freitas (`Observer`)**: A reatividade de domínio de Ricardo (atualização de cotações de referência e eventos de alteração do acervo em `Minha coleção`) utiliza **exclusivamente** o padrão **Observer** via `ColecaoPessoalObserver` em `comunidade.colecaopessoal` (**proibido `Proxy`** nas classes de Ricardo).
+  - **Ricardo Freitas (`Observer`)**: A reatividade de domínio de Ricardo utiliza **exclusivamente** o padrão **Observer** via `ColecaoPessoalObserver` (em `comunidade.colecaopessoal`) e via `PedidoEventoObserver` e `DisponibilidadeEstoqueObserver` (em `dominio-loja` / `infraestrutura.loja`) (**proibido `Proxy`** nas classes de Ricardo).
   - **Camada Compartilhada (`Template Method`)**: Os fluxos estruturais base do framework D5 utilizam **Template Method** exclusivamente nas superclasses transversais.
 
 ---
@@ -29,6 +30,7 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 | Lucas Menezes | Avaliação de cartas | `comunidade` | `F003` | `AvaliacaoProduto` (`AvaliacaoProdutoIdentificador`) + projeção `CompraVerificada` | `Proxy`: `AvaliacaoElegibilidadeProxy` |
 | Lucas Menezes | Abertura preferida do anime One Piece | `comunidade` | `F004` | `AberturaPreferida` (`AberturaPreferidaIdentificador`) | `Proxy`: `AberturaPreferidaPrivacidadeProxy` |
 | Ricardo Freitas | Minha coleção (`R1`) | `comunidade` | `F005` | `ColecaoPessoal` (`ColecaoPessoalIdentificador`), `CotacaoReferencia` (`CotacaoReferenciaIdentificador`) | `Observer`: `ColecaoPessoalObserver` |
+| Ricardo Freitas | Comprar produto (`R2`) | `loja` | `F001` *(loja)* | `ProdutoLoja` (`ProdutoIdentificador`), `EnderecoCliente` (`EnderecoClienteIdentificador`), `RegraTarifaFrete` (`RegraTarifaFreteIdentificador`), `Carrinho` (`CarrinhoIdentificador`), `Pedido` (`PedidoIdentificador`), `DisponibilidadeProduto` (`DisponibilidadeProdutoIdentificador`) | `Observer`: `PedidoEventoObserver`, `DisponibilidadeEstoqueObserver` |
 
 ---
 
@@ -47,7 +49,7 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 | **Coleção Pessoal** | Agregado (`comunidade / F005`) | Acervo particular de cartas do usuário (*Binder*), inclusive adquiridas fora da plataforma, com controle de idioma, condição, quantidade, observações, progresso por coleção, valuation estimado e resumo público opcional. Também alimenta `IColecaoCartaConsulta` para os 4 destaques do perfil (`F001`) e fornece consulta de posse à Wishlist (`RN007`). | Sob responsabilidade de Ricardo Freitas (`R1 — Minha coleção`), integrado via `IColecaoCartaConsulta` real. |
 | **Wishlist Pública** | Área Pública de Apoio (`loja`/`comunidade`) | Bloco opcional exibido no perfil comunitário com link verificado por token seguro quando habilitado nas preferências de visibilidade do usuário. | — |
 | **Proxy** | Padrão GoF (Exclusivo Lucas) | Intermediário estrutural que controla acesso, visibilidade, privacidade, elegibilidade de compra e integração segura com SPIs externas sem alterar o contrato do objeto real. | Uso exclusivo de Lucas Menezes; `Observer` é bloqueado para Lucas. |
-| **Observer** | Padrão GoF (Exclusivo Ricardo) | Mecanismo reativo de assinatura/notificação utilizado nas funcionalidades de Ricardo Freitas (em `R1`, `ColecaoPessoalObserver` reage a atualizações de `CotacaoReferencia` e eventos de alteração do acervo). | Uso exclusivo de Ricardo Freitas; proibido nos pacotes de Lucas e Thiago. |
+| **Observer** | Padrão GoF (Exclusivo Ricardo) | Mecanismo reativo de assinatura/notificação utilizado nas funcionalidades de Ricardo Freitas: em `R1`, `ColecaoPessoalObserver` reage a atualizações de `CotacaoReferencia` e alterações no acervo; em `R2`, `PedidoEventoObserver` publica eventos do ciclo de vida de `Pedido` para `DisponibilidadeEstoqueObserver` e para a ponte de `CompraVerificada` em `infraestrutura.loja`. | Uso exclusivo de Ricardo Freitas; proibido nos pacotes de Lucas e Thiago. |
 | **Template Method** | Padrão GoF (Transversal D5) | Esqueleto invariante das operações de domínio, aplicação e infraestrutura no framework D5 (`AgregadoServicoAbstrato`, `AgregadoRepositorioAbstrato`), delegando variações a ganchos das subclasses. | Exclusivo da camada compartilhada/transversal. |
 
 ---
@@ -189,12 +191,52 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 
 ---
 
-## 10. Termos de Integração e Eventos / SPIs
+## 10. Subdomínio `loja` — `R2`: Comprar Produto (Ricardo Freitas)
+
+> Especificação oficial: [TCGHub_Funcionalidades_Ricardo.docx](../requisitos/TCGHub_Funcionalidades_Ricardo.docx) (`RN 1`–`RN 10`) | Modelo CML: [loja/projeto.cml](../../tcghub/docs/loja/projeto.cml) | Cenários BDD: [comprar-produto.feature](../../tcghub/dominio-loja/src/test/resources/features/comprar-produto.feature) (`21` cenários).
+
+### 10.1 Conceitos, Entidades, Agregados e Observers
+
+| Termo | Tipo DDD | Definição e Regras |
+| :--- | :--- | :--- |
+| **Produto na Loja** | Entidade Raiz de Agregado (`ProdutoLoja`) | Item ativo no catálogo da loja (`ProdutoIdentificador`, `CartaIdentificador` opcional para cartas avulsas vs. boxes/decks, `ColecaoIdentificador` opcional, `nome`, `tipoProduto`, `condicao`, `precoAtual` em `BigDecimal`, `pesoGramas`, `ativo`). Variantes da mesma `Carta` possuem preço e estoque próprios. |
+| **Variante / Condição** | Classificação Comercial de `ProdutoLoja` | Oferta comercial específica de uma `Carta` diferenciada pela sua condição de conservação (ex.: `"Near Mint"`, `"Played"`, `"Mint"`) e preço/estoque independentes. Uma mesma `Carta` pode ter múltiplas variantes ativas no catálogo. |
+| **Disponibilidade do Produto** | Entidade Raiz de Agregado (`DisponibilidadeProduto`) | Controle transacional de unidades em estoque de um `ProdutoLoja` (`quantidadeTotal`, `reservas`), garantindo que o **Estoque Disponível** obedeça à fórmula `quantidadeDisponivel = quantidadeTotal - quantidadeReservada` (`RN001`, `RN002`, `RN006`, `RN008`). |
+| **Reserva de Estoque** | Objeto de Valor / Registro (`ReservaEstoque`) | Bloqueio temporário e atômico das unidades de um `ProdutoLoja` vinculadas a um `Pedido` `PENDENTE` pelo prazo exato de **30 minutos** (`expiraEm`), impedindo a venda dessas unidades para outros compradores (`RN002`). Evolui pelos estados: `ATIVA`, `EFETIVADA` (venda concluída no pagamento aprovado — `RN006`) ou `LIBERADA` (cancelamento ou expiração após 30 minutos — `RN008`). |
+| **Carrinho** | Entidade Raiz de Agregado (`Carrinho`) | Cesta de compras ativa vinculada exclusivamente a um usuário autenticado (`UsuarioIdentificador`). A inclusão, alteração ou remoção de itens no `Carrinho` **não reserva estoque** e **não congela preço** (`RN001`). |
+| **Item do Carrinho** | Objeto de Valor (`ItemCarrinho`) | Linha única por `(carrinho, produto)` contendo a quantidade inteira positiva (`> 0`) e limitada ao estoque disponível do produto (`RN001`). Adicionar novamente o mesmo `ProdutoLoja` **consolida** a quantidade em um único `ItemCarrinho`. |
+| **Endereço de Entrega** | Objeto de Valor / Snapshot (`EnderecoEntrega`) & Agregado (`EnderecoCliente`) | O cliente mantém endereços cadastrados editáveis em `EnderecoCliente` (`EnderecoClienteIdentificador`, CEP, logradouro, número, complemento, bairro, cidade, UF, indicador `principal`). Ao criar o `Pedido`, os campos do endereço escolhido são **copiados/preservados em um snapshot imutável** (`EnderecoEntrega`), de modo que edições cadastrais posteriores não alteram pedidos já criados (`RN005`). |
+| **Regra de Tarifa de Frete** | Entidade Raiz de Agregado (`RegraTarifaFrete`) & VO (`TarifaFrete`) | Regra de cálculo de envio parametrizada em `RegraTarifaFrete` por faixa de CEP (`cepInicio`–`cepFim`), peso máximo em gramas (`pesoMaximoGramas`) e modalidade (**`PAC`** ou **`SEDEX`**), retornando o objeto de valor `TarifaFrete` (`modalidade`, `valor` em `BigDecimal` e `prazoDias`) (`RN003`). |
+| **Pedido** | Entidade Raiz de Agregado (`Pedido`) | Ordem de compra (`PedidoIdentificador`) criada a partir do checkout (`status` inicial **`PENDENTE`**), contendo `comprador`, `destinatario` opcional, `itens`, snapshot `EnderecoEntrega`, `TarifaFrete`, `TentativaPagamento` vigente, valores autorizados (`subtotal`, `frete`, `desconto`, `valorTotal`), `criadoEm`, **`expiraEm` (`criadoEm + 30 min`)** e `pagoEm` opcional. |
+| **Item do Pedido** | Objeto de Valor (`ItemPedido`) | Registro imutável de cada produto adquirido no `Pedido`, com `quantidade` e **`precoUnitario` congelado** no momento da criação do pedido (`RN002`). |
+| **Tentativa de Pagamento** | Objeto de Valor (`TentativaPagamento`) | Registro individual de cobrança vinculada ao `Pedido`, com `TentativaPagamentoIdentificador`, `metodo` (**`PIX`** ou **`CARTAO`**), `valor` autorizado em `BigDecimal`, `status` (**`PENDENTE`**, **`APROVADA`**, **`RECUSADA`**, **`INVALIDADA`**), `referenciaExterna`, `criadoEm` e `finalizadoEm`. Apenas **uma** tentativa pode permanecer vigente por pedido; iniciar nova tentativa marca a anterior como `INVALIDADA` (`RN007`, `RN010`). |
+| **Conciliação de Pagamento** | Registro / Tratamento de Exceção (`ConciliacaoPagamento`) | Registro de recebimento anômalo destinado à análise/estorno manual quando o gateway confirma: (a) uma tentativa já **`INVALIDADA`**, (b) um valor divergente do autorizado na tentativa vigente, ou (c) um pagamento tardio referente a `Pedido` já **`CANCELADO`** por expiração. Nunca aprova nem reativa o pedido automaticamente (`RN010`). |
+| **Envio** | Objeto de Valor (`Envio`) | Dados logísticos de despacho e entrega vinculados ao `Pedido` (`status`, `codigoRastreio` ex.: `BR123456789`, `postadoEm`, `entregueEm`), consultáveis exclusivamente pelo comprador autenticado (`RN009`). |
+| **Evento do Pedido** | Registro / Linha do Tempo (`EventoPedido`) | Histórico cronológico de marcos relevantes do ciclo de vida do pedido (criação, pagamento aprovado, falha de tentativa, expiração/cancelamento, conciliação registrada, postagem e entrega) para rastreabilidade no acompanhamento (`R-P09`). |
+| **Observador de Eventos do Pedido** | Observer GoF (`PedidoEventoObserver`) | Implementação exclusiva do padrão **`Observer`** em `loja` (proibido `Proxy` nas classes de Ricardo). Publica eventos do ciclo de vida do pedido (`notificarPedidoCriado`, `notificarPagamentoAprovado`, `notificarPedidoCanceladoOuExpirado`, `notificarPedidoReembolsado`) para `DisponibilidadeEstoqueObserver` e para o adaptador de `CompraVerificada` em `infraestrutura.loja`. |
+| **Observador de Disponibilidade de Estoque** | Observer GoF (`DisponibilidadeEstoqueObserver`) | Implementação exclusiva do padrão **`Observer`** em `loja` que reage aos eventos de `PedidoEventoObserver` (`aoCriarPedido`, `aoAprovarPagamento`, `aoCancelarOuExpirarPedido`) para orquestrar reservas, efetivação idempotente e liberação atômica em `DisponibilidadeProduto`. |
+
+### 10.2 Regras de Negócio (`RN001`–`RN010`), Cálculos e Exclusões de Escopo
+
+- **Validação de Quantidade (`RN001`)**: Toda quantidade adicionada ou alterada no `Carrinho` e confirmada no `Pedido` deve ser um inteiro estritamente positivo (`> 0`) e menor ou igual ao estoque disponível (`total - reservado`).
+- **Reserva de 30 Minutos e Preço Congelado (`RN002`)**: Criar o `Pedido` `PENDENTE` reserva o estoque atomicamente por `30` minutos (`expiraEm`) e congela `precoUnitario` em `ItemPedido`.
+- **Cálculo de Frete (`RN003`)**: Calculado pela `TarifaFrete` usando faixa de CEP, peso total dos itens (`SUM(peso_gramas * quantidade)`) e modalidade `PAC` ou `SEDEX`. Ausência de tarifa aplicável rejeita o cálculo.
+- **Cálculo do Valor e Desconto PIX (`RN004`)**: `valorTotal = subtotalProdutos + valorFrete - valorDesconto`. O método **`PIX`** concede **5% de desconto exclusivamente sobre `subtotalProdutos`** (nunca incidindo sobre o frete); **`CARTAO`** possui desconto `0.00`. Trocar o método recalcula o total autorizado.
+- **Preservação do Endereço (`RN005`)**: Alterar ou excluir endereços salvos do usuário nunca modifica o snapshot `EnderecoEntrega` de pedidos já criados.
+- **Pagamento Aprovado e Idempotência (`RN006`)**: Confirmação válida da tentativa vigente (dentro de `expiraEm`, no método e valor exatos) muda `Pedido` para `PAGO` (com `pagoEm`), `TentativaPagamento` para `APROVADA` e `ReservaEstoque` para `EFETIVADA`, baixando `quantidadeTotal` e `quantidadeReservada` de forma **idempotente** (reenvios do gateway não duplicam a baixa).
+- **Falha, Nova Tentativa e Expiração (`RN007` & `RN008`)**: Falha em `TentativaPagamento` registra `RECUSADA` mantendo o `Pedido` como `PENDENTE` e suas reservas ativas até `expiraEm`. O cliente pode iniciar nova tentativa (inclusive trocando `CARTAO` ↔ `PIX` com recálculo do valor autorizado) **sem reiniciar `expiraEm`**. Ultrapassado `expiraEm`, o pedido passa a `CANCELADO`, a `ReservaEstoque` passa a `LIBERADA` e novas tentativas são rejeitadas.
+- **Privacidade do Histórico (`RN009`)**: Cada usuário autenticado consulta apenas seus próprios pedidos, itens, valores e rastreamento (`Envio`), sendo rejeitada por falta de autorização qualquer tentativa de acessar pedido de terceiros.
+- **Validação da Tentativa Vigente e Conciliação (`RN010`)**: Ao iniciar nova tentativa, a tentativa anterior ativa é marcada como `INVALIDADA`. Apenas a única tentativa vigente com valor e método corretos aprova o pedido; confirmações tardias ou com valor divergente são encaminhadas para `ConciliacaoPagamento` / estorno.
+- **Exclusões Explícitas de Escopo (`TCGHub_Funcionalidades_Ricardo.docx`)**: **Boleto Bancário** e **Custódia Escrow** eventualmente ilustrados nas imagens conceituais de referência **não integram o escopo de `R2`**; da mesma forma, o botão **Wishlist** em `R-P02` pertence exclusivamente à entrega futura **`R4`**.
+
+---
+
+## 11. Termos de Integração e Eventos / SPIs
 
 | Contrato / SPI / Evento | Origem → Destino | Descrição na Linguagem Onipresente |
 | :--- | :--- | :--- |
 | **SPI de Consulta ao Catálogo de Decks** | `comunidade` → `loja` (`CatalogoDeckProxy`) | Consulta leitura de existência/status de deck, listagem pesquisável de decks ativos e composição detalhada (líder, cartas, quantidades e preços unitários). |
-| **Projeção `CompraVerificada` (Pedido Pago / Reembolso)** | `loja` → `comunidade` (`AvaliacaoElegibilidadeProxy`) | Atualização da elegibilidade de compra por usuário e produto a partir de confirmação de pagamento e estorno/reembolso, mantendo isolamento de banco entre subdomínios. |
+| **Projeção `CompraVerificada` (Pedido Pago / Reembolso)** | `loja` (`PedidoEventoObserver`) → `comunidade` (`CompraVerificadaServico` / `AvaliacaoProdutoServico`) | Adaptador na camada `infraestrutura.loja` conectado ao `PedidoEventoObserver` (`notificarPagamentoAprovado` e `notificarPedidoReembolsado`) que registra compras elegíveis e invalida avaliações por reembolso na `F003` sem introduzir `Observer` nos pacotes de Lucas Menezes. |
 | **SPI de Aberturas Administrativas** | `comunidade` → `adm` | Leitura de aberturas `ATIVAS` para escolha comunitária, verificação de existência de escolhas em `AberturaPreferida` (para impedir exclusão física no `adm`) e preservação de dados de abertura inativada já escolhida. |
 | **SPI de Catálogo Global de Cartas (`ICatalogoCartaConsulta`)** | `comunidade.perfil.spi` → `infraestrutura` (`CatalogoCartaInfra`) | Fornece metadados globais das cartas (`optcgapi.com`: código, nome, coleção/`set_id`, total catalogado por coleção, raridade, cor, tipo, preço de referência e imagem) para `AvaliacaoProdutoControlador` (`F003`), enriquecimento de destaques fixados (`F001`) e busca/auto-completar de `Minha coleção` (`F005`). |
 | **SPI Real de Posse da Coleção Pessoal (`IColecaoCartaConsulta`)** | `comunidade` (`ColecaoPessoal`) → `PerfilComunitario` (`infraestrutura`: `ColecaoCartaConsultaInfra`) | Adapter real conectado ao repositório JPA de `ColecaoPessoal` (substituindo o stub estático anterior em `R1`, mantendo seeds compatíveis em `ComunidadeConfiguracao`). Responde `usuarioPossuiCarta` e `listarCartasDisponiveis` exclusivamente com as cartas efetivamente possuídas pelo usuário para fixação nos 4 destaques do perfil (`F001`). |

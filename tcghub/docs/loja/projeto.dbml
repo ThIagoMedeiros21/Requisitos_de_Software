@@ -1,0 +1,195 @@
+// Modelo de banco de dados relacional do subdomínio loja (DBML 10.1.1)
+// Escopo atual: R2 — Comprar produto (R3 Recomendação de cartas e R4 Wishlist fora deste escopo até suas respectivas etapas).
+// Referências externas a Usuario (USR_), Colecao (adm) e Carta/CompraVerificada (comunidade) permanecem desacopladas por identificadores lógicos e Observer/SPI (loja -> comunidade -> adm -> compartilhado, sem ciclos).
+// Prefixos únicos de 3 letras (sem colisão com ABR_, AMI_, APR_, AVA_, COT_, CPE_, CVE_, DFA_, ICP_, PCF_, PCM_, USR_):
+// PRD_, EST_, RES_, CAR_, ICA_, END_, TRF_, PED_, IPE_, TPA_, ENV_, EVP_, CPA_.
+
+Table PRD_PRODUTO {
+  PRD_ID bigint [pk, increment]
+  PRD_CODIGO varchar(100) [not null, unique]
+  PRD_CARTA_ID varchar(100)
+  PRD_COLECAO_ID varchar(50)
+  PRD_NOME varchar(150) [not null]
+  PRD_TIPO_PRODUTO varchar(30) [not null]
+  PRD_CONDICAO varchar(50)
+  PRD_COR varchar(50)
+  PRD_RARIDADE varchar(30)
+  PRD_TIPO_CARTA varchar(50)
+  PRD_PRECO_ATUAL decimal(12,2) [not null]
+  PRD_PESO_GRAMAS int [not null]
+  PRD_ATIVO boolean [not null]
+}
+
+Table EST_DISPONIBILIDADE_PRODUTO {
+  EST_ID bigint [pk, increment]
+  EST_PRODUTO_ID varchar(100) [not null, unique]
+  EST_QUANTIDADE_TOTAL int [not null]
+}
+
+Table RES_RESERVA_ESTOQUE {
+  RES_ID bigint [pk, increment]
+  EST_ID bigint [not null, ref: > EST_DISPONIBILIDADE_PRODUTO.EST_ID]
+  RES_INDICE int [not null]
+  RES_PEDIDO_ID varchar(100) [not null]
+  RES_QUANTIDADE int [not null]
+  RES_STATUS varchar(30) [not null]
+  RES_EXPIRA_EM timestamp [not null]
+
+  indexes {
+    (EST_ID, RES_INDICE) [unique]
+    (EST_ID, RES_PEDIDO_ID) [unique]
+  }
+}
+
+Table CAR_CARRINHO {
+  CAR_ID bigint [pk, increment]
+  CAR_USR_ID varchar(100) [not null, unique]
+  CAR_ATUALIZADO_EM timestamp [not null]
+}
+
+Table ICA_ITEM_CARRINHO {
+  ICA_ID bigint [pk, increment]
+  CAR_ID bigint [not null, ref: > CAR_CARRINHO.CAR_ID]
+  ICA_INDICE int [not null]
+  ICA_PRODUTO_ID varchar(100) [not null]
+  ICA_QUANTIDADE int [not null]
+
+  indexes {
+    (CAR_ID, ICA_INDICE) [unique]
+    (CAR_ID, ICA_PRODUTO_ID) [unique]
+  }
+}
+
+Table END_ENDERECO_ENTREGA {
+  END_ID bigint [pk, increment]
+  END_USR_ID varchar(100) [not null]
+  END_DESTINATARIO varchar(120) [not null]
+  END_CEP varchar(20) [not null]
+  END_LOGRADOURO varchar(200) [not null]
+  END_NUMERO varchar(30) [not null]
+  END_COMPLEMENTO varchar(120)
+  END_BAIRRO varchar(100) [not null]
+  END_CIDADE varchar(100) [not null]
+  END_UF varchar(2) [not null]
+  END_PRINCIPAL boolean [not null]
+  END_CRIADO_EM timestamp [not null]
+  END_ATUALIZADO_EM timestamp [not null]
+}
+
+Table TRF_TARIFA_FRETE {
+  TRF_ID bigint [pk, increment]
+  TRF_CEP_INICIO varchar(20) [not null]
+  TRF_CEP_FIM varchar(20) [not null]
+  TRF_PESO_MAXIMO_GRAMAS int [not null]
+  TRF_MODALIDADE varchar(20) [not null]
+  TRF_VALOR decimal(12,2) [not null]
+  TRF_PRAZO_DIAS int [not null]
+  TRF_ATIVA boolean [not null]
+
+  indexes {
+    (TRF_CEP_INICIO, TRF_CEP_FIM, TRF_PESO_MAXIMO_GRAMAS, TRF_MODALIDADE) [unique]
+  }
+}
+
+Table PED_PEDIDO {
+  PED_ID bigint [pk, increment]
+  PED_CODIGO varchar(100) [not null, unique]
+  PED_COMPRADOR_ID varchar(100) [not null]
+  PED_DESTINATARIO_ID varchar(100)
+  PED_TIPO varchar(30) [not null]
+  PED_STATUS varchar(30) [not null]
+  PED_METODO_PAGAMENTO varchar(30) [not null]
+  PED_TENTATIVA_VIGENTE_ID varchar(100)
+  PED_SUBTOTAL_PRODUTOS decimal(12,2) [not null]
+  PED_VALOR_FRETE decimal(12,2) [not null]
+  PED_VALOR_DESCONTO decimal(12,2) [not null]
+  PED_VALOR_TOTAL decimal(12,2) [not null]
+  PED_FRETE_MODALIDADE varchar(20) [not null]
+  PED_FRETE_PRAZO_DIAS int [not null]
+  PED_ENDERECO_CEP varchar(20) [not null]
+  PED_ENDERECO_LOGRADOURO varchar(200) [not null]
+  PED_ENDERECO_NUMERO varchar(30) [not null]
+  PED_ENDERECO_COMPLEMENTO varchar(120)
+  PED_ENDERECO_BAIRRO varchar(100) [not null]
+  PED_ENDERECO_CIDADE varchar(100) [not null]
+  PED_ENDERECO_UF varchar(2) [not null]
+  PED_CRIADO_EM timestamp [not null]
+  PED_EXPIRA_EM timestamp [not null]
+  PED_PAGO_EM timestamp
+}
+
+Table IPE_ITEM_PEDIDO {
+  IPE_ID bigint [pk, increment]
+  PED_ID bigint [not null, ref: > PED_PEDIDO.PED_ID]
+  IPE_INDICE int [not null]
+  IPE_PRODUTO_ID varchar(100) [not null]
+  IPE_CARTA_ID varchar(100)
+  IPE_NOME_PRODUTO varchar(150) [not null]
+  IPE_QUANTIDADE int [not null]
+  IPE_PRECO_UNITARIO decimal(12,2) [not null]
+
+  indexes {
+    (PED_ID, IPE_INDICE) [unique]
+    (PED_ID, IPE_PRODUTO_ID) [unique]
+  }
+}
+
+Table TPA_TENTATIVA_PAGAMENTO {
+  TPA_ID bigint [pk, increment]
+  PED_ID bigint [not null, ref: > PED_PEDIDO.PED_ID]
+  TPA_INDICE int [not null]
+  TPA_CODIGO varchar(100) [not null]
+  TPA_METODO varchar(30) [not null]
+  TPA_VALOR decimal(12,2) [not null]
+  TPA_STATUS varchar(30) [not null]
+  TPA_REFERENCIA_EXTERNA varchar(150)
+  TPA_CRIADO_EM timestamp [not null]
+  TPA_FINALIZADO_EM timestamp
+
+  indexes {
+    (PED_ID, TPA_INDICE) [unique]
+    (PED_ID, TPA_CODIGO) [unique]
+  }
+}
+
+Table ENV_ENVIO {
+  ENV_ID bigint [pk, increment]
+  PED_ID bigint [not null, unique, ref: > PED_PEDIDO.PED_ID]
+  ENV_STATUS varchar(30) [not null]
+  ENV_CODIGO_RASTREIO varchar(100)
+  ENV_POSTADO_EM timestamp
+  ENV_ENTREGUE_EM timestamp
+}
+
+Table EVP_EVENTO_PEDIDO {
+  EVP_ID bigint [pk, increment]
+  PED_ID bigint [not null, ref: > PED_PEDIDO.PED_ID]
+  EVP_INDICE int [not null]
+  EVP_TIPO_EVENTO varchar(50) [not null]
+  EVP_DESCRICAO varchar(300) [not null]
+  EVP_OCORRIDO_EM timestamp [not null]
+
+  indexes {
+    (PED_ID, EVP_INDICE) [unique]
+  }
+}
+
+Table CPA_CONCILIACAO_PAGAMENTO {
+  CPA_ID bigint [pk, increment]
+  PED_ID bigint [not null, ref: > PED_PEDIDO.PED_ID]
+  CPA_INDICE int [not null]
+  CPA_CODIGO varchar(100) [not null]
+  CPA_TENTATIVA_ID varchar(100)
+  CPA_METODO varchar(30) [not null]
+  CPA_VALOR_RECEBIDO decimal(12,2) [not null]
+  CPA_VALOR_ESPERADO decimal(12,2)
+  CPA_MOTIVO varchar(200) [not null]
+  CPA_STATUS varchar(30) [not null]
+  CPA_REFERENCIA_EXTERNA varchar(150)
+  CPA_REGISTRADO_EM timestamp [not null]
+
+  indexes {
+    (PED_ID, CPA_INDICE) [unique]
+    (PED_ID, CPA_CODIGO) [unique]
+  }
+}

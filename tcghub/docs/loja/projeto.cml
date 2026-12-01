@@ -13,6 +13,126 @@ ContextMap {
 BoundedContext loja implements loja {
 	Module loja {
 		// ==================== RICARDO FREITAS (Padrao GoF exclusivo: Observer) ====================
+		Aggregate ProdutoLoja {
+			Entity ProdutoLoja {
+				aggregateRoot
+
+				-ProdutoIdentificador identificador key
+				-CartaIdentificador carta nullable
+				-ColecaoIdentificador colecao nullable
+				String nome
+				String tipoProduto
+				String condicao nullable
+				String cor nullable
+				String raridade nullable
+				String tipoCarta nullable
+				BigDecimal precoAtual
+				int pesoGramas
+				boolean ativo
+
+				def boolean pertenceCarta();
+
+				Repository ProdutoLojaRepository {
+					@ProdutoLoja incluir(@ProdutoLoja agregado);
+					boolean existePorIdentificador(@ProdutoIdentificador identificador);
+					@ProdutoLoja buscarPorIdentificador(@ProdutoIdentificador identificador);
+					void alterar(@ProdutoLoja agregado);
+					void excluir(@ProdutoIdentificador identificador);
+					List<@ProdutoLoja> listarAtivosPorFiltro(@FiltroCatalogoLoja filtro);
+					List<@ProdutoLoja> listarPorCarta(@CartaIdentificador carta);
+				}
+			}
+
+			ValueObject FiltroCatalogoLoja {
+				String termo nullable
+				String colecao nullable
+				String cor nullable
+				String raridade nullable
+				String tipo nullable
+				BigDecimal precoMinimo nullable
+				BigDecimal precoMaximo nullable
+			}
+
+			Service CatalogoLojaServico {
+				List<@ProdutoLoja> listarCatalogo(@FiltroCatalogoLoja filtro);
+				@ProdutoLoja buscarProduto(@ProdutoIdentificador produto);
+				List<@ProdutoLoja> listarVariantesCarta(@CartaIdentificador carta);
+			}
+		}
+
+		Aggregate EnderecoCliente {
+			Entity EnderecoCliente {
+				aggregateRoot
+
+				-EnderecoClienteIdentificador identificador key
+				-UsuarioIdentificador usuario
+				String destinatario
+				String cep
+				String logradouro
+				String numero
+				String complemento nullable
+				String bairro
+				String cidade
+				String uf
+				boolean principal
+				DateTime criadoEm
+				DateTime atualizadoEm
+
+				def @EnderecoEntrega paraSnapshotEntrega();
+
+				Repository EnderecoClienteRepository {
+					@EnderecoCliente incluir(@EnderecoCliente agregado);
+					boolean existePorIdentificador(@EnderecoClienteIdentificador identificador);
+					@EnderecoCliente buscarPorIdentificador(@EnderecoClienteIdentificador identificador);
+					void alterar(@EnderecoCliente agregado);
+					void excluir(@EnderecoClienteIdentificador identificador);
+					List<@EnderecoCliente> listarPorUsuario(@UsuarioIdentificador usuario);
+				}
+			}
+
+			ValueObject EnderecoClienteIdentificador {
+				String valor
+			}
+
+			Service EnderecoClienteServico {
+				@EnderecoCliente cadastrar(@UsuarioIdentificador usuario, String destinatario, String cep, String logradouro, String numero, String complemento, String bairro, String cidade, String uf, boolean principal);
+				@EnderecoCliente alterar(@UsuarioIdentificador usuario, @EnderecoClienteIdentificador endereco, String destinatario, String cep, String logradouro, String numero, String complemento, String bairro, String cidade, String uf, boolean principal);
+				void excluir(@UsuarioIdentificador usuario, @EnderecoClienteIdentificador endereco);
+				List<@EnderecoCliente> listarPorUsuario(@UsuarioIdentificador usuario);
+				@EnderecoCliente buscarDoUsuario(@UsuarioIdentificador usuario, @EnderecoClienteIdentificador endereco);
+			}
+		}
+
+		Aggregate RegraTarifaFrete {
+			Entity RegraTarifaFrete {
+				aggregateRoot
+
+				-RegraTarifaFreteIdentificador identificador key
+				String cepInicio
+				String cepFim
+				int pesoMaximoGramas
+				String modalidade
+				BigDecimal valor
+				int prazoDias
+				boolean ativa
+
+				def boolean aplicaPara(String cep, int pesoGramas, String modalidade);
+
+				Repository RegraTarifaFreteRepository {
+					@RegraTarifaFrete incluir(@RegraTarifaFrete agregado);
+					boolean existePorIdentificador(@RegraTarifaFreteIdentificador identificador);
+					@RegraTarifaFrete buscarPorIdentificador(@RegraTarifaFreteIdentificador identificador);
+					void alterar(@RegraTarifaFrete agregado);
+					void excluir(@RegraTarifaFreteIdentificador identificador);
+					List<@RegraTarifaFrete> listarAtivas();
+				}
+			}
+
+			ValueObject RegraTarifaFreteIdentificador {
+				String valor
+			}
+		}
+
 		Aggregate Carrinho {
 			Entity Carrinho {
 				aggregateRoot
@@ -24,6 +144,7 @@ BoundedContext loja implements loja {
 				def void adicionarProduto(@ProdutoIdentificador produto, int quantidade);
 				def void alterarQuantidade(@ProdutoIdentificador produto, int quantidade);
 				def void removerProduto(@ProdutoIdentificador produto);
+				def void limpar();
 
 				Repository CarrinhoRepository {
 					@Carrinho incluir(@Carrinho agregado);
@@ -43,6 +164,14 @@ BoundedContext loja implements loja {
 				-ProdutoIdentificador produto
 				int quantidade
 			}
+
+			Service CarrinhoServico {
+				@Carrinho consultarOuCriar(@UsuarioIdentificador usuario);
+				@Carrinho adicionarProduto(@UsuarioIdentificador usuario, @ProdutoIdentificador produto, int quantidade);
+				@Carrinho alterarQuantidade(@UsuarioIdentificador usuario, @ProdutoIdentificador produto, int quantidade);
+				@Carrinho removerProduto(@UsuarioIdentificador usuario, @ProdutoIdentificador produto);
+				void limpar(@UsuarioIdentificador usuario);
+			}
 		}
 
 		Aggregate Pedido {
@@ -58,20 +187,32 @@ BoundedContext loja implements loja {
 				-Envio envio nullable
 				-List<TentativaPagamento> tentativas
 				-TentativaPagamentoIdentificador tentativaVigente nullable
+				-List<EventoPedido> eventos
+				-List<ConciliacaoPagamento> conciliacoes
 				String tipo
 				String status
+				String metodoPagamentoAtual
+				BigDecimal subtotalProdutos
+				BigDecimal valorFrete
+				BigDecimal valorDesconto
 				BigDecimal valorTotal
-				Date criadoEm
-				Date expiraEm
-				Date pagoEm nullable
+				DateTime criadoEm
+				DateTime expiraEm
+				DateTime pagoEm nullable
 
 				def BigDecimal calcularSubtotal();
 				def BigDecimal calcularDesconto(String metodo);
 				def void calcularTotal(String metodo);
-				def void iniciarTentativa(String metodo);
-				def void confirmarPagamento(@TentativaPagamentoIdentificador tentativa, BigDecimal valor, String metodo);
-				def void cancelar();
-				def boolean estaExpirado();
+				def void iniciarTentativa(String metodo, DateTime agora);
+				def void recusarTentativa(@TentativaPagamentoIdentificador tentativa, DateTime agora);
+				def void confirmarPagamento(@TentativaPagamentoIdentificador tentativa, BigDecimal valor, String metodo, DateTime agora);
+				def void registrarConciliacao(@TentativaPagamentoIdentificador tentativa, String metodo, BigDecimal valorRecebido, String motivo, DateTime agora);
+				def void cancelar(DateTime agora);
+				def void expirar(DateTime agora);
+				def void postarEnvio(String codigoRastreio, DateTime postadoEm);
+				def void marcarEntregue(DateTime entregueEm);
+				def void reembolsar(DateTime agora);
+				def boolean estaExpirado(DateTime agora);
 
 				Repository PedidoRepository {
 					@Pedido incluir(@Pedido agregado);
@@ -80,7 +221,7 @@ BoundedContext loja implements loja {
 					void alterar(@Pedido agregado);
 					void excluir(@PedidoIdentificador id);
 					List<@Pedido> buscarPorUsuario(@UsuarioIdentificador usuario);
-					List<@Pedido> buscarPendentesExpirados();
+					List<@Pedido> buscarPendentesExpirados(DateTime agora);
 				}
 			}
 
@@ -90,12 +231,34 @@ BoundedContext loja implements loja {
 				BigDecimal valor
 				String status
 				String referenciaExterna nullable
-				Date criadoEm
-				Date finalizadoEm nullable
+				DateTime criadoEm
+				DateTime finalizadoEm nullable
 			}
 
 			ValueObject TentativaPagamentoIdentificador {
 				String valor
+			}
+
+			ValueObject ConciliacaoPagamento {
+				-ConciliacaoPagamentoIdentificador id
+				-TentativaPagamentoIdentificador tentativa nullable
+				String metodo
+				BigDecimal valorRecebido
+				BigDecimal valorEsperado nullable
+				String motivo
+				String status
+				String referenciaExterna nullable
+				DateTime registradoEm
+			}
+
+			ValueObject ConciliacaoPagamentoIdentificador {
+				String valor
+			}
+
+			ValueObject EventoPedido {
+				String tipoEvento
+				String descricao
+				DateTime ocorridoEm
 			}
 
 			ValueObject ItemPedido {
@@ -123,8 +286,8 @@ BoundedContext loja implements loja {
 			ValueObject Envio {
 				String status
 				String codigoRastreio nullable
-				Date postadoEm nullable
-				Date entregueEm nullable
+				DateTime postadoEm nullable
+				DateTime entregueEm nullable
 			}
 
 			Service FreteServico {
@@ -132,10 +295,15 @@ BoundedContext loja implements loja {
 			}
 
 			Service CompraServico {
-				@Pedido criarPedido(@UsuarioIdentificador comprador, @EnderecoEntrega endereco, String modalidade);
-				void confirmarPagamento(@PedidoIdentificador pedido, @TentativaPagamentoIdentificador tentativa, BigDecimal valor, String metodo);
-				void cancelarPedido(@PedidoIdentificador pedido);
+				@Pedido criarPedido(@UsuarioIdentificador comprador, @EnderecoEntrega endereco, String modalidade, String metodoPagamento);
+				@Pedido iniciarNovaTentativa(@UsuarioIdentificador comprador, @PedidoIdentificador pedido, String metodoPagamento);
+				@Pedido confirmarPagamento(@PedidoIdentificador pedido, @TentativaPagamentoIdentificador tentativa, BigDecimal valor, String metodo);
+				@Pedido recusarPagamento(@PedidoIdentificador pedido, @TentativaPagamentoIdentificador tentativa);
+				void cancelarPedido(@UsuarioIdentificador comprador, @PedidoIdentificador pedido);
+				void reembolsarPedido(@UsuarioIdentificador solicitante, @PedidoIdentificador pedido);
 				void expirarPedidosPendentes();
+				List<@Pedido> listarPedidosUsuario(@UsuarioIdentificador usuario);
+				@Pedido consultarPedidoUsuario(@UsuarioIdentificador usuario, @PedidoIdentificador pedido);
 			}
 
 			// Padrao GoF Observer (exclusivo de Ricardo): publica eventos do ciclo de vida do pedido para observadores
@@ -157,7 +325,7 @@ BoundedContext loja implements loja {
 				-List<ReservaEstoque> reservas
 
 				def int quantidadeDisponivel();
-				def void reservar(@PedidoIdentificador pedido, int quantidade, Date expiraEm);
+				def void reservar(@PedidoIdentificador pedido, int quantidade, DateTime expiraEm);
 				def void efetivarReserva(@PedidoIdentificador pedido);
 				def void liberarReserva(@PedidoIdentificador pedido);
 
@@ -179,7 +347,7 @@ BoundedContext loja implements loja {
 				-PedidoIdentificador pedido
 				int quantidade
 				String status
-				Date expiraEm
+				DateTime expiraEm
 			}
 
 			// Padrao GoF Observer (exclusivo de Ricardo): observa eventos de pedido e notifica reposicao/preco

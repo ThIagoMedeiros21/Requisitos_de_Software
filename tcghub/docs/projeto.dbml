@@ -7,4 +7,7 @@
 // - docs/comunidade/projeto.dbml: USR_USUARIO_CONTA, PCM_PERFIL_COMUNITARIO, PCF_PERFIL_CARTA_FAVORITA,
 //   AMI_AMIZADE, DFA_DECK_FAVORITO, CVE_COMPRA_VERIFICADA, AVA_AVALIACAO_PRODUTO, APR_ABERTURA_PREFERIDA,
 //   CPE_COLECAO_PESSOAL, ICP_ITEM_COLECAO_PESSOAL, COT_COTACAO_REFERENCIA
-// - docs/loja/projeto.dbml: escopo de equipe paralela (sem acoplamento direto de banco com comunidade).
+// - docs/loja/projeto.dbml (`R2 — Comprar produto`): PRD_PRODUTO, EST_DISPONIBILIDADE_PRODUTO, RES_RESERVA_ESTOQUE,
+//   CAR_CARRINHO, ICA_ITEM_CARRINHO, END_ENDERECO_ENTREGA, TRF_TARIFA_FRETE, PED_PEDIDO, IPE_ITEM_PEDIDO,
+//   TPA_TENTATIVA_PAGAMENTO, ENV_ENVIO, EVP_EVENTO_PEDIDO, CPA_CONCILIACAO_PAGAMENTO
+//   (25 prefixos únicos no monorepo, zero colisão e zero acoplamento direto de banco com comunidade/adm).

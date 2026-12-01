@@ -1,7 +1,7 @@
 # Mapa da História do Usuário (User Story Map) — TCGHub
 
 > [!NOTE]
-> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e a entrega **`R1 — Minha coleção`** de **Ricardo Freitas** (`comunidade / F005`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
+> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e as entregas de **Ricardo Freitas** (`R1 — Minha coleção` em `comunidade / F005` e **`R2 — Comprar produto`** em `loja`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
 
 ---
 
@@ -15,8 +15,9 @@ Todas as funcionalidades mapeadas entregam ciclos completos de **escrita (criaç
   3. `comunidade / F003`: **Avaliação de cartas** (`AvaliacaoProduto`, projeção `CompraVerificada`, `AvaliacaoElegibilidadeProxy`)
   4. `adm / F001` + `comunidade / F004`: **Abertura preferida do anime One Piece** (`Abertura`, `AberturaPreferida`, `AberturaPreferidaPrivacidadeProxy`)
   5. `comunidade / F005`: **Minha coleção (`R1` — Ricardo Freitas)** (`ColecaoPessoal`, `CotacaoReferencia`, `ColecaoPessoalObserver`)
+  6. `loja / F001`: **Comprar produto (`R2` — Ricardo Freitas)** (`Carrinho`, `Pedido`, `DisponibilidadeProduto`, `FreteServico`, `CompraServico`, `PedidoEventoObserver`, `DisponibilidadeEstoqueObserver`)
 - **Glossário base**: [docs/linguagem-onipresente/README.md](../linguagem-onipresente/README.md).
-- **Funcionalidades pendentes de incorporação futura**: [docs/thiago-pendente/README.md](../thiago-pendente/README.md) (4 funcionalidades de Thiago Medeiros) e entregas futuras de Ricardo em `loja` (`R2`–`R4`).
+- **Funcionalidades pendentes de incorporação futura**: [docs/thiago-pendente/README.md](../thiago-pendente/README.md) (4 funcionalidades de Thiago Medeiros) e entregas futuras de Ricardo em `loja` (`R3 — Recomendação de cartas` e `R4 — Wishlist`).
 
 ---
 
@@ -30,6 +31,7 @@ flowchart LR
     A4 --> A5["5. Administrar Aberturas (Admin)"]
     A5 --> A6["6. Escolher Abertura e Ver Ranking"]
     A6 --> A7["7. Gerenciar Colecao Pessoal e Acompanhar Valuation"]
+    A7 --> A8["8. Explorar Catalogo, Gerenciar Carrinho e Comprar Produto (R2)"]
 ```
 
 | Coluna do Backbone | Atividade do Usuário / Administrador | Subdomínio / Funcionalidade | Operações de Escrita & Validação | Operações de Leitura & Privacidade |
@@ -41,6 +43,7 @@ flowchart LR
 | **A5** | Manter base canônica de aberturas de One Piece | `adm / F001` | Cadastrar abertura (nº único), editar, inativar/reativar, excluir se sem uso | Pesquisar/filtrar por status (`Todas`, `Ativas`, `Inativas`), prévia de imagem |
 | **A6** | Escolher abertura preferida e acompanhar comunidade/amigos | `comunidade / F004` | Escolher/substituir abertura ativa (1 por usuário), ocultar/reexibir no perfil | Listar ativas com contagem de amigos, ranking Top 5, detalhes e correspondência |
 | **A7** | Gerenciar acervo pessoal (*Binder*), progresso e valuation (`R1`) | `comunidade / F005` | Cadastrar/consolidar `(carta, idioma, condicao)`, editar/zerar (`0` remove), remover, alternar `resumoPublico` | Consultar binder, progresso por coleção (`COUNT DISTINCT`), valuation (com sinalização parcial), resumo público autorizado e aviso de posse na Wishlist |
+| **A8** | Explorar catálogo, gerenciar carrinho, pagar e acompanhar pedidos (`R2`) | `loja / F001` | Adicionar/consolidar/editar/remover item do carrinho (`RN001`), cadastrar/selecionar endereço (`RN005`), criar pedido `PENDENTE` com reserva de 30 min (`RN002`), iniciar/repetir pagamento (`PIX`/`CARTAO` — `RN004`, `RN007`), confirmar pagamento idempotente (`RN006`), expirar/cancelar pedido (`RN008`) e conciliar divergências (`RN010`) | Filtrar catálogo e variantes com estoque disponível (`RN001`), simular frete `PAC`/`SEDEX` (`RN003`), consultar resumo de valores e prazo, listar histórico próprio e rastreamento `Envio` com privacidade (`RN009`) |
 
 ---
 
@@ -171,6 +174,42 @@ flowchart LR
 | **US-42** | `RN006` | `Controlar a exibição do resumo da coleção no perfil público sem expor a listagem detalhada` | `R-P16` + `ProfilePage.tsx` (`CollectionSummaryProfileCard`) |
 | **US-43** | `RN007` | `Exibir aviso informativo na wishlist com a soma de cópias já possuídas sem impedir o cadastro` | `R-P16` / consulta SPI `GET .../posse/{cartaId}` |
 
+### 3.6 `loja / F001` — Comprar Produto (Detalhamento Etapa `R2` — Ricardo Freitas)
+
+> [!NOTE]
+> Detalhamento operacional da **Etapa `R2` (`loja / F001 — Comprar produto`)** alinhado ao frontend standalone `/frontend/` (Design System Stitch *Nautical Blue & White Marketplace*, `projects/18247718655827442438`, `tokens.css`, zero Bootstrap/Angular), ao padrão GoF exclusivo **`Observer`** (`PedidoEventoObserver` e `DisponibilidadeEstoqueObserver`, **zero `Proxy`** nos pacotes de Ricardo), ao grafo acíclico **`loja → comunidade → adm → compartilhado`**, à ponte desacoplada para `CompraVerificada` (`F003`), aos protótipos oficiais **`R-P01`–`R-P09`** (`image1.png`–`image9.png` de `TCGHub_Funcionalidades_Ricardo.docx`, excluindo Boleto e Escrow conforme nota de escopo) e aos **21 cenários BDD** de [comprar-produto.feature](../../tcghub/dominio-loja/src/test/resources/features/comprar-produto.feature).
+
+```mermaid
+flowchart LR
+    L1["1. Explorar Catalogo e Variantes (R-P01, R-P02)"] --> L2["2. Gerenciar Carrinho sem Reserva (R-P02, R-P03)"]
+    L2 --> L3["3. Calcular Frete e Escolher/Salvar Endereco (R-P03, R-P04, R-P05)"]
+    L3 --> L4["4. Finalizar Pedido Pendente (Reserva 30 min) e Pagar PIX/Cartao (R-P03, R-P06, R-P07)"]
+    L4 --> L5["5. Acompanhar Pedidos, Rastreamento e Conciliacao (R-P08, R-P09)"]
+```
+
+| Atividade | Fatia 1 — Núcleo MVP (Escrita + Leitura) | Fatia 2 — Regras de Pagamento, Retentativa e Expiração | Fatia 3 — Conciliação, Privacidade e Integração `CompraVerificada` |
+| :--- | :--- | :--- | :--- |
+| **Explorar Catálogo (`R-P01`, `R-P02`)** | **US-44**: Como cliente autenticado, quero navegar em `/loja/catalogo` filtrando produtos ativos por coleção (`OP-01`), cor (`Vermelho`), raridade (`SR`), tipo (`Character`) e faixa de preço (`10.00`–`100.00`) para localizar ofertas disponíveis (`RN001`, `R-P01`).<br>**US-45**: Como cliente, quero abrir `/loja/produtos/:produtoId` para comparar variantes de condição (`Near Mint` vs. `Played`) com preço, estoque disponível (`total - reservada`) e simulação prévia de frete (`RN001`, `RN003`, `R-P02`). | — | — |
+| **Gerenciar Carrinho (`R-P02`, `R-P03`)** | **US-46**: Como cliente, quero adicionar produtos ao carrinho consolidando automaticamente itens iguais em um único `ItemCarrinho`, alterar quantidades e remover itens sem reservar estoque nem congelar preço (`RN001`, `R-P02`, `R-P03`). | **US-47**: Como sistema, quero rejeitar adições ou atualizações no carrinho com quantidade `<= 0` ou superior ao estoque disponível (`total - reservado`) (`RN001`, `R-P02`, `R-P03`). | — |
+| **Calcular Frete & Endereço (`R-P03`, `R-P04`, `R-P05`)** | **US-48**: Como cliente, quero simular e selecionar `PAC` ou `SEDEX` informando CEP e considerando o peso total do carrinho via `TarifaFrete` — rejeitando CEP/peso sem tarifa aplicável (`RN003`, `R-P02`, `R-P03`).<br>**US-49**: Como cliente, quero selecionar um endereço salvo (`R-P04`) ou cadastrar um novo endereço (`R-P05`) no checkout, garantindo que um snapshot imutável (`EnderecoEntrega`) seja salvo no pedido (`RN005`). | **US-50**: Como sistema, quero preservar integralmente os dados de `EnderecoEntrega` no pedido já criado mesmo quando o cliente alterar seu endereço cadastrado posteriormente (`RN005`, `R-P03`, `R-P04`). | — |
+| **Finalizar Pedido & Pagar (`R-P03`, `R-P06`, `R-P07`)** | **US-51**: Como cliente, quero escolher entre `PIX` (5% de desconto **exclusivamente sobre o subtotal**, nunca sobre o frete) e `CARTAO` (0% desconto) com recálculo dinâmico de totais (`RN004`) e confirmar o pedido `PENDENTE`, congelando preços em `ItemPedido` e reservando estoque por **30 minutos** (`RN002`, `R-P03`).<br>**US-52**: Como cliente/sistema, quero que a confirmação válida do pagamento marque o pedido como `PAGO` (`pagoEm`), efetive a tentativa e a reserva de estoque de forma **idempotente** sem duplicar a baixa de estoque (`RN006`, `R-P06`). | **US-53**: Como cliente, quero que uma tentativa recusada registre `RECUSADA` sem cancelar o pedido imediatamente, permitindo novas tentativas (inclusive trocando `CARTAO` ↔ `PIX` com recálculo do valor) dentro dos **30 minutos originais** de `expiraEm` (`RN007`, `R-P07`).<br>**US-54**: Como sistema, quero cancelar pedidos não pagos após `30` minutos (`CANCELADO`), liberar suas reservas de estoque (`LIBERADA`) via `DisponibilidadeEstoqueObserver` e rejeitar novas tentativas após a expiração (`RN008`, `R-P07`). | **US-55**: Como sistema, quero invalidar (`INVALIDADA`) a tentativa anterior ao criar nova tentativa e encaminhar confirmações tardias (tentativa invalidada ou pedido já `CANCELADO`) ou com valor divergente para `ConciliacaoPagamento` / estorno, sem jamais aprovar ou reativar o pedido automaticamente (`RN010`, `R-P06`, `R-P07`).<br>**US-56**: Como sistema, quero publicar via `PedidoEventoObserver` a aprovação e o reembolso de pedido para atualizar a projeção `CompraVerificada` (`F003`) em `infraestrutura.loja` sem colocar `Observer` nos pacotes de Lucas. |
+| **Acompanhar Pedido/Conciliação (`R-P08`, `R-P09`)** | **US-57**: Como cliente autenticado, quero consultar meu histórico em `/loja/pedidos` (`R-P08`) e abrir os detalhes em `/loja/pedidos/:pedidoId` (`R-P09`) para acompanhar itens congelados, valores, linha do tempo (`EventoPedido`) e rastreamento de entrega (`Envio.codigo_rastreio`, ex.: `BR123456789`) (`RN009`). | — | **US-58**: Como sistema, quero garantir privacidade estrita (`RN009`), listando apenas pedidos do próprio usuário autenticado e rejeitando com falta de autorização qualquer tentativa de consultar detalhes ou rastreamento de pedido de terceiro (`R-P08`, `R-P09`). |
+
+#### Rastreabilidade Completa da Etapa `R2` ↔ Regras de Negócio ↔ Cenários BDD (21/21)
+
+| História | Regras (`loja / R2`) | Cenários de `comprar-produto.feature` (21/21) | Protótipos / Telas |
+| :--- | :--- | :--- | :--- |
+| **US-44**, **US-45** | `RF Catálogo`, `RN001` | `Consultar catálogo filtrando produtos por coleção, cor, raridade, tipo e faixa de preço` (linhas `14–17`); `Consultar detalhes de variantes distintas de uma mesma carta` (linhas `19–22`) | `R-P01`, `R-P02` (`/loja/catalogo`, `/loja/produtos/:produtoId`) |
+| **US-46**, **US-47** | `RF Carrinho`, `RN001` | `Adicionar produto ao carrinho sem reservar estoque` (linhas `24–30`); `Consolidar quantidade ao adicionar novamente o mesmo produto ao carrinho` (linhas `32–37`); `Alterar quantidade e remover produto do carrinho` (linhas `39–45`); `Não é possível adicionar ao carrinho produto com quantidade zero ou negativa` (linhas `49–55`); `Não é possível adicionar ao carrinho ou criar pedido com quantidade superior ao estoque disponível` (linhas `57–61`) | `R-P02`, `R-P03` (`/loja/produtos/:produtoId`, `/loja/carrinho`) |
+| **US-51** | `RN002` | `Criar pedido pendente reservando estoque por 30 minutos` (linhas `65–72`); `Impedir que outro cliente compre unidades já reservadas em pedido pendente` (linhas `74–79`) | `R-P03` (`/loja/checkout`) |
+| **US-45**, **US-48** | `RN003` | `Calcular frete pela tabela de tarifas considerando CEP, peso total e modalidade PAC ou Sedex` (linhas `83–91`); `Não é possível calcular frete para CEP ou peso sem tarifa aplicável` (linhas `93–97`) | `R-P02`, `R-P03` (`/loja/produtos/:produtoId`, `/loja/checkout`) |
+| **US-51** | `RN004` | `Calcular total do pedido no cartão e aplicar 5 por cento de desconto apenas sobre o subtotal no PIX` (linhas `101–110`) | `R-P03`, `R-P06` (`/loja/checkout`) |
+| **US-49**, **US-50** | `RN005` | `Preservar os dados do endereço de entrega do pedido mesmo após alteração cadastral do cliente` (linhas `114–119`) | `R-P03`, `R-P04`, `R-P05` (`/loja/checkout` + modais) |
+| **US-52**, **US-56** | `RN006` | `Aprovar pagamento dentro do prazo efetivando a venda sem duplicar a baixa de estoque` (linhas `123–133`) | `R-P06`, `R-P09` (`/loja/checkout`, `/loja/pedidos/:pedidoId`) |
+| **US-53**, **US-54** | `RN007`, `RN008` | `Permitir nova tentativa de pagamento inclusive trocando de método sem reiniciar o prazo de 30 minutos` (linhas `137–145`); `Cancelar pedido expirado após 30 minutos liberando as reservas de estoque` (linhas `147–154`); `Não é possível iniciar nova tentativa de pagamento após a expiração do pedido` (linhas `156–160`) | `R-P06`, `R-P07` (`/loja/checkout`) |
+| **US-55** | `RN010` | `Invalidar tentativa anterior ao criar nova tentativa e encaminhar pagamento tardio para conciliação` (linhas `164–171`); `Encaminhar para conciliação pagamento com valor divergente do autorizado` (linhas `173–176`); `Encaminhar para conciliação pagamento tardio referente a pedido já cancelado` (linhas `178–181`) | `R-P06`, `R-P07`, `R-P09` (`/loja/checkout`, `/loja/pedidos/:pedidoId`) |
+| **US-57**, **US-58** | `RN009`, `RF Pedidos` | `Consultar somente os próprios pedidos e acompanhar rastreamento da entrega` (linhas `185–194`) | `R-P08`, `R-P09` (`/loja/pedidos`, `/loja/pedidos/:pedidoId`) |
+
 ---
 
 ## 4. Resumo de Cobertura Escrita vs. Leitura (Sem Funcionalidades Read-Only)
@@ -183,9 +222,10 @@ flowchart LR
 | `adm / F001` (Abertura admin) | Cadastrar abertura; editar abertura; inativar; reativar; excluir abertura sem escolhas | Pesquisar e filtrar aberturas por status e termo; consultar detalhes e contagem de preferências |
 | `comunidade / F004` (Abertura preferida) | Escolher abertura ativa; substituir preferência; ocultar/reexibir visibilidade pública | Listar aberturas ativas com filtros e contagem de amigos; consultar ranking Top 5; consultar detalhes e correspondência entre amigos |
 | `comunidade / F005` (Minha coleção — `R1`) | Cadastrar/consolidar item `(carta, idioma, condicao)`; editar quantidade/observações (`0` remove); remover item; registrar/atualizar cotação (`ColecaoPessoalObserver`); alternar `resumoPublico` | Consultar binder pessoal e catálogo `optcgapi.com`; calcular progresso por coleção (`COUNT DISTINCT`) e valuation (com sinalização parcial); consultar resumo público autorizado; consultar posse total para Wishlist (`RN007`) e destaques (`IColecaoCartaConsulta`) |
+| `loja / F001` (Comprar produto — `R2`) | Adicionar/consolidar/editar/remover item no carrinho (`RN001`); cadastrar/selecionar endereço de entrega (`RN005`); criar pedido `PENDENTE` com snapshot de endereço, preço congelado e reserva de 30 min (`RN002`); iniciar/trocar tentativa de pagamento `PIX`/`CARTAO` com recálculo (`RN004`, `RN007`, `RN010`); aprovar pagamento com baixa idempotente (`RN006`); expirar/cancelar pedidos liberando reservas (`RN008`); registrar conciliação para confirmações tardias/divergentes (`RN010`) | Consultar catálogo com filtros (`colecao`, `cor`, `raridade`, `tipo`, `preco`) e variantes/disponibilidade; simular frete `PAC`/`SEDEX` por CEP e peso (`RN003`); visualizar resumo financeiro e prazo restante; listar histórico próprio de pedidos e rastreamento `Envio` com isolamento por usuário (`RN009`) |
 
 ---
 
 ## 5. Evolução Futura (Fora do Escopo Atual)
 
-As entregas subsequentes de **Ricardo Freitas** em `loja` (`R2 — Comprar produto`, `R3 — Recomendação de cartas` e `R4 — Wishlist`) e as 4 funcionalidades de **Thiago Medeiros** (`Gestão do catálogo`, `Gestão de pedidos`, `Dashboard de vendas` e `Avise-me`, registradas em [docs/thiago-pendente/README.md](../thiago-pendente/README.md)) serão incorporadas como novas seções e colunas do backbone etapa a etapa, após validação e confirmação explícita do usuário.
+As entregas subsequentes de **Ricardo Freitas** em `loja` (`R3 — Recomendação de cartas` e `R4 — Wishlist`) e as 4 funcionalidades de **Thiago Medeiros** (`Gestão do catálogo`, `Gestão de pedidos`, `Dashboard de vendas` e `Avise-me`, registradas em [docs/thiago-pendente/README.md](../thiago-pendente/README.md)) serão incorporadas como novas seções e colunas do backbone etapa a etapa, após validação e confirmação explícita do usuário.
