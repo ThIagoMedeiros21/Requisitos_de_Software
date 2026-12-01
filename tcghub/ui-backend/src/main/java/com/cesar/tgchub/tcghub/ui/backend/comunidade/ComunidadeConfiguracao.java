@@ -226,32 +226,34 @@ public class ComunidadeConfiguracao {
 						"https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
 						"https://v.animethemes.moe/OnePiece-OP1.webm", true),
 				new Abertura(Optional.empty(), 2, "Believe", "Folder5", "48 a 115",
-						"https://cdn.myanimelist.net/images/anime/6/73245l.jpg",
+						"https://img1.ak.crunchyroll.com/i/spire2-tmb/95c51c473c159ff872b70fd66130bd311394836164_full.jpg",
 						"https://v.animethemes.moe/OnePiece-OP2.webm", true),
 				new Abertura(Optional.empty(), 3, "Hikari e", "The Babystars", "116 a 168",
-						"https://cdn.myanimelist.net/images/anime/1244/138851l.jpg",
+						"https://img1.ak.crunchyroll.com/i/spire4-tmb/d80b3fbce742e6deb4d2caf37d08ca6e1395451246_full.jpg",
 						"https://v.animethemes.moe/OnePiece-OP3.webm", true),
 				new Abertura(Optional.empty(), 6, "Brand New World", "D-51", "264 a 278",
-						"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-YCDoj1EkAxFn.jpg",
+						"https://img1.ak.crunchyroll.com/i/spire3-tmb/c2b6d2b272d1e4540c281948a0333f741395450563_full.jpg",
 						"https://v.animethemes.moe/OnePiece-OP6.webm", true),
 				new Abertura(Optional.empty(), 15, "We Go!", "Hiroshi Kitadani", "517 a 590",
-						"https://cdn.myanimelist.net/images/anime/1770/97704l.jpg",
+						"https://img1.ak.crunchyroll.com/i/spire1-tmb/ee5d997043bd977beb1a335724a5d45d1394836309_full.jpg",
 						"https://v.animethemes.moe/OnePiece-OP15.webm", true),
 				new Abertura(Optional.empty(), 20, "Hope", "Namie Amuro", "807 a 855",
-						"https://cdn.myanimelist.net/images/anime/1111/127508l.jpg",
+						"https://img1.ak.crunchyroll.com/i/spire4-tmb/b6888351895dc46598deb78d8d0b708c1395450706_full.jpg",
 						"https://v.animethemes.moe/OnePiece-OP20.webm", true),
 				new Abertura(Optional.empty(), 22, "OVER THE TOP", "Hiroshi Kitadani", "892 a 934",
-						"https://cdn.myanimelist.net/images/anime/1895/142748l.jpg",
+						"https://img1.ak.crunchyroll.com/i/spire3-tmb/f37c688368d79ad91fce89f59f283da31395450861_full.jpg",
 						"https://v.animethemes.moe/OnePiece-OP22.webm", true),
 				new Abertura(Optional.empty(), 26, "UUUUUS!", "Hiroshi Kitadani", "1089 a 1122",
-						"https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
+						"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-ELSYx3yMPcKM.jpg",
 						"https://v.animethemes.moe/OnePiece-OP26.webm", true));
 		for (var ab : iniciais) {
 			if (!aberturaRepositorio.existePorNumero(ab.getNumeroValor())) {
 				aberturaRepositorio.incluir(ab);
 			} else {
 				var existente = aberturaRepositorio.buscarPorNumero(ab.getNumeroValor());
-				if (existente.getImagem().contains("r2.dev")) {
+				var imgAtual = existente.getImagem();
+				if (imgAtual.contains("r2.dev") || imgAtual.contains("myanimelist.net")
+						|| imgAtual.contains("bx21-YCDoj1EkAxFn")) {
 					aberturaRepositorio.alterar(existente.editar(existente.getNumero(), existente.getNome(),
 							existente.getArtista(), existente.getEpisodios(), ab.getImagem(), existente.getVideo(),
 							existente.getStatus()));

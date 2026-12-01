@@ -74,7 +74,7 @@ public class AnimeThemesConsultaInfra implements IAnimeThemesConsulta {
 						fallback != null ? fallback.getVideo()
 								: "https://v.animethemes.moe/OnePiece-OP" + numero + ".webm");
 				var imagem = fallback != null ? fallback.getImagem()
-						: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-YCDoj1EkAxFn.jpg";
+						: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-ELSYx3yMPcKM.jpg";
 
 				encontrados.putIfAbsent(numero, new AberturaCatalogoExterno(numero, nome, artista, episodios, imagem,
 						video, AberturaCatalogoExterno.ORIGEM_API));
