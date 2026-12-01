@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
-import { useStoreUiStore } from '../../../../stores/storeUiStore';
-import { useAutenticacao } from '../../../auth/api/authApi';
-import { consultaCarrinho, consultaCatalogoLoja, useIncluirItemCarrinho } from '../api/storeQueries';
+import { type TipoFiltroCatalogo, useStoreUiStore } from '../../../../stores/storeUiStore';
+import { consultaCatalogoLoja } from '../api/storeQueries';
 import { ProductCard } from '../components/ProductCard';
 import { StoreFilterSidebar } from '../components/StoreFilterSidebar';
+import { useUnifiedCart } from '../hooks/useUnifiedCart';
 import type { OrdenacaoCatalogo, ProdutoLojaDto } from '../types/store.types';
 
 const ITENS_POR_PAGINA = 12;
@@ -14,9 +14,14 @@ const ITENS_POR_PAGINA = 12;
 export function StoreCatalogPage() {
   const [searchParams] = useSearchParams();
   const termoUrl = searchParams.get('termo') ?? '';
+  const tipoUrl = searchParams.get('tipo') ?? '';
 
-  const { autenticado, autorizacoesDe } = useAutenticacao();
-  const podeIncluirCarrinho = Boolean(autorizacoesDe('carrinho')?.incluir);
+  const {
+    quantidadeTotalItens,
+    podeIncluirCarrinho,
+    adicionandoProdutoId,
+    adicionarProduto,
+  } = useUnifiedCart();
 
   const termoBuscaCatalogo = useStoreUiStore((s) => s.termoBuscaCatalogo);
   const tipoFiltro = useStoreUiStore((s) => s.tipoFiltro);
@@ -29,6 +34,7 @@ export function StoreCatalogPage() {
   const paginaCatalogo = useStoreUiStore((s) => s.paginaCatalogo);
 
   const definirTermoBuscaCatalogo = useStoreUiStore((s) => s.definirTermoBuscaCatalogo);
+  const definirTipoFiltro = useStoreUiStore((s) => s.definirTipoFiltro);
   const definirOrdenacaoCatalogo = useStoreUiStore((s) => s.definirOrdenacaoCatalogo);
   const definirPaginaCatalogo = useStoreUiStore((s) => s.definirPaginaCatalogo);
   const limparFiltrosCatalogo = useStoreUiStore((s) => s.limparFiltrosCatalogo);
@@ -38,6 +44,17 @@ export function StoreCatalogPage() {
       definirTermoBuscaCatalogo(termoUrl);
     }
   }, [termoUrl, definirTermoBuscaCatalogo]);
+
+  useEffect(() => {
+    if (
+      tipoUrl === 'TODOS' ||
+      tipoUrl === 'CARTA_AVULSA' ||
+      tipoUrl === 'BOOSTER_BOX' ||
+      tipoUrl === 'DECK'
+    ) {
+      definirTipoFiltro(tipoUrl as TipoFiltroCatalogo);
+    }
+  }, [tipoUrl, definirTipoFiltro]);
 
   const catalogoQuery = useQuery({
     ...consultaCatalogoLoja({
@@ -53,15 +70,6 @@ export function StoreCatalogPage() {
     placeholderData: (anterior) => anterior,
   });
 
-  const carrinhoQuery = useQuery({
-    ...consultaCarrinho(),
-    enabled: autenticado && Boolean(autorizacoesDe('carrinho')?.buscar),
-    retry: false,
-    throwOnError: false,
-  });
-
-  const incluirItem = useIncluirItemCarrinho();
-
   const produtos = catalogoQuery.data?.produtos ?? [];
   const filtrosDisponiveis = catalogoQuery.data?.filtrosDisponiveis ?? {
     colecoes: [],
@@ -76,7 +84,7 @@ export function StoreCatalogPage() {
   const produtosPaginados = produtos.slice(inicio, inicio + ITENS_POR_PAGINA);
 
   function aoAdicionar(produto: ProdutoLojaDto) {
-    incluirItem.mutate({ produtoId: produto.produtoId, quantidade: 1 });
+    void adicionarProduto(produto, 1);
   }
 
   return (
@@ -85,7 +93,7 @@ export function StoreCatalogPage() {
         <Link to="/" className="text-ocean-blue no-underline hover:underline">
           Início
         </Link>{' '}
-        / <span className="font-semibold text-deep-navy">Catálogo da Loja</span>
+        / <span className="font-semibold text-deep-navy">Catálogo</span>
       </nav>
 
       <header className="flex flex-col justify-between gap-space-md rounded-2xl border border-ice-border bg-pure-white p-space-lg shadow-level-1 sm:flex-row sm:items-center">
@@ -100,18 +108,19 @@ export function StoreCatalogPage() {
             </span>
           </div>
           <p className="font-body-md text-sm text-text-muted">
-            Cartas avulsas, Booster Boxes e Starter Decks oficiais de One Piece Card Game.
+            Cartas avulsas, Booster Boxes e Starter Decks oficiais de One Piece Card Game com
+            avaliações verificadas da comunidade.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {carrinhoQuery.data && carrinhoQuery.data.quantidadeTotalItens > 0 && (
+          {quantidadeTotalItens > 0 && (
             <Link
-              to="/loja/carrinho"
+              to="/carrinho"
               className="inline-flex items-center gap-1.5 rounded-xl bg-sky-tint px-3.5 py-2 font-label-sm text-xs font-bold text-ocean-blue no-underline hover:bg-ocean-blue hover:text-pure-white"
             >
               <Icon nome="shopping_bag" className="text-[16px]" />
-              <span>Ver Carrinho ({carrinhoQuery.data.quantidadeTotalItens})</span>
+              <span>Ver Carrinho ({quantidadeTotalItens})</span>
             </Link>
           )}
 
@@ -145,7 +154,7 @@ export function StoreCatalogPage() {
           />
         </div>
 
-        <main className="space-y-space-md lg:col-span-9">
+        <div className="space-y-space-md lg:col-span-9">
           {catalogoQuery.isLoading ? (
             <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 xl:grid-cols-4">
               {Array.from({ length: 4 }).map((_, idx) => (
@@ -177,10 +186,7 @@ export function StoreCatalogPage() {
                     key={produto.produtoId}
                     produto={produto}
                     podeIncluirCarrinho={podeIncluirCarrinho}
-                    adicionando={
-                      incluirItem.isPending &&
-                      incluirItem.variables?.produtoId === produto.produtoId
-                    }
+                    adicionando={adicionandoProdutoId === produto.produtoId}
                     aoAdicionar={aoAdicionar}
                   />
                 ))}
@@ -214,7 +220,7 @@ export function StoreCatalogPage() {
               )}
             </>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

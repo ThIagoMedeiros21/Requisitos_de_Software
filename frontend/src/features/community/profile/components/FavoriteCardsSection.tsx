@@ -236,7 +236,7 @@ export function FavoriteCardsSection({ perfil }: { perfil: PerfilComunitarioVisa
 
                   <div className="flex items-center gap-space-xs pt-space-xs">
                     <Link
-                      to={`/comunidade/avaliacoes/${encodeURIComponent(codigo)}`}
+                      to={`/catalogo/${encodeURIComponent(codigo)}`}
                       className="flex-1 rounded-lg bg-surface-container-low py-1.5 text-center font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:bg-sky-tint"
                     >
                       Ver no Catálogo

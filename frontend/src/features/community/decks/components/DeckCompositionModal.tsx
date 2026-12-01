@@ -357,7 +357,7 @@ export function DeckCompositionModal() {
                                 </span>
                               </div>
                               <Link
-                                to={`/comunidade/avaliacoes/${encodeURIComponent(item.card_set_id)}`}
+                                to={`/catalogo/${encodeURIComponent(item.card_set_id)}`}
                                 onClick={fechar}
                                 className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-surface-container-low px-3 py-1.5 font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:bg-sky-tint hover:text-deep-navy"
                               >

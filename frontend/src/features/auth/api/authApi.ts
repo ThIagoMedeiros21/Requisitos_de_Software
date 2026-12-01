@@ -2,6 +2,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { redirect, type LoaderFunctionArgs } from 'react-router';
 import { chamarApi, ErroHttp, mensagemErro } from '../../../lib/api';
 import { chaveAutenticacao, clienteConsultas } from '../../../lib/queryClient';
+import { useGuestCartStore } from '../../../stores/guestCartStore';
 
 export interface IAgregadoAutorizacoes {
   incluir: boolean;
@@ -101,9 +102,31 @@ export function autenticar(usuario: string, senha: string): Promise<Usuario> {
   });
 }
 
+export async function sincronizarCarrinhoConvidado(): Promise<void> {
+  const { itens, limpar } = useGuestCartStore.getState();
+  if (itens.length === 0) {
+    return;
+  }
+
+  for (const item of itens) {
+    try {
+      await chamarApi('/backend/loja/carrinho/itens/incluir', {
+        method: 'POST',
+        corpo: { produtoId: item.produtoId, quantidade: item.quantidade },
+      });
+    } catch {
+      // Ignora itens cujo estoque mudou ou usuário sem permissão de carrinho.
+    }
+  }
+
+  limpar();
+  await clienteConsultas.invalidateQueries({ queryKey: ['loja', 'carrinho'] });
+}
+
 export async function entrar(usuario: string, senha: string): Promise<Usuario> {
   const autenticado = await autenticar(usuario, senha);
   clienteConsultas.setQueryData(chaveAutenticacao, autenticado);
+  await sincronizarCarrinhoConvidado();
   return autenticado;
 }
 

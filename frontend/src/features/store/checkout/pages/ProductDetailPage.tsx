@@ -1,31 +1,38 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
-import { useAutenticacao } from '../../../auth/api/authApi';
 import { CardFallbackIllustration } from '../../../community/collection/components/CardFallbackIllustration';
-import { consultaProdutoLoja, useIncluirItemCarrinho } from '../api/storeQueries';
+import { CardReviewsSection } from '../../../community/reviews/components/CardReviewsSection';
+import { consultaProdutoLoja } from '../api/storeQueries';
 import { ProductVariantsSelector } from '../components/ProductVariantsSelector';
 import { ShippingSimulatorCard } from '../components/ShippingSimulatorCard';
+import { useUnifiedCart } from '../hooks/useUnifiedCart';
 import { formatarMoedaBrl } from '../utils/storeFormatters';
 
 export function ProductDetailPage() {
   const { produtoId } = useParams();
   const navegar = useNavigate();
-  const { autorizacoesDe } = useAutenticacao();
-  const podeIncluirCarrinho = Boolean(autorizacoesDe('carrinho')?.incluir);
+  const { podeIncluirCarrinho, adicionando, adicionarProduto } = useUnifiedCart();
 
   const { data: produto } = useSuspenseQuery(consultaProdutoLoja(produtoId!));
-  const incluirItem = useIncluirItemCarrinho();
 
   const [quantidadeTexto, definirQuantidadeTexto] = useState('1');
   const [erroQuantidade, definirErroQuantidade] = useState<string | null>(null);
   const [imagemFalhou, definirImagemFalhou] = useState(false);
 
+  useEffect(() => {
+    definirImagemFalhou(false);
+    definirQuantidadeTexto('1');
+    definirErroQuantidade(null);
+  }, [produto.produtoId]);
+
   const esgotado = produto.quantidadeDisponivel <= 0;
   const quantidadeNumerica = Number(quantidadeTexto);
   const quantidadeSimulacao =
     Number.isInteger(quantidadeNumerica) && quantidadeNumerica > 0 ? quantidadeNumerica : 1;
+  const media = produto.mediaAvaliacao ?? 0;
+  const quantidadeAvaliacoes = produto.quantidadeAvaliacoes ?? 0;
 
   function ajustarQuantidade(delta: number) {
     const atual = Number.isInteger(quantidadeNumerica) ? quantidadeNumerica : 1;
@@ -47,10 +54,7 @@ export function ProductDetailPage() {
       return;
     }
     definirErroQuantidade(null);
-    await incluirItem.mutateAsync({
-      produtoId: produto.produtoId,
-      quantidade: qtd,
-    });
+    await adicionarProduto(produto, qtd);
   }
 
   return (
@@ -61,8 +65,8 @@ export function ProductDetailPage() {
             Início
           </Link>{' '}
           /{' '}
-          <Link to="/loja/catalogo" className="text-ocean-blue no-underline hover:underline">
-            Loja
+          <Link to="/catalogo" className="text-ocean-blue no-underline hover:underline">
+            Catálogo
           </Link>{' '}
           /{' '}
           <span className="font-semibold text-deep-navy">
@@ -71,7 +75,7 @@ export function ProductDetailPage() {
         </nav>
 
         <Link
-          to="/loja/catalogo"
+          to="/catalogo"
           className="inline-flex items-center gap-1 font-label-sm text-xs font-semibold text-ocean-blue no-underline hover:text-deep-navy"
         >
           <Icon nome="arrow_back" className="text-[16px]" />
@@ -117,15 +121,16 @@ export function ProductDetailPage() {
               <span className="rounded bg-sky-tint px-2.5 py-0.5 font-mono text-xs font-bold text-ocean-blue">
                 {produto.card_set_id} • One Piece Card Game
               </span>
-              {produto.cartaId && (
-                <Link
-                  to={`/comunidade/avaliacoes/${encodeURIComponent(produto.card_set_id)}`}
-                  className="inline-flex items-center gap-1 font-label-sm text-xs font-semibold text-ocean-blue no-underline hover:underline"
-                >
-                  <Icon nome="star" preenchido className="text-[15px]" />
-                  <span>Ver avaliações da comunidade</span>
-                </Link>
-              )}
+              <a
+                href="#avaliacoes-comunidade"
+                className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-3 py-1 font-tabular-stat text-xs font-bold text-deep-navy no-underline transition-colors hover:bg-sky-tint"
+              >
+                <Icon nome="star" preenchido className="text-[15px] text-ocean-blue" />
+                <span>{media.toFixed(1)}</span>
+                <span className="font-body-sm font-normal text-text-muted">
+                  ({quantidadeAvaliacoes})
+                </span>
+              </a>
             </div>
 
             <h1 className="font-headline-xl text-headline-xl text-deep-navy">{produto.nome}</h1>
@@ -183,7 +188,7 @@ export function ProductDetailPage() {
             variantes={produto.variantes}
             produtoAtualId={produto.produtoId}
             aoSelecionarVariante={(varianteId) =>
-              navegar(`/loja/produtos/${encodeURIComponent(varianteId)}`)
+              navegar(`/catalogo/${encodeURIComponent(varianteId)}`)
             }
           />
 
@@ -249,7 +254,7 @@ export function ProductDetailPage() {
 
               <button
                 type="button"
-                disabled={esgotado || !podeIncluirCarrinho || incluirItem.isPending}
+                disabled={esgotado || !podeIncluirCarrinho || adicionando}
                 onClick={aoAdicionarAoCarrinho}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-ocean-blue px-5 py-2.5 font-label-md text-sm font-bold text-pure-white shadow-sm transition-colors hover:bg-deep-navy disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -257,7 +262,7 @@ export function ProductDetailPage() {
                 <span>
                   {esgotado
                     ? 'Produto Esgotado'
-                    : incluirItem.isPending
+                    : adicionando
                       ? 'Adicionando...'
                       : 'Adicionar ao Carrinho'}
                 </span>
@@ -282,6 +287,10 @@ export function ProductDetailPage() {
           />
         </div>
       </section>
+
+      {(produto.cartaId || produto.card_set_id) && (
+        <CardReviewsSection produtoCodigo={produto.cartaId ?? produto.card_set_id} />
+      )}
     </div>
   );
 }

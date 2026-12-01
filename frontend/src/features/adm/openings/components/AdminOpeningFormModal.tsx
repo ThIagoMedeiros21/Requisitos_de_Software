@@ -1,12 +1,18 @@
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Icon } from '../../../../components/ui/Icon';
 import { useOpeningsUiStore } from '../../../../stores/openingsUiStore';
 import {
+  consultaAnimeThemesAdmin,
   useAlterarAberturaAdmin,
   useIncluirAberturaAdmin,
 } from '../api/adminOpeningsQueries';
-import type { AberturaAdminDto, SalvarAberturaEntrada } from '../types/adminOpenings.types';
+import type {
+  AberturaAdminDto,
+  SalvarAberturaEntrada,
+  SugestaoAnimeThemesDto,
+} from '../types/adminOpenings.types';
 
 interface FormularioAbertura {
   numero: string;
@@ -52,11 +58,18 @@ export function AdminOpeningFormModal() {
   const [urlPrevia, definirUrlPrevia] = useState<string | null>(null);
   const [erroPrevia, definirErroPrevia] = useState(false);
 
+  const [termoAutocomplete, definirTermoAutocomplete] = useState('');
+  const [termoDebounced, definirTermoDebounced] = useState('');
+  const [dropdownAberto, definirDropdownAberto] = useState(false);
+  const [verificadoAnimeThemes, definirVerificadoAnimeThemes] = useState(false);
+  const [edicaoManualLiberada, definirEdicaoManualLiberada] = useState(false);
+
   const {
     register,
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<FormularioAbertura>({
     defaultValues: paraFormulario(emEdicao),
@@ -67,8 +80,32 @@ export function AdminOpeningFormModal() {
       reset(paraFormulario(emEdicao));
       definirUrlPrevia(emEdicao?.imagem ?? null);
       definirErroPrevia(false);
+      definirTermoAutocomplete('');
+      definirTermoDebounced('');
+      definirDropdownAberto(false);
+      definirVerificadoAnimeThemes(false);
+      definirEdicaoManualLiberada(false);
     }
   }, [aberto, emEdicao, reset]);
+
+  useEffect(() => {
+    const limpo = termoAutocomplete.trim();
+    if (!limpo) {
+      definirTermoDebounced('');
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      definirTermoDebounced(limpo);
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [termoAutocomplete]);
+
+  const sugestoesQuery = useQuery({
+    ...consultaAnimeThemesAdmin(termoDebounced),
+    enabled: aberto && termoDebounced.length >= 1,
+    retry: false,
+    throwOnError: false,
+  });
 
   if (!aberto) {
     return null;
@@ -76,6 +113,23 @@ export function AdminOpeningFormModal() {
 
   const imagemDigitada = watch('imagem') ?? '';
   const pendente = incluir.isPending || alterar.isPending;
+  const camposBloqueados = verificadoAnimeThemes && !edicaoManualLiberada;
+  const sugestoes = sugestoesQuery.data ?? [];
+
+  function selecionarSugestao(item: SugestaoAnimeThemesDto) {
+    setValue('numero', String(item.numero), { shouldValidate: true, shouldDirty: true });
+    setValue('nome', item.nome, { shouldValidate: true, shouldDirty: true });
+    setValue('artista', item.artista, { shouldValidate: true, shouldDirty: true });
+    setValue('episodios', item.episodios, { shouldValidate: true, shouldDirty: true });
+    setValue('imagem', item.imagem, { shouldValidate: true, shouldDirty: true });
+    setValue('video', item.video, { shouldValidate: true, shouldDirty: true });
+    definirUrlPrevia(item.imagem);
+    definirErroPrevia(false);
+    definirVerificadoAnimeThemes(true);
+    definirEdicaoManualLiberada(false);
+    definirTermoAutocomplete(`OP ${String(item.numero).padStart(2, '0')} — ${item.nome}`);
+    definirDropdownAberto(false);
+  }
 
   function testarPrevia() {
     definirErroPrevia(false);
@@ -105,8 +159,9 @@ export function AdminOpeningFormModal() {
     }
   }
 
-  const classeCampo =
-    'mt-1 w-full rounded-lg bg-surface-container-low px-3 py-2 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border outline-none focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue';
+  const classeCampo = `mt-1 w-full rounded-lg px-3 py-2 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border outline-none focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue ${
+    camposBloqueados ? 'bg-surface-container/70 text-secondary' : 'bg-surface-container-low'
+  }`;
 
   return (
     <div
@@ -131,7 +186,7 @@ export function AdminOpeningFormModal() {
               <p className="mt-0.5 font-body-sm text-body-sm text-text-muted">
                 {emEdicao
                   ? 'Atualize os metadados oficiais AnimeThemes da abertura selecionada'
-                  : 'Adicione uma nova música tema à base canônica de One Piece'}
+                  : 'Busque no catálogo oficial AnimeThemes ou preencha a base canônica de One Piece'}
               </p>
             </div>
           </div>
@@ -146,6 +201,106 @@ export function AdminOpeningFormModal() {
         </div>
 
         <form onSubmit={handleSubmit(aoSubmeter)} noValidate className="space-y-space-md p-space-lg">
+          {/* Bloco Autocomplete Oficial AnimeThemes (GoF Proxy no backend) */}
+          <div className="space-y-2.5 rounded-xl border border-sky-tint bg-status-positive-bg/45 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Icon nome="travel_explore" className="text-[18px] text-ocean-blue" />
+                <label
+                  htmlFor="autocomplete-animethemes"
+                  className="font-label-sm text-xs font-bold tracking-wider text-ocean-blue uppercase"
+                >
+                  Autocomplete Oficial AnimeThemes
+                </label>
+              </div>
+
+              {verificadoAnimeThemes && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-status-positive-bg px-2.5 py-0.5 font-label-sm text-[11px] font-bold text-status-positive-text">
+                    <Icon nome="verified" preenchido className="text-[14px]" />
+                    <span>Verificado via AnimeThemes</span>
+                  </span>
+                  {!edicaoManualLiberada && (
+                    <button
+                      type="button"
+                      onClick={() => definirEdicaoManualLiberada(true)}
+                      className="font-label-sm text-xs font-semibold text-ocean-blue underline underline-offset-2 hover:text-deep-navy"
+                    >
+                      Permitir edição manual
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="relative">
+              <Icon
+                nome="search"
+                className="pointer-events-none absolute top-2.5 left-3 text-[18px] text-secondary"
+              />
+              <input
+                id="autocomplete-animethemes"
+                type="search"
+                value={termoAutocomplete}
+                onFocus={() => definirDropdownAberto(true)}
+                onChange={(evento) => {
+                  definirTermoAutocomplete(evento.target.value);
+                  definirDropdownAberto(true);
+                }}
+                placeholder="Pesquise por número (ex: 20, OP26), nome (We Are, Hope) ou artista..."
+                className="w-full rounded-lg bg-pure-white py-2 pr-3 pl-9 font-body-sm text-body-sm text-deep-navy ring-1 ring-steel-border outline-none focus:ring-2 focus:ring-ocean-blue"
+              />
+
+              {dropdownAberto && termoDebounced.length >= 1 && (
+                <div
+                  role="listbox"
+                  aria-label="Sugestões oficiais AnimeThemes"
+                  className="absolute right-0 left-0 z-20 mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-ice-border bg-pure-white p-1.5 shadow-level-3"
+                >
+                  {sugestoesQuery.isLoading ? (
+                    <p className="px-3 py-2 font-body-sm text-xs text-text-muted">
+                      Consultando catálogo oficial AnimeThemes...
+                    </p>
+                  ) : sugestoes.length === 0 ? (
+                    <p className="px-3 py-2 font-body-sm text-xs text-text-muted">
+                      Nenhuma abertura oficial encontrada para &ldquo;{termoDebounced}&rdquo;.
+                    </p>
+                  ) : (
+                    sugestoes.map((item) => (
+                      <button
+                        key={`${item.numero}-${item.nome}`}
+                        type="button"
+                        role="option"
+                        aria-selected={false}
+                        onClick={() => selecionarSugestao(item)}
+                        className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-sky-tint/60"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-headline-sm text-sm text-deep-navy">
+                            Op. {String(item.numero).padStart(2, '0')} — {item.nome}
+                          </p>
+                          <p className="truncate font-body-sm text-xs text-text-muted">
+                            {item.artista} • Ep. {item.episodios}
+                          </p>
+                        </div>
+                        <div className="flex flex-shrink-0 items-center gap-1.5">
+                          {item.jaCadastrada && (
+                            <span className="rounded-full bg-status-warning-bg px-2 py-0.5 font-label-sm text-[10px] font-semibold text-status-warning-text">
+                              Já cadastrada
+                            </span>
+                          )}
+                          <span className="rounded bg-surface-container px-2 py-0.5 font-mono text-[10px] text-secondary">
+                            OP{String(item.numero).padStart(2, '0')}
+                          </span>
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-space-md sm:grid-cols-3">
             <div>
               <label
@@ -158,11 +313,14 @@ export function AdminOpeningFormModal() {
                 id="abertura-numero"
                 type="number"
                 min={1}
+                readOnly={camposBloqueados}
                 placeholder="Ex: 26"
                 {...register('numero', {
                   validate: (valor) => {
                     const n = Number.parseInt(valor, 10);
-                    return (!Number.isNaN(n) && n > 0) || 'Informe um número inteiro maior que zero.';
+                    return (
+                      (!Number.isNaN(n) && n > 0) || 'Informe um número inteiro maior que zero.'
+                    );
                   },
                 })}
                 className={classeCampo}
@@ -184,9 +342,11 @@ export function AdminOpeningFormModal() {
               <input
                 id="abertura-nome"
                 type="text"
+                readOnly={camposBloqueados}
                 placeholder="Ex: UUUUUS!"
                 {...register('nome', {
-                  validate: (valor) => valor.trim().length > 0 || 'O nome da abertura é obrigatório.',
+                  validate: (valor) =>
+                    valor.trim().length > 0 || 'O nome da abertura é obrigatório.',
                 })}
                 className={classeCampo}
               />
@@ -209,6 +369,7 @@ export function AdminOpeningFormModal() {
               <input
                 id="abertura-artista"
                 type="text"
+                readOnly={camposBloqueados}
                 placeholder="Ex: Hiroshi Kitadani"
                 {...register('artista', {
                   validate: (valor) => valor.trim().length > 0 || 'O artista é obrigatório.',
@@ -232,9 +393,11 @@ export function AdminOpeningFormModal() {
               <input
                 id="abertura-episodios"
                 type="text"
+                readOnly={camposBloqueados}
                 placeholder="Ex: 1 a 47"
                 {...register('episodios', {
-                  validate: (valor) => valor.trim().length > 0 || 'A faixa de episódios é obrigatória.',
+                  validate: (valor) =>
+                    valor.trim().length > 0 || 'A faixa de episódios é obrigatória.',
                 })}
                 className={classeCampo}
               />
@@ -257,11 +420,17 @@ export function AdminOpeningFormModal() {
               <input
                 id="abertura-imagem"
                 type="text"
-                placeholder="https://pub-92474f7785774e91a790e086dfa6b2ef.r2.dev/..."
+                readOnly={camposBloqueados}
+                placeholder="https://s4.anilist.co/file/anilistcdn/media/anime/banner/..."
                 {...register('imagem', {
-                  validate: (valor) => valor.trim().length > 0 || 'A imagem de capa é obrigatória.',
+                  validate: (valor) =>
+                    valor.trim().length > 0 || 'A imagem de capa é obrigatória.',
                 })}
-                className="flex-1 rounded-lg bg-surface-container-low px-3 py-2 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border outline-none focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue"
+                className={`flex-1 rounded-lg px-3 py-2 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border outline-none focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue ${
+                  camposBloqueados
+                    ? 'bg-surface-container/70 text-secondary'
+                    : 'bg-surface-container-low'
+                }`}
               />
               <button
                 type="button"
@@ -310,6 +479,7 @@ export function AdminOpeningFormModal() {
             <input
               id="abertura-video"
               type="text"
+              readOnly={camposBloqueados}
               placeholder="https://v.animethemes.moe/OnePiece-OP1.webm"
               {...register('video', {
                 validate: (valor) => valor.trim().length > 0 || 'A URL de vídeo é obrigatória.',

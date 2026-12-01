@@ -50,15 +50,6 @@ export function CommunitySubNav({
         </Link>
 
         <Link
-          to="/comunidade/avaliacoes"
-          onClick={() => definirAbaAtiva('avaliacoes')}
-          className={classeAba(abaAtiva === 'avaliacoes')}
-        >
-          <Icon nome="rate_review" className="text-[18px]" />
-          <span>Avaliações</span>
-        </Link>
-
-        <Link
           to="/comunidade/colecao"
           onClick={() => definirAbaAtiva('minha-colecao')}
           className={classeAba(abaAtiva === 'minha-colecao')}

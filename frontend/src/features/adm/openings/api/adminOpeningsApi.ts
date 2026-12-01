@@ -4,9 +4,15 @@ import type {
   AberturaAdminDto,
   ListaAberturasAdminDto,
   SalvarAberturaEntrada,
+  SugestaoAnimeThemesDto,
 } from '../types/adminOpenings.types';
 
 const BASE = '/backend/adm/abertura';
+
+export function pesquisarAnimeThemesAdmin(termo: string) {
+  const qs = termo.trim() ? `?termo=${encodeURIComponent(termo.trim())}` : '';
+  return chamarApi<SugestaoAnimeThemesDto[]>(`${BASE}/animethemes/pesquisa${qs}`);
+}
 
 export function pesquisarAberturasAdmin(
   termo = '',

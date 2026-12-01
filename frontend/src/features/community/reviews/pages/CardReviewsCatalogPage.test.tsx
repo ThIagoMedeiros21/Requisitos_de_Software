@@ -1,13 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { clienteConsultas } from '../../../../lib/queryClient';
 import { rotas } from '../../../../routes';
-import { useReviewsUiStore } from '../../../../stores/reviewsUiStore';
+import { useGuestCartStore } from '../../../../stores/guestCartStore';
+import { useStoreUiStore } from '../../../../stores/storeUiStore';
 import { useToastStore } from '../../../../stores/useToastStore';
-import type { CartaCatalogoAvaliacaoDto } from '../types/reviews.types';
+import type { CatalogoLojaDto } from '../../../store/checkout/types/store.types';
 
 function renderizar(caminho: string) {
   const roteador = createMemoryRouter(rotas, { initialEntries: [caminho] });
@@ -19,70 +19,93 @@ function renderizar(caminho: string) {
   return roteador;
 }
 
-const CATALOGO_BASE: CartaCatalogoAvaliacaoDto[] = [
-  {
-    produtoId: 'OP01-001',
-    card_set_id: 'OP01-001',
-    card_name: 'Roronoa Zoro',
-    set_id: 'OP-01',
-    set_name: 'Romance Dawn',
-    rarity: 'L',
-    card_color: 'Red',
-    card_type: 'Leader',
-    card_cost: null,
-    card_power: '5000',
-    market_price: 25.5,
-    inventory_price: 20.0,
-    card_image_id: 'OP01-001',
-    card_image: null,
-    media: 4.5,
-    quantidadeValida: 2,
-    distribuicao: { '5': 1, '4': 1, '3': 0, '2': 0, '1': 0 },
-    podeAvaliar: true,
-    motivoInelegibilidade: null,
-    minhaAvaliacao: {
-      id: '10',
-      usuario: 'lucas',
-      apelido: 'LucasTC',
-      produtoId: 'OP01-001',
-      nota: 5,
-      comentario: 'Excelente líder agressivo!',
-      compraVerificada: true,
-      selo: 'compra verificada',
-      valida: true,
-      avaliadoEm: '2026-11-23T12:00:00Z',
+const CATALOGO_UNIFICADO: CatalogoLojaDto = {
+  produtos: [
+    {
+      produtoId: 'PRD-OP01-001-NM',
+      cartaId: 'OP01-001',
+      colecaoId: 'OP-01',
+      nome: 'Roronoa Zoro (Near Mint)',
+      tipoProduto: 'CARTA_AVULSA',
+      condicao: 'Near Mint',
+      cor: 'Vermelho',
+      raridade: 'L',
+      tipoCarta: 'Leader',
+      precoAtual: 25.5,
+      pesoGramas: 10,
+      ativo: true,
+      quantidadeTotal: 5,
+      quantidadeReservada: 0,
+      quantidadeDisponivel: 5,
+      card_set_id: 'OP01-001',
+      card_name: 'Roronoa Zoro',
+      set_id: 'OP-01',
+      set_name: 'Romance Dawn',
+      rarity: 'L',
+      card_color: 'Red',
+      card_type: 'Leader',
+      card_cost: '0',
+      card_power: '5000',
+      sub_types: 'Supernovas',
+      counter_amount: 0,
+      attribute: 'Slash',
+      market_price: 25.5,
+      inventory_price: 20.0,
+      card_image_id: 'OP01-001',
+      card_image: null,
+      mediaAvaliacao: 4.5,
+      quantidadeAvaliacoes: 2,
     },
+    {
+      produtoId: 'PRD-OP05-119-NM',
+      cartaId: 'OP05-119',
+      colecaoId: 'OP-05',
+      nome: 'Monkey.D.Luffy (Near Mint)',
+      tipoProduto: 'CARTA_AVULSA',
+      condicao: 'Near Mint',
+      cor: 'Roxo',
+      raridade: 'SEC',
+      tipoCarta: 'Character',
+      precoAtual: 180.0,
+      pesoGramas: 10,
+      ativo: true,
+      quantidadeTotal: 3,
+      quantidadeReservada: 0,
+      quantidadeDisponivel: 3,
+      card_set_id: 'OP05-119',
+      card_name: 'Monkey.D.Luffy',
+      set_id: 'OP-05',
+      set_name: 'Awakening of the New Era',
+      rarity: 'SEC',
+      card_color: 'Purple',
+      card_type: 'Character',
+      card_cost: '10',
+      card_power: '12000',
+      sub_types: 'Straw Hat Crew',
+      counter_amount: 0,
+      attribute: 'Strike',
+      market_price: 180.0,
+      inventory_price: 165.0,
+      card_image_id: 'OP05-119',
+      card_image: null,
+      mediaAvaliacao: 0.0,
+      quantidadeAvaliacoes: 0,
+    },
+  ],
+  filtrosDisponiveis: {
+    colecoes: ['OP-01', 'OP-05'],
+    cores: ['Vermelho', 'Roxo'],
+    raridades: ['L', 'SEC'],
+    tipos: ['Leader', 'Character'],
   },
-  {
-    produtoId: 'OP05-119',
-    card_set_id: 'OP05-119',
-    card_name: 'Monkey.D.Luffy',
-    set_id: 'OP-05',
-    set_name: 'Awakening of the New Era',
-    rarity: 'SEC',
-    card_color: 'Purple',
-    card_type: 'Character',
-    card_cost: '10',
-    card_power: '12000',
-    market_price: 180.0,
-    inventory_price: 165.0,
-    card_image_id: 'OP05-119',
-    card_image: null,
-    media: 0.0,
-    quantidadeValida: 0,
-    distribuicao: { '5': 0, '4': 0, '3': 0, '2': 0, '1': 0 },
-    podeAvaliar: false,
-    motivoInelegibilidade:
-      'Apenas compradores com pedido pago e não reembolsado podem avaliar esta carta.',
-    minhaAvaliacao: null,
-  },
-];
+};
 
-describe('CardReviewsCatalogPage (F003)', () => {
+describe('Catálogo Unificado com Estrelas F003 e Alias /comunidade/avaliacoes', () => {
   beforeEach(() => {
     clienteConsultas.clear();
     useToastStore.getState().limpar();
-    useReviewsUiStore.getState().resetarEstadoUi();
+    useStoreUiStore.getState().resetarEstadoUi();
+    useGuestCartStore.getState().limpar();
   });
 
   afterEach(() => {
@@ -90,53 +113,32 @@ describe('CardReviewsCatalogPage (F003)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('lista cartas do catálogo com média, estado 0.0 sem avaliações, selo Compra Verificada e filtros', async () => {
+  it('redireciona alias /comunidade/avaliacoes para /catalogo e exibe médias 4.5 (2) e 0.0 (Sem avaliações)', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
         if (url === '/backend/autenticacao') {
-          return Response.json({
-            usuario: 'lucas',
-            avaliacaoProduto: {
-              incluir: true,
-              buscar: true,
-              alterar: true,
-              excluir: false,
-              avaliar: true,
-            },
-          });
+          return new Response(null, { status: 401 });
         }
-        if (url.startsWith('/backend/comunidade/avaliacao-produto/catalogo')) {
-          return Response.json(CATALOGO_BASE);
+        if (url.startsWith('/backend/loja/catalogo/produtos')) {
+          return Response.json(CATALOGO_UNIFICADO);
         }
         return new Response(null, { status: 404 });
       }),
     );
 
-    const user = userEvent.setup();
-    renderizar('/comunidade/avaliacoes');
+    const roteador = renderizar('/comunidade/avaliacoes');
 
-    expect(
-      await screen.findByRole('heading', { name: 'Avaliações de Cartas' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Roronoa Zoro' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Monkey.D.Luffy' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Catálogo de Cartas' })).toBeInTheDocument();
+    expect(roteador.state.location.pathname).toBe('/catalogo');
+    expect(screen.getByRole('link', { name: 'Roronoa Zoro (Near Mint)' })).toHaveAttribute(
+      'href',
+      '/catalogo/PRD-OP01-001-NM',
+    );
     expect(screen.getByText('4.5')).toBeInTheDocument();
+    expect(screen.getByText('(2)')).toBeInTheDocument();
     expect(screen.getByText('0.0')).toBeInTheDocument();
     expect(screen.getByText('(Sem avaliações)')).toBeInTheDocument();
-    expect(screen.getByText('✓ Compra Verificada')).toBeInTheDocument();
-    expect(screen.getByText('Sua: 5.0 ★')).toBeInTheDocument();
-
-    // Filtro: Elegíveis para Avaliar (esconde Monkey.D.Luffy inelegível)
-    await user.click(screen.getByRole('button', { name: 'Elegíveis para Avaliar' }));
-    expect(screen.getByRole('heading', { name: 'Roronoa Zoro' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Monkey.D.Luffy' })).not.toBeInTheDocument();
-
-    // Volta para Todas e filtra por texto
-    await user.click(screen.getByRole('button', { name: 'Todas as Cartas' }));
-    await user.type(screen.getByPlaceholderText(/Buscar carta por nome ou código/i), 'OP05-119');
-    expect(screen.getByRole('heading', { name: 'Monkey.D.Luffy' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Roronoa Zoro' })).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '../../../../components/ui/Icon';
+
+const IMAGEM_FALLBACK_ONE_PIECE =
+  'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg';
 
 interface OpeningCoverProps {
   numero: number;
@@ -14,16 +17,37 @@ export function OpeningCover({
   imagem,
   className = 'aspect-video w-full',
 }: OpeningCoverProps) {
-  const [falhou, definirFalhou] = useState(false);
+  const [falhouPrincipal, definirFalhouPrincipal] = useState(false);
+  const [falhouFallback, definirFalhouFallback] = useState(false);
   const codigoOp = `OP ${String(numero).padStart(2, '0')}`;
 
-  if (imagem?.trim() && !falhou) {
+  useEffect(() => {
+    definirFalhouPrincipal(false);
+    definirFalhouFallback(false);
+  }, [imagem]);
+
+  const urlPrincipal = imagem?.trim() ?? '';
+
+  if (urlPrincipal && !falhouPrincipal) {
     return (
       <div className={`overflow-hidden bg-deep-navy ${className}`}>
         <img
-          src={imagem}
+          src={urlPrincipal}
           alt={`Capa da abertura ${nome}`}
-          onError={() => definirFalhou(true)}
+          onError={() => definirFalhouPrincipal(true)}
+          className="h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
+
+  if (!falhouFallback && urlPrincipal !== IMAGEM_FALLBACK_ONE_PIECE) {
+    return (
+      <div className={`overflow-hidden bg-deep-navy ${className}`}>
+        <img
+          src={IMAGEM_FALLBACK_ONE_PIECE}
+          alt={`Capa da abertura ${nome}`}
+          onError={() => definirFalhouFallback(true)}
           className="h-full w-full object-cover"
         />
       </div>

@@ -1,4 +1,5 @@
-import { createBrowserRouter, Navigate, useParams } from 'react-router';
+import { createBrowserRouter, Navigate, useLocation, useParams } from 'react-router';
+import { AdminShell } from '../components/layout/AdminShell';
 import { AppShell } from '../components/layout/AppShell';
 import { ErrorFallback } from '../components/layout/ErrorFallback';
 import { RouteLoading } from '../components/layout/RouteLoading';
@@ -10,13 +11,97 @@ function RedirecionarPerfilPorId() {
   return <Navigate to={`/comunidade/perfil/${encodeURIComponent(id ?? '')}`} replace />;
 }
 
+function RedirecionarComSearch({ destino }: { destino: string }) {
+  const { search } = useLocation();
+  return <Navigate to={`${destino}${search}`} replace />;
+}
+
+function RedirecionarProdutoParaCatalogo() {
+  const { produtoId } = useParams();
+  return <Navigate to={`/catalogo/${encodeURIComponent(produtoId ?? '')}`} replace />;
+}
+
+function RedirecionarPedidoParaPedidos() {
+  const { pedidoId } = useParams();
+  return <Navigate to={`/pedidos/${encodeURIComponent(pedidoId ?? '')}`} replace />;
+}
+
 export const rotas = [
+  {
+    path: '/adm',
+    Component: AdminShell,
+    ErrorBoundary: ErrorFallback,
+    HydrateFallback: RouteLoading,
+    children: [
+      {
+        Component: ProtectedRoute,
+        ErrorBoundary: ErrorFallback,
+        loader: exigirAutenticacao,
+        children: [
+          { index: true, element: <Navigate to="/adm/aberturas" replace /> },
+          {
+            path: 'aberturas',
+            lazy: async () => ({
+              Component: (await import('../features/adm/openings/pages/AdminOpeningsPage'))
+                .AdminOpeningsPage,
+            }),
+          },
+          {
+            path: 'abertura/pesquisa',
+            element: <Navigate to="/adm/aberturas" replace />,
+          },
+        ],
+      },
+    ],
+  },
   {
     path: '/',
     Component: AppShell,
     ErrorBoundary: ErrorFallback,
     HydrateFallback: RouteLoading,
     children: [
+      // Rotas públicas da Vitrine, Catálogo Unificado, Carrinho e Autenticação
+      {
+        index: true,
+        lazy: async () => {
+          const [{ HomePage }, { carregarVitrinePublica }] = await Promise.all([
+            import('../features/store/home/pages/HomePage'),
+            import('../features/store/checkout/api/storeQueries'),
+          ]);
+          return { Component: HomePage, loader: carregarVitrinePublica };
+        },
+      },
+      { path: 'inicio', element: <Navigate to="/" replace /> },
+      {
+        path: 'catalogo',
+        lazy: async () => {
+          const [{ StoreCatalogPage }, { carregarCatalogoLoja }] = await Promise.all([
+            import('../features/store/checkout/pages/StoreCatalogPage'),
+            import('../features/store/checkout/api/storeQueries'),
+          ]);
+          return { Component: StoreCatalogPage, loader: carregarCatalogoLoja };
+        },
+      },
+      {
+        path: 'catalogo/:produtoId',
+        lazy: async () => {
+          const [{ ProductDetailPage }, { carregarProdutoLoja }] = await Promise.all([
+            import('../features/store/checkout/pages/ProductDetailPage'),
+            import('../features/store/checkout/api/storeQueries'),
+          ]);
+          return { Component: ProductDetailPage, loader: carregarProdutoLoja };
+        },
+      },
+      {
+        path: 'carrinho',
+        lazy: async () => {
+          const [{ CartPage }, { carregarCarrinho }] = await Promise.all([
+            import('../features/store/checkout/pages/CartPage'),
+            import('../features/store/checkout/api/storeQueries'),
+          ]);
+          return { Component: CartPage, loader: carregarCarrinho };
+        },
+      },
       {
         path: 'login',
         lazy: async () => ({
@@ -29,13 +114,56 @@ export const rotas = [
           Component: (await import('../features/auth/pages/RegisterPage')).RegisterPage,
         }),
       },
+
+      // Aliases públicos preservados (/loja/* e /comunidade/avaliacoes*)
+      { path: 'loja', element: <Navigate to="/catalogo" replace /> },
+      { path: 'loja/catalogo', element: <RedirecionarComSearch destino="/catalogo" /> },
+      { path: 'loja/produtos/:produtoId', Component: RedirecionarProdutoParaCatalogo },
+      { path: 'loja/carrinho', element: <Navigate to="/carrinho" replace /> },
+      { path: 'comunidade/avaliacoes', element: <RedirecionarComSearch destino="/catalogo" /> },
+      { path: 'comunidade/avaliacoes/:produtoId', Component: RedirecionarProdutoParaCatalogo },
+      { path: 'comunidade/avaliacao-produto/pesquisa', element: <Navigate to="/catalogo" replace /> },
+
+      // Rotas protegidas (Checkout, Pedidos e Comunidade)
       {
         Component: ProtectedRoute,
         ErrorBoundary: ErrorFallback,
         loader: exigirAutenticacao,
         children: [
-          { index: true, element: <Navigate to="/comunidade/perfil" replace /> },
-          { path: 'inicio', element: <Navigate to="/comunidade/perfil" replace /> },
+          {
+            path: 'checkout',
+            lazy: async () => {
+              const [{ CheckoutPage }, { carregarCheckout }] = await Promise.all([
+                import('../features/store/checkout/pages/CheckoutPage'),
+                import('../features/store/checkout/api/storeQueries'),
+              ]);
+              return { Component: CheckoutPage, loader: carregarCheckout };
+            },
+          },
+          {
+            path: 'pedidos',
+            lazy: async () => {
+              const [{ MyOrdersPage }, { carregarMeusPedidos }] = await Promise.all([
+                import('../features/store/checkout/pages/MyOrdersPage'),
+                import('../features/store/checkout/api/storeQueries'),
+              ]);
+              return { Component: MyOrdersPage, loader: carregarMeusPedidos };
+            },
+          },
+          {
+            path: 'pedidos/:pedidoId',
+            lazy: async () => {
+              const [{ OrderTrackingPage }, { carregarDetalhePedido }] = await Promise.all([
+                import('../features/store/checkout/pages/OrderTrackingPage'),
+                import('../features/store/checkout/api/storeQueries'),
+              ]);
+              return { Component: OrderTrackingPage, loader: carregarDetalhePedido };
+            },
+          },
+          { path: 'loja/checkout', element: <RedirecionarComSearch destino="/checkout" /> },
+          { path: 'loja/pedidos', element: <Navigate to="/pedidos" replace /> },
+          { path: 'loja/pedidos/:pedidoId', Component: RedirecionarPedidoParaPedidos },
+
           {
             path: 'comunidade/perfil',
             lazy: async () => {
@@ -101,27 +229,6 @@ export const rotas = [
             },
           },
           {
-            path: 'comunidade/avaliacoes',
-            lazy: async () => {
-              const [{ CardReviewsCatalogPage }, { carregarCatalogoAvaliacoes }] = await Promise.all([
-                import('../features/community/reviews/pages/CardReviewsCatalogPage'),
-                import('../features/community/reviews/api/reviewsQueries'),
-              ]);
-              return { Component: CardReviewsCatalogPage, loader: carregarCatalogoAvaliacoes };
-            },
-          },
-          {
-            path: 'comunidade/avaliacoes/:produtoId',
-            lazy: async () => {
-              const [{ CardReviewDetailPage }, { carregarDetalhesAvaliacoesCarta }] =
-                await Promise.all([
-                  import('../features/community/reviews/pages/CardReviewDetailPage'),
-                  import('../features/community/reviews/api/reviewsQueries'),
-                ]);
-              return { Component: CardReviewDetailPage, loader: carregarDetalhesAvaliacoesCarta };
-            },
-          },
-          {
             path: 'comunidade/aberturas',
             lazy: async () => {
               const [{ FavoriteOpeningsPage }, { carregarAberturasComunidade }] = await Promise.all([
@@ -131,82 +238,8 @@ export const rotas = [
               return { Component: FavoriteOpeningsPage, loader: carregarAberturasComunidade };
             },
           },
-          {
-            path: 'adm/aberturas',
-            lazy: async () => ({
-              Component: (await import('../features/adm/openings/pages/AdminOpeningsPage'))
-                .AdminOpeningsPage,
-            }),
-          },
-          {
-            path: 'loja',
-            element: <Navigate to="/loja/catalogo" replace />,
-          },
-          {
-            path: 'loja/catalogo',
-            lazy: async () => {
-              const [{ StoreCatalogPage }, { carregarCatalogoLoja }] = await Promise.all([
-                import('../features/store/checkout/pages/StoreCatalogPage'),
-                import('../features/store/checkout/api/storeQueries'),
-              ]);
-              return { Component: StoreCatalogPage, loader: carregarCatalogoLoja };
-            },
-          },
-          {
-            path: 'loja/produtos/:produtoId',
-            lazy: async () => {
-              const [{ ProductDetailPage }, { carregarProdutoLoja }] = await Promise.all([
-                import('../features/store/checkout/pages/ProductDetailPage'),
-                import('../features/store/checkout/api/storeQueries'),
-              ]);
-              return { Component: ProductDetailPage, loader: carregarProdutoLoja };
-            },
-          },
-          {
-            path: 'loja/carrinho',
-            lazy: async () => {
-              const [{ CartPage }, { carregarCarrinho }] = await Promise.all([
-                import('../features/store/checkout/pages/CartPage'),
-                import('../features/store/checkout/api/storeQueries'),
-              ]);
-              return { Component: CartPage, loader: carregarCarrinho };
-            },
-          },
-          {
-            path: 'loja/checkout',
-            lazy: async () => {
-              const [{ CheckoutPage }, { carregarCheckout }] = await Promise.all([
-                import('../features/store/checkout/pages/CheckoutPage'),
-                import('../features/store/checkout/api/storeQueries'),
-              ]);
-              return { Component: CheckoutPage, loader: carregarCheckout };
-            },
-          },
-          {
-            path: 'loja/pedidos',
-            lazy: async () => {
-              const [{ MyOrdersPage }, { carregarMeusPedidos }] = await Promise.all([
-                import('../features/store/checkout/pages/MyOrdersPage'),
-                import('../features/store/checkout/api/storeQueries'),
-              ]);
-              return { Component: MyOrdersPage, loader: carregarMeusPedidos };
-            },
-          },
-          {
-            path: 'loja/pedidos/:pedidoId',
-            lazy: async () => {
-              const [{ OrderTrackingPage }, { carregarDetalhePedido }] = await Promise.all([
-                import('../features/store/checkout/pages/OrderTrackingPage'),
-                import('../features/store/checkout/api/storeQueries'),
-              ]);
-              return { Component: OrderTrackingPage, loader: carregarDetalhePedido };
-            },
-          },
+
           // Compatibilidade com caminhos legados D5
-          {
-            path: 'comunidade/avaliacao-produto/pesquisa',
-            element: <Navigate to="/comunidade/avaliacoes" replace />,
-          },
           {
             path: 'comunidade/abertura-preferida',
             element: <Navigate to="/comunidade/aberturas" replace />,
@@ -218,10 +251,6 @@ export const rotas = [
           {
             path: 'comunidade/abertura-preferida/ranking',
             element: <Navigate to="/comunidade/aberturas" replace />,
-          },
-          {
-            path: 'adm/abertura/pesquisa',
-            element: <Navigate to="/adm/aberturas" replace />,
           },
           {
             path: 'comunidade/perfil-comunitario/visualizacao',

@@ -1,24 +1,17 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
 import { useStoreUiStore } from '../../../../stores/storeUiStore';
-import {
-  consultaCarrinho,
-  useAlterarItemCarrinho,
-  useExcluirItemCarrinho,
-} from '../api/storeQueries';
 import { CartItemsList } from '../components/CartItemsList';
 import { OrderSummaryCard } from '../components/OrderSummaryCard';
 import { ShippingSimulatorCard } from '../components/ShippingSimulatorCard';
+import { useUnifiedCart } from '../hooks/useUnifiedCart';
 import type { ModalidadeFrete } from '../types/store.types';
 
 export function CartPage() {
   const navegar = useNavigate();
-  const { data: carrinho } = useSuspenseQuery(consultaCarrinho());
-
-  const alterarItem = useAlterarItemCarrinho();
-  const excluirItem = useExcluirItemCarrinho();
+  const { autenticado, carrinho, mutacaoPendente, alterarQuantidade, removerItem } =
+    useUnifiedCart();
 
   const modalidadeFrete = useStoreUiStore((s) => s.modalidadeFrete);
   const metodoPagamento = useStoreUiStore((s) => s.metodoPagamento);
@@ -38,8 +31,8 @@ export function CartPage() {
           Início
         </Link>{' '}
         /{' '}
-        <Link to="/loja/catalogo" className="text-ocean-blue no-underline hover:underline">
-          Loja
+        <Link to="/catalogo" className="text-ocean-blue no-underline hover:underline">
+          Catálogo
         </Link>{' '}
         / <span className="font-semibold text-deep-navy">Carrinho de Compras</span>
       </nav>
@@ -55,13 +48,25 @@ export function CartPage() {
         </div>
 
         <Link
-          to="/loja/catalogo"
+          to="/catalogo"
           className="inline-flex items-center gap-1.5 font-label-sm text-xs font-semibold text-ocean-blue no-underline hover:text-deep-navy"
         >
           <Icon nome="arrow_back" className="text-[16px]" />
           <span>Continuar Comprando no Catálogo</span>
         </Link>
       </header>
+
+      {!autenticado && carrinho.itens.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-tint bg-status-positive-bg px-4 py-3 font-body-sm text-sm text-deep-navy">
+          <div className="flex items-center gap-2">
+            <Icon nome="info" className="text-[18px] text-ocean-blue" />
+            <span>
+              Você está montando seu carrinho como visitante. Ao entrar na sua conta, os itens serão
+              sincronizados automaticamente para o checkout.
+            </span>
+          </div>
+        </div>
+      )}
 
       {carrinho.itens.length === 0 ? (
         <section className="flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-steel-border bg-surface-container-low/60 p-space-xxl text-center">
@@ -75,7 +80,7 @@ export function CartPage() {
             </p>
           </div>
           <Link
-            to="/loja/catalogo"
+            to="/catalogo"
             className="rounded-xl bg-ocean-blue px-5 py-2.5 font-label-md text-sm font-semibold text-pure-white no-underline shadow-sm hover:bg-deep-navy"
           >
             Explorar Catálogo
@@ -86,11 +91,13 @@ export function CartPage() {
           <div className="space-y-space-md lg:col-span-8">
             <CartItemsList
               itens={carrinho.itens}
-              mutacaoPendente={alterarItem.isPending || excluirItem.isPending}
-              aoAlterarQuantidade={(produtoId, quantidade) =>
-                alterarItem.mutate({ produtoId, quantidade })
-              }
-              aoRemoverItem={(produtoId) => excluirItem.mutate({ produtoId })}
+              mutacaoPendente={mutacaoPendente}
+              aoAlterarQuantidade={(produtoId, quantidade) => {
+                void alterarQuantidade(produtoId, quantidade);
+              }}
+              aoRemoverItem={(produtoId) => {
+                void removerItem(produtoId);
+              }}
             />
 
             <ShippingSimulatorCard
@@ -119,8 +126,10 @@ export function CartPage() {
               modalidadeFrete={modalidadeFrete}
               metodoPagamento={metodoPagamento}
               aoSelecionarMetodoPagamento={definirMetodoPagamento}
-              textoCta="Ir para Checkout"
-              aoClicarCta={() => navegar('/loja/checkout')}
+              textoCta={autenticado ? 'Ir para Checkout' : 'Entrar para Finalizar Compra'}
+              aoClicarCta={() =>
+                autenticado ? navegar('/checkout') : navegar('/login?retorno=%2Fcheckout')
+              }
             />
           </div>
         </div>

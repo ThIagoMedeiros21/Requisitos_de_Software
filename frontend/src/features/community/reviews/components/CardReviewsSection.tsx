@@ -1,0 +1,289 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { Icon } from '../../../../components/ui/Icon';
+import { useReviewsUiStore } from '../../../../stores/reviewsUiStore';
+import { useAutenticacao } from '../../../auth/api/authApi';
+import { consultaDetalhesAvaliacoesCarta } from '../api/reviewsQueries';
+import { RatingDistributionBars } from './RatingDistributionBars';
+import { ReviewFormModal } from './ReviewFormModal';
+import { StarRating } from './StarRating';
+
+function formatarData(iso: string): string {
+  const data = new Date(iso);
+  if (Number.isNaN(data.getTime())) {
+    return iso;
+  }
+  return data.toLocaleDateString('pt-BR');
+}
+
+export function CardReviewsSection({ produtoCodigo }: { produtoCodigo: string }) {
+  const { autenticado } = useAutenticacao();
+  const navegar = useNavigate();
+  const { pathname } = useLocation();
+
+  const abrirModal = useReviewsUiStore((estado) => estado.abrirModalAvaliacao);
+  const painelPedidosAberto = useReviewsUiStore((estado) => estado.painelPedidosAberto);
+  const alternarPainelPedidos = useReviewsUiStore((estado) => estado.alternarPainelPedidos);
+
+  const consulta = useQuery({
+    ...consultaDetalhesAvaliacoesCarta(produtoCodigo),
+    enabled: Boolean(produtoCodigo.trim()),
+    retry: false,
+    throwOnError: false,
+  });
+
+  if (consulta.isLoading) {
+    return (
+      <section
+        aria-label="Carregando avaliações da comunidade"
+        className="space-y-4 rounded-2xl border border-ice-border bg-pure-white p-space-lg shadow-level-1"
+      >
+        <div className="h-7 w-64 animate-pulse rounded-lg bg-surface-container-low" />
+        <div className="h-36 animate-pulse rounded-xl bg-surface-container-low" />
+      </section>
+    );
+  }
+
+  if (consulta.isError || !consulta.data) {
+    return null;
+  }
+
+  const {
+    carta,
+    resumo,
+    podeAvaliar,
+    motivoInelegibilidade,
+    minhaAvaliacao,
+    comprasDoUsuario,
+    avaliacoes,
+  } = consulta.data;
+  const temMinha = Boolean(minhaAvaliacao && minhaAvaliacao.valida);
+
+  function aoClicarAvaliar() {
+    if (!autenticado) {
+      navegar(`/login?retorno=${encodeURIComponent(pathname)}`);
+      return;
+    }
+    abrirModal(carta.produtoId);
+  }
+
+  return (
+    <div id="avaliacoes-comunidade" className="space-y-space-lg">
+      <section className="space-y-space-lg rounded-2xl border border-ice-border bg-pure-white p-space-lg shadow-level-1">
+        <div className="flex flex-col justify-between gap-space-md sm:flex-row sm:items-center">
+          <div>
+            <h2 className="font-headline-lg text-headline-lg text-deep-navy">
+              Avaliações da Comunidade
+            </h2>
+            <p className="font-body-sm text-body-sm text-text-muted">
+              Opiniões verificadas de colecionadores com compra confirmada no TCGHub
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={aoClicarAvaliar}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-ocean-blue px-5 py-2.5 font-label-md text-label-md font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy"
+          >
+            <Icon nome="star" preenchido className="text-[18px]" />
+            <span>
+              {!autenticado
+                ? 'Entrar para Avaliar'
+                : temMinha
+                  ? 'Editar Minha Avaliação'
+                  : 'Avaliar Carta'}
+            </span>
+          </button>
+        </div>
+
+        {autenticado && !podeAvaliar && motivoInelegibilidade && (
+          <div className="flex items-start gap-2 rounded-xl bg-status-warning-bg p-3 font-body-sm text-body-sm text-status-warning-text">
+            <Icon nome="info" className="text-[18px]" />
+            <span>{motivoInelegibilidade}</span>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 items-center gap-space-lg md:grid-cols-12">
+          <div className="flex flex-col items-center justify-center space-y-2 rounded-xl bg-surface-container-low p-5 text-center md:col-span-4">
+            <span className="font-display text-5xl font-extrabold text-deep-navy">
+              {resumo.media.toFixed(1)}
+            </span>
+            <StarRating nota={resumo.media} somenteLeitura tamanho="md" />
+            <p className="font-body-sm text-body-sm text-text-muted">
+              Baseado em{' '}
+              <strong className="text-deep-navy">
+                {resumo.quantidadeValida}{' '}
+                {resumo.quantidadeValida === 1 ? 'avaliação válida' : 'avaliações válidas'}
+              </strong>
+            </p>
+            {autenticado && temMinha && (
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1 font-label-sm text-xs">
+                <span className="font-semibold text-deep-navy">
+                  • Sua nota: {minhaAvaliacao!.nota}.0
+                </span>
+                <button
+                  type="button"
+                  onClick={() => abrirModal(carta.produtoId)}
+                  className="font-semibold text-ocean-blue underline underline-offset-2 transition-colors hover:text-deep-navy"
+                >
+                  Editar Minha Avaliação
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col justify-center bg-pure-white md:col-span-8">
+            <RatingDistributionBars
+              distribuicao={resumo.distribuicao}
+              totalValido={resumo.quantidadeValida}
+            />
+          </div>
+        </div>
+
+        {avaliacoes.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-steel-border bg-surface-container-low/40 p-space-xl text-center font-body-md text-body-md text-text-muted">
+            Esta carta ainda não possui avaliações da comunidade.
+          </div>
+        ) : (
+          <ul className="m-0 list-none space-y-3 p-0">
+            {avaliacoes.map((item) => (
+              <li
+                key={item.id}
+                className="space-y-2 rounded-xl border border-ice-border bg-surface-container-low/50 p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-headline-sm text-sm text-deep-navy">
+                      @{item.apelido}
+                    </span>
+                    {item.compraVerificada && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-status-positive-bg px-2.5 py-0.5 font-label-sm text-[11px] font-semibold text-status-positive-text">
+                        <Icon nome="verified" preenchido className="text-[14px]" />
+                        <span>✓ Compra Verificada</span>
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-body-sm text-xs text-text-muted">
+                    {formatarData(item.avaliadoEm)}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <StarRating nota={item.nota} somenteLeitura tamanho="sm" />
+                  <span className="font-tabular-stat text-xs text-ocean-blue">
+                    {item.nota}.0 / 5.0
+                  </span>
+                </div>
+
+                {item.comentario && (
+                  <p className="font-body-md text-body-md text-on-surface">{item.comentario}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {autenticado && (
+        <section className="overflow-hidden rounded-2xl border border-ice-border bg-pure-white shadow-level-1">
+          <button
+            type="button"
+            onClick={alternarPainelPedidos}
+            aria-expanded={painelPedidosAberto}
+            className="flex w-full items-center justify-between px-space-lg py-4 text-left transition-colors hover:bg-surface-container-low/50"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <Icon nome="receipt_long" className="text-[20px] text-ocean-blue" />
+              <span className="font-headline-sm text-headline-sm text-deep-navy">
+                Meus Pedidos Verificados desta Carta
+              </span>
+              <span className="rounded-full bg-surface-container px-2.5 py-0.5 font-label-sm text-[11px] font-semibold text-secondary">
+                {comprasDoUsuario.length} {comprasDoUsuario.length === 1 ? 'pedido' : 'pedidos'}
+              </span>
+            </div>
+            <Icon
+              nome={painelPedidosAberto ? 'expand_less' : 'expand_more'}
+              className="text-[22px] text-secondary"
+            />
+          </button>
+
+          {painelPedidosAberto && (
+            <div className="space-y-4 border-t border-ice-border p-space-lg">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-body-sm text-body-sm text-text-muted">
+                  Pedidos pagos e não reembolsados na loja TCGHub habilitam automaticamente sua
+                  avaliação com selo <strong>Compra Verificada</strong>.
+                </p>
+                <Link
+                  to="/pedidos"
+                  className="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-3 py-1.5 font-label-sm text-label-sm font-semibold text-ocean-blue no-underline transition-colors hover:bg-sky-tint"
+                >
+                  <Icon nome="inventory_2" className="text-[16px]" />
+                  <span>Meus Pedidos</span>
+                </Link>
+              </div>
+
+              {comprasDoUsuario.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-steel-border bg-surface-container-low/50 p-4 font-body-sm text-body-sm text-text-muted">
+                  Você ainda não possui compras registradas desta carta na loja. Adicione ao
+                  carrinho acima e conclua o pagamento para liberar sua avaliação verificada.
+                </p>
+              ) : (
+                <ul className="m-0 list-none space-y-2 p-0">
+                  {comprasDoUsuario.map((compra) => (
+                    <li
+                      key={compra.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ice-border bg-surface-container-low/40 p-3"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-deep-navy">
+                          {compra.pedidoId}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-label-sm text-[11px] font-semibold ${
+                            compra.elegivel
+                              ? 'bg-status-positive-bg text-status-positive-text'
+                              : compra.reembolsada
+                                ? 'bg-error-container text-on-error-container'
+                                : 'bg-status-warning-bg text-status-warning-text'
+                          }`}
+                        >
+                          {compra.elegivel
+                            ? 'Pago • Elegível'
+                            : compra.reembolsada
+                              ? 'Reembolsado'
+                              : 'Pagamento Pendente'}
+                        </span>
+                        <span className="font-body-sm text-xs text-text-muted">
+                          Atualizado em {formatarData(compra.atualizadoEm)}
+                        </span>
+                      </div>
+
+                      <Link
+                        to={`/pedidos/${encodeURIComponent(compra.pedidoId)}`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-pure-white px-3 py-1.5 font-label-sm text-label-sm font-semibold text-ocean-blue no-underline ring-1 ring-ice-border transition-colors hover:bg-sky-tint hover:text-deep-navy"
+                      >
+                        <span>Ver pedido →</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {autenticado && (
+        <ReviewFormModal
+          carta={carta}
+          mediaComunidade={resumo.media}
+          quantidadeValida={resumo.quantidadeValida}
+          podeAvaliar={podeAvaliar}
+          motivoInelegibilidade={motivoInelegibilidade}
+          minhaAvaliacao={minhaAvaliacao}
+        />
+      )}
+    </div>
+  );
+}

@@ -18,7 +18,9 @@ export function ProductCard({
 }) {
   const [imagemFalhou, definirImagemFalhou] = useState(false);
   const esgotado = produto.quantidadeDisponivel <= 0;
-  const destino = `/loja/produtos/${encodeURIComponent(produto.produtoId)}`;
+  const destino = `/catalogo/${encodeURIComponent(produto.produtoId)}`;
+  const media = produto.mediaAvaliacao ?? 0;
+  const totalAvaliacoes = produto.quantidadeAvaliacoes ?? 0;
 
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-ice-border bg-pure-white p-space-sm shadow-level-1 transition-shadow hover:shadow-level-2">
@@ -63,6 +65,19 @@ export function ProductCard({
           >
             {produto.nome}
           </Link>
+          <div className="mt-1 flex items-center gap-1 font-body-sm text-xs">
+            <Icon
+              nome="star"
+              preenchido={totalAvaliacoes > 0}
+              className={`text-[15px] ${totalAvaliacoes > 0 ? 'text-ocean-blue' : 'text-steel-border'}`}
+            />
+            <span className="font-tabular-stat font-semibold text-deep-navy">
+              {media.toFixed(1)}
+            </span>
+            <span className="text-text-muted">
+              ({totalAvaliacoes === 0 ? 'Sem avaliações' : totalAvaliacoes})
+            </span>
+          </div>
           <p className="mt-1 font-body-sm text-xs text-text-muted">
             {esgotado ? (
               <span className="font-semibold text-error">Sem unidades disponíveis</span>

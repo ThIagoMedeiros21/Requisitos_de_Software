@@ -45,6 +45,39 @@ export interface ProdutoLojaDto {
   inventory_price: number;
   card_image_id: string;
   card_image: string | null;
+  mediaAvaliacao?: number;
+  quantidadeAvaliacoes?: number;
+}
+
+export interface BannerSlideVitrineDto {
+  id: string;
+  tipo: 'PROMOCAO' | 'ABERTURA_VIDEO' | string;
+  badge: string;
+  titulo: string;
+  subtitulo: string;
+  imagemFundo: string | null;
+  imagemCarta: string | null;
+  videoUrl: string | null;
+  precoOriginal: number | null;
+  precoPromocional: number | null;
+  ctaTexto: string;
+  ctaLink: string;
+  aberturaNumero: number | null;
+  artista: string | null;
+  episodios: string | null;
+}
+
+export interface SecaoTematicaVitrineDto {
+  id: string;
+  titulo: string;
+  subtitulo: string;
+  ctaLink: string;
+  produtos: ProdutoLojaDto[];
+}
+
+export interface VitrinePublicaDto {
+  bannerSlides: BannerSlideVitrineDto[];
+  secoesTematicas: SecaoTematicaVitrineDto[];
 }
 
 export interface FiltrosDisponiveisCatalogoDto {

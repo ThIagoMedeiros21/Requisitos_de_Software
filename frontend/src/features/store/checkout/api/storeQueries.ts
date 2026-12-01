@@ -2,7 +2,9 @@ import { queryOptions, useMutation } from '@tanstack/react-query';
 import type { LoaderFunctionArgs } from 'react-router';
 import { mensagemErro } from '../../../../lib/api';
 import { clienteConsultas } from '../../../../lib/queryClient';
+import { useGuestCartStore } from '../../../../stores/guestCartStore';
 import { useToastStore } from '../../../../stores/useToastStore';
+import { consultaAutenticacao } from '../../../auth/api/authApi';
 import { chaveAvaliacaoProduto } from '../../../community/reviews/api/reviewsQueries';
 import type {
   AlterarItemCarrinhoEntrada,
@@ -25,6 +27,7 @@ import {
   consultarCatalogoLoja,
   consultarPedido,
   consultarProdutoLoja,
+  consultarVitrinePublica,
   criarPedido,
   definirEnderecoPrincipal,
   excluirEndereco,
@@ -43,12 +46,24 @@ import {
 } from './storeApi';
 
 export const chaveLoja = ['loja'] as const;
+export const chaveVitrinePublica = ['loja', 'vitrine'] as const;
 export const chaveCatalogoLoja = ['loja', 'catalogo'] as const;
 export const chaveCarrinhoLoja = ['loja', 'carrinho'] as const;
 export const chaveEnderecosLoja = ['loja', 'enderecos'] as const;
 export const chavePedidosLoja = ['loja', 'pedidos'] as const;
 
 export type { FiltrosCatalogoLoja, FiltrosPedidosLoja };
+
+export function consultaVitrinePublica() {
+  return queryOptions({
+    queryKey: chaveVitrinePublica,
+    queryFn: consultarVitrinePublica,
+  });
+}
+
+export async function carregarVitrinePublica() {
+  return clienteConsultas.ensureQueryData(consultaVitrinePublica());
+}
 
 export function consultaCatalogoLoja(filtros: FiltrosCatalogoLoja = {}) {
   const normalizados: FiltrosCatalogoLoja = {
@@ -141,6 +156,10 @@ export async function carregarProdutoLoja({ params }: LoaderFunctionArgs) {
 }
 
 export async function carregarCarrinho() {
+  const usuario = await clienteConsultas.ensureQueryData(consultaAutenticacao);
+  if (!usuario) {
+    return useGuestCartStore.getState().paraCarrinhoDto();
+  }
   return clienteConsultas.ensureQueryData(consultaCarrinho());
 }
 

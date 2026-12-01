@@ -18,9 +18,14 @@ import type {
   SalvarEnderecoEntrada,
   SimulacaoFreteDto,
   SimularFreteConsulta,
+  VitrinePublicaDto,
 } from '../types/store.types';
 
 const BASE = '/backend/loja';
+
+export function consultarVitrinePublica() {
+  return chamarApi<VitrinePublicaDto>(`${BASE}/vitrine`);
+}
 
 export interface FiltrosCatalogoLoja {
   termo?: string;

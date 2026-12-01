@@ -167,4 +167,56 @@ describe('AdminOpeningsPage e AdminOpeningFormModal (adm / F001)', () => {
       await screen.findByText('A abertura já foi escolhida por usuários e só pode ser inativada.'),
     ).toBeInTheDocument();
   });
+
+  it('usa Autocomplete Oficial AnimeThemes para preencher campos com proteção Verificado via AnimeThemes', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === '/backend/autenticacao') {
+          return Response.json({
+            usuario: 'a',
+            abertura: { incluir: true, buscar: true, alterar: true, excluir: true },
+          });
+        }
+        if (url.startsWith('/backend/adm/abertura/pesquisa')) {
+          return Response.json({ total: 0, ativas: 0, inativas: 0, itens: [] });
+        }
+        if (url.startsWith('/backend/adm/abertura/animethemes/pesquisa')) {
+          return Response.json([
+            {
+              numero: 20,
+              nome: 'Hope',
+              artista: 'Namie Amuro',
+              episodios: '807 a 855',
+              imagem: 'https://cdn.myanimelist.net/images/anime/1111/127508l.jpg',
+              video: 'https://v.animethemes.moe/OnePiece-OP20.webm',
+              origem: 'CATALOGO_OFICIAL',
+              jaCadastrada: false,
+            },
+          ]);
+        }
+        return new Response(null, { status: 404 });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderizar('/adm/aberturas');
+
+    await user.click(await screen.findByRole('button', { name: /\+ Cadastrar abertura/i }));
+    const dialogo = await screen.findByRole('dialog');
+
+    await user.type(within(dialogo).getByLabelText(/Autocomplete Oficial AnimeThemes/i), 'Hope');
+    const opcao = await within(dialogo).findByRole('option', { name: /Op\. 20 — Hope/i });
+    await user.click(opcao);
+
+    expect(within(dialogo).getByLabelText('Número da Abertura *')).toHaveValue(20);
+    expect(within(dialogo).getByLabelText('Nome da Abertura *')).toHaveValue('Hope');
+    expect(within(dialogo).getByLabelText('Artista / Intérprete *')).toHaveValue('Namie Amuro');
+    expect(within(dialogo).getByLabelText('Nome da Abertura *')).toHaveAttribute('readonly');
+    expect(within(dialogo).getByText('Verificado via AnimeThemes')).toBeInTheDocument();
+
+    await user.click(within(dialogo).getByRole('button', { name: 'Permitir edição manual' }));
+    expect(within(dialogo).getByLabelText('Nome da Abertura *')).not.toHaveAttribute('readonly');
+  });
 });

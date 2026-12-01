@@ -11,10 +11,19 @@ import {
   inativarAberturaAdmin,
   incluirAberturaAdmin,
   pesquisarAberturasAdmin,
+  pesquisarAnimeThemesAdmin,
   reativarAberturaAdmin,
 } from './adminOpeningsApi';
 
 export const chaveAberturaAdmin = ['adm', 'abertura'] as const;
+
+export function consultaAnimeThemesAdmin(termo: string) {
+  return queryOptions({
+    queryKey: [...chaveAberturaAdmin, 'animethemes', termo.trim()] as const,
+    queryFn: () => pesquisarAnimeThemesAdmin(termo),
+    staleTime: 60_000,
+  });
+}
 
 export function consultaAberturasAdmin(
   termo = '',

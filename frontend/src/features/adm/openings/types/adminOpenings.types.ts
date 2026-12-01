@@ -26,3 +26,14 @@ export interface SalvarAberturaEntrada {
   video: string;
   ativa: boolean;
 }
+
+export interface SugestaoAnimeThemesDto {
+  numero: number;
+  nome: string;
+  artista: string;
+  episodios: string;
+  imagem: string;
+  video: string;
+  origem: string;
+  jaCadastrada: boolean;
+}

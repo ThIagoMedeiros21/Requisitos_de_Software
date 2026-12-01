@@ -5,8 +5,10 @@ import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { clienteConsultas } from '../../../../lib/queryClient';
 import { rotas } from '../../../../routes';
+import { useGuestCartStore } from '../../../../stores/guestCartStore';
 import { useReviewsUiStore } from '../../../../stores/reviewsUiStore';
 import { useToastStore } from '../../../../stores/useToastStore';
+import type { DetalheProdutoLojaDto } from '../../../store/checkout/types/store.types';
 import type { DetalheAvaliacoesCartaDto } from '../types/reviews.types';
 
 function renderizar(caminho: string) {
@@ -18,6 +20,50 @@ function renderizar(caminho: string) {
   );
   return roteador;
 }
+
+const PRODUTO_ZORO: DetalheProdutoLojaDto = {
+  produtoId: 'PRD-OP01-001-NM',
+  cartaId: 'OP01-001',
+  colecaoId: 'OP-01',
+  nome: 'Roronoa Zoro (Near Mint)',
+  tipoProduto: 'CARTA_AVULSA',
+  condicao: 'Near Mint',
+  cor: 'Vermelho',
+  raridade: 'L',
+  tipoCarta: 'Leader',
+  precoAtual: 25.5,
+  pesoGramas: 10,
+  ativo: true,
+  quantidadeTotal: 5,
+  quantidadeReservada: 0,
+  quantidadeDisponivel: 5,
+  card_set_id: 'OP01-001',
+  card_name: 'Roronoa Zoro',
+  set_id: 'OP-01',
+  set_name: 'Romance Dawn',
+  rarity: 'L',
+  card_color: 'Red',
+  card_type: 'Leader',
+  card_cost: '0',
+  card_power: '5000',
+  sub_types: 'Supernovas',
+  counter_amount: 0,
+  attribute: 'Slash',
+  market_price: 25.5,
+  inventory_price: 20.0,
+  card_image_id: 'OP01-001',
+  card_image: null,
+  mediaAvaliacao: 0.0,
+  quantidadeAvaliacoes: 0,
+  variantes: [
+    {
+      produtoId: 'PRD-OP01-001-NM',
+      condicao: 'Near Mint',
+      precoAtual: 25.5,
+      quantidadeDisponivel: 5,
+    },
+  ],
+};
 
 function detalheBase(
   parcial: Partial<DetalheAvaliacoesCartaDto> = {},
@@ -64,11 +110,12 @@ function detalheBase(
   };
 }
 
-describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
+describe('Avaliações Embutidas em /catalogo/:produtoId e ReviewFormModal (F003)', () => {
   beforeEach(() => {
     clienteConsultas.clear();
     useToastStore.getState().limpar();
     useReviewsUiStore.getState().resetarEstadoUi();
+    useGuestCartStore.getState().limpar();
   });
 
   afterEach(() => {
@@ -76,7 +123,7 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('valida nota 1..5, preserva estado ao cancelar, salva avaliação com Compra Verificada e exibe pedidos reais com links para a loja', async () => {
+  it('redireciona /comunidade/avaliacoes/:id para /catalogo/:id, valida nota 1..5, preserva estado ao cancelar, salva Compra Verificada e exibe pedidos reais', async () => {
     let estado = detalheBase();
     let chamadasAvaliar = 0;
 
@@ -87,6 +134,7 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
         if (url === '/backend/autenticacao') {
           return Response.json({
             usuario: 'lucas',
+            carrinho: { incluir: true, buscar: true, alterar: true, excluir: true },
             avaliacaoProduto: {
               incluir: true,
               buscar: true,
@@ -95,6 +143,19 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
               avaliar: true,
             },
           });
+        }
+        if (url === '/backend/loja/carrinho') {
+          return Response.json({
+            carrinhoId: 'CAR-1',
+            usuario: 'lucas',
+            quantidadeTotalItens: 0,
+            pesoTotalGramas: 0,
+            subtotalProdutos: 0,
+            itens: [],
+          });
+        }
+        if (url === '/backend/loja/catalogo/produtos/OP01-001') {
+          return Response.json(PRODUTO_ZORO);
         }
         if (url === '/backend/comunidade/avaliacao-produto/OP01-001/pesquisa') {
           return Response.json(estado);
@@ -141,16 +202,19 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
     );
 
     const user = userEvent.setup();
-    renderizar('/comunidade/avaliacoes/OP01-001');
+    const roteador = renderizar('/comunidade/avaliacoes/OP01-001');
 
-    // Estado inicial sem avaliações (média 0.0 — RN004) + ficha P11 em 2 colunas
-    expect(await screen.findByRole('heading', { name: 'Roronoa Zoro' })).toBeInTheDocument();
-    expect(screen.getAllByText('0.0').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('TIPO')).toBeInTheDocument();
-    expect(screen.getByText('Valor Unitário')).toBeInTheDocument();
     expect(
-      screen.getByText('Esta carta ainda não possui avaliações da comunidade.'),
+      await screen.findByRole('heading', { name: 'Roronoa Zoro (Near Mint)' }),
     ).toBeInTheDocument();
+    expect(roteador.state.location.pathname).toBe('/catalogo/OP01-001');
+    // Sem CommunitySubNav na página unificada do produto
+    expect(screen.queryByRole('navigation', { name: 'Navegação da Comunidade' })).not.toBeInTheDocument();
+
+    expect(
+      await screen.findByText('Esta carta ainda não possui avaliações da comunidade.'),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('0.0').length).toBeGreaterThanOrEqual(2);
 
     // Abre modal e tenta salvar sem selecionar nota (RN003: 1..5)
     await user.click(screen.getByRole('button', { name: /Avaliar Carta/i }));
@@ -167,7 +231,6 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
     await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(chamadasAvaliar).toBe(0);
-    expect(screen.getAllByText('0.0').length).toBeGreaterThanOrEqual(2);
 
     // Reabre modal, seleciona 5 estrelas e salva com sucesso (RN006: Compra Verificada)
     await user.click(screen.getByRole('button', { name: /Avaliar Carta/i }));
@@ -178,32 +241,48 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
 
     expect(await screen.findByText('Excelente para torneio!')).toBeInTheDocument();
     expect(screen.getByText('✓ Compra Verificada')).toBeInTheDocument();
-    expect(screen.getAllByText('5.0').length).toBeGreaterThanOrEqual(2);
     expect(chamadasAvaliar).toBe(1);
 
-    // Expande seção real de pedidos verificados (zero botões de simulação, links reais para R2)
+    // Expande seção real de pedidos verificados (links reais para /pedidos)
     await user.click(screen.getByRole('button', { name: /Meus Pedidos Verificados desta Carta/i }));
     const principal = screen.getByRole('main');
     expect(within(principal).getByText('PED-1001')).toBeInTheDocument();
     expect(within(principal).getByText('Pago • Elegível')).toBeInTheDocument();
     expect(within(principal).getByRole('link', { name: /Ver pedido/i })).toHaveAttribute(
       'href',
-      '/loja/pedidos/PED-1001',
+      '/pedidos/PED-1001',
     );
     expect(within(principal).getByRole('link', { name: 'Meus Pedidos' })).toHaveAttribute(
       'href',
-      '/loja/pedidos',
+      '/pedidos',
     );
-    expect(screen.queryByRole('button', { name: /Simular Reembolso/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Registrar Compra Paga/i })).not.toBeInTheDocument();
   });
 
-  it('bloqueia envio quando usuário não é elegível (RN001) e oferece links reais para Loja e Meus Pedidos', async () => {
-    const estadoInelegivel = detalheBase({
+  it('exibe avaliações públicas para visitante anônimo sem Meus Pedidos e direciona Avaliar para /login', async () => {
+    const estadoVisitante = detalheBase({
       podeAvaliar: false,
-      motivoInelegibilidade:
-        'Apenas compradores com pedido pago e não reembolsado podem avaliar esta carta.',
+      motivoInelegibilidade: 'Faça login para avaliar cartas compradas na loja',
       comprasDoUsuario: [],
+      avaliacoes: [
+        {
+          id: '9',
+          usuario: 'ricardo',
+          apelido: 'ZoroTC',
+          produtoId: 'OP01-001',
+          nota: 5,
+          comentario: 'Arte incrível!',
+          compraVerificada: true,
+          selo: 'compra verificada',
+          valida: true,
+          avaliadoEm: '2026-11-23T12:00:00Z',
+        },
+      ],
+      resumo: {
+        produtoId: 'OP01-001',
+        media: 5.0,
+        quantidadeValida: 1,
+        distribuicao: { '5': 1, '4': 0, '3': 0, '2': 0, '1': 0 },
+      },
     });
 
     vi.stubGlobal(
@@ -211,48 +290,30 @@ describe('CardReviewDetailPage e ReviewFormModal (F003)', () => {
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
         if (url === '/backend/autenticacao') {
-          return Response.json({
-            usuario: 'lucas',
-            avaliacaoProduto: {
-              incluir: true,
-              buscar: true,
-              alterar: true,
-              excluir: false,
-              avaliar: true,
-            },
-          });
+          return new Response(null, { status: 401 });
+        }
+        if (url === '/backend/loja/catalogo/produtos/OP01-001') {
+          return Response.json({ ...PRODUTO_ZORO, mediaAvaliacao: 5.0, quantidadeAvaliacoes: 1 });
         }
         if (url === '/backend/comunidade/avaliacao-produto/OP01-001/pesquisa') {
-          return Response.json(estadoInelegivel);
+          return Response.json(estadoVisitante);
         }
         return new Response(null, { status: 404 });
       }),
     );
 
     const user = userEvent.setup();
-    renderizar('/comunidade/avaliacoes/OP01-001');
+    const roteador = renderizar('/catalogo/OP01-001');
 
+    expect(await screen.findByText('Arte incrível!')).toBeInTheDocument();
+    expect(screen.getByText('✓ Compra Verificada')).toBeInTheDocument();
     expect(
-      await screen.findByText(
-        'Apenas compradores com pedido pago e não reembolsado podem avaliar esta carta.',
-      ),
-    ).toBeInTheDocument();
+      screen.queryByRole('button', { name: /Meus Pedidos Verificados desta Carta/i }),
+    ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Meus Pedidos Verificados desta Carta/i }));
-    const principal = screen.getByRole('main');
-    const linksLoja = within(principal).getAllByRole('link', { name: /Comprar na Loja/i });
-    expect(linksLoja.length).toBeGreaterThanOrEqual(2);
-    expect(linksLoja[0]).toHaveAttribute('href', '/loja/catalogo?termo=OP01-001');
-    expect(within(principal).getByRole('link', { name: 'Meus Pedidos' })).toHaveAttribute(
-      'href',
-      '/loja/pedidos',
-    );
-
-    await user.click(screen.getByRole('button', { name: /Avaliar Carta/i }));
-    const dialogo = await screen.findByRole('dialog');
-    expect(within(dialogo).getByRole('alert')).toHaveTextContent(
-      'Apenas compradores com pedido pago e não reembolsado podem avaliar esta carta.',
-    );
-    expect(within(dialogo).getByRole('button', { name: 'Salvar Avaliação' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /Entrar para Avaliar/i }));
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
+    expect(roteador.state.location.pathname).toBe('/login');
+    expect(roteador.state.location.search).toBe('?retorno=%2Fcatalogo%2FOP01-001');
   });
 });
