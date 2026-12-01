@@ -9,6 +9,11 @@ import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProd
 import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.ColecaoPessoalAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.deckfavorito.DeckFavoritoAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.PerfilComunitarioAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.loja.carrinho.CarrinhoAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.loja.catalogo.ProdutoLojaAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.loja.compra.PedidoAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.loja.endereco.EnderecoClienteAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.loja.estoque.DisponibilidadeProdutoAutorizacoes;
 
 import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoRecursoAbstrato;
 
@@ -20,11 +25,18 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final AberturaPreferidaAutorizacoes aberturaPreferida;
 	private final AvaliacaoProdutoAutorizacoes avaliacaoProduto;
 	private final ColecaoPessoalAutorizacoes colecaoPessoal;
+	private final ProdutoLojaAutorizacoes produtoLoja;
+	private final DisponibilidadeProdutoAutorizacoes disponibilidadeProduto;
+	private final CarrinhoAutorizacoes carrinho;
+	private final EnderecoClienteAutorizacoes enderecoCliente;
+	private final PedidoAutorizacoes pedido;
 
 	public AutenticacaoRecurso(String usuario, PerfilComunitarioAutorizacoes perfilComunitario,
 			AmizadeAutorizacoes amizade, DeckFavoritoAutorizacoes deckFavorito, AberturaAutorizacoes abertura,
 			AberturaPreferidaAutorizacoes aberturaPreferida, AvaliacaoProdutoAutorizacoes avaliacaoProduto,
-			ColecaoPessoalAutorizacoes colecaoPessoal) {
+			ColecaoPessoalAutorizacoes colecaoPessoal, ProdutoLojaAutorizacoes produtoLoja,
+			DisponibilidadeProdutoAutorizacoes disponibilidadeProduto, CarrinhoAutorizacoes carrinho,
+			EnderecoClienteAutorizacoes enderecoCliente, PedidoAutorizacoes pedido) {
 		super(usuario);
 		this.perfilComunitario = Objects.requireNonNull(perfilComunitario);
 		this.amizade = Objects.requireNonNull(amizade);
@@ -33,6 +45,11 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.aberturaPreferida = Objects.requireNonNull(aberturaPreferida);
 		this.avaliacaoProduto = Objects.requireNonNull(avaliacaoProduto);
 		this.colecaoPessoal = Objects.requireNonNull(colecaoPessoal);
+		this.produtoLoja = Objects.requireNonNull(produtoLoja);
+		this.disponibilidadeProduto = Objects.requireNonNull(disponibilidadeProduto);
+		this.carrinho = Objects.requireNonNull(carrinho);
+		this.enderecoCliente = Objects.requireNonNull(enderecoCliente);
+		this.pedido = Objects.requireNonNull(pedido);
 	}
 
 	public PerfilComunitarioAutorizacoes getPerfilComunitario() {
@@ -61,5 +78,25 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public ColecaoPessoalAutorizacoes getColecaoPessoal() {
 		return colecaoPessoal;
+	}
+
+	public ProdutoLojaAutorizacoes getProdutoLoja() {
+		return produtoLoja;
+	}
+
+	public DisponibilidadeProdutoAutorizacoes getDisponibilidadeProduto() {
+		return disponibilidadeProduto;
+	}
+
+	public CarrinhoAutorizacoes getCarrinho() {
+		return carrinho;
+	}
+
+	public EnderecoClienteAutorizacoes getEnderecoCliente() {
+		return enderecoCliente;
+	}
+
+	public PedidoAutorizacoes getPedido() {
+		return pedido;
 	}
 }
