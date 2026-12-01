@@ -27,8 +27,6 @@ import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.ResumoAvaliac
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.spi.IAvaliacaoProdutoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.ICatalogoCartaConsulta;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.CompraVerificada;
-import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.CompraVerificadaServico;
-import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.PedidoIdentificador;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.ProdutoIdentificador;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.spi.ICompraVerificadaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.CartaColecaoResumo;
@@ -44,20 +42,18 @@ public class AvaliacaoProdutoControlador {
 	private final AvaliacaoProdutoServico avaliacaoServico;
 	private final IAvaliacaoElegibilidadeProxy elegibilidadeProxy;
 	private final IAvaliacaoProdutoRepositorio avaliacaoRepositorio;
-	private final CompraVerificadaServico compraServico;
 	private final ICompraVerificadaRepositorio compraRepositorio;
 	private final ICatalogoCartaConsulta catalogoCartaConsulta;
 	private final IPerfilComunitarioRepositorio perfilRepositorio;
 
 	public AvaliacaoProdutoControlador(ISegurancaServico segurancaServico, AvaliacaoProdutoServico avaliacaoServico,
 			IAvaliacaoElegibilidadeProxy elegibilidadeProxy, IAvaliacaoProdutoRepositorio avaliacaoRepositorio,
-			CompraVerificadaServico compraServico, ICompraVerificadaRepositorio compraRepositorio,
-			ICatalogoCartaConsulta catalogoCartaConsulta, IPerfilComunitarioRepositorio perfilRepositorio) {
+			ICompraVerificadaRepositorio compraRepositorio, ICatalogoCartaConsulta catalogoCartaConsulta,
+			IPerfilComunitarioRepositorio perfilRepositorio) {
 		this.segurancaServico = Objects.requireNonNull(segurancaServico);
 		this.avaliacaoServico = Objects.requireNonNull(avaliacaoServico);
 		this.elegibilidadeProxy = Objects.requireNonNull(elegibilidadeProxy);
 		this.avaliacaoRepositorio = Objects.requireNonNull(avaliacaoRepositorio);
-		this.compraServico = Objects.requireNonNull(compraServico);
 		this.compraRepositorio = Objects.requireNonNull(compraRepositorio);
 		this.catalogoCartaConsulta = Objects.requireNonNull(catalogoCartaConsulta);
 		this.perfilRepositorio = Objects.requireNonNull(perfilRepositorio);
@@ -113,30 +109,6 @@ public class AvaliacaoProdutoControlador {
 
 		var salva = elegibilidadeProxy.registrarOuAtualizarAvaliacao(solicitante, autor, produto, nota, comentario);
 		return paraAvaliacaoRecurso(salva);
-	}
-
-	@PostMapping("compras/registrar")
-	public CompraVerificadaItemRecurso registrarCompra(@RequestBody RegistrarCompraRequisicao requisicao) {
-		Objects.requireNonNull(requisicao);
-		var solicitante = usuarioAutenticado();
-		var pedido = new PedidoIdentificador(Objects.requireNonNullElse(requisicao.pedidoId(), "").trim());
-		var produto = new ProdutoIdentificador(Objects.requireNonNullElse(requisicao.produtoId(), "").trim());
-		var compra = requisicao.paga()
-				? compraServico.registrarCompraPaga(solicitante, pedido, produto)
-				: compraServico.registrarCompraPendente(solicitante, pedido, produto);
-		return paraCompraRecurso(compra);
-	}
-
-	@PostMapping("compras/{pedidoId}/reembolsar")
-	public ResumoAvaliacaoRecurso reembolsarCompra(@PathVariable String pedidoId,
-			@RequestBody ReembolsarCompraRequisicao requisicao) {
-		Objects.requireNonNull(pedidoId);
-		Objects.requireNonNull(requisicao);
-		var solicitante = usuarioAutenticado();
-		var pedido = new PedidoIdentificador(pedidoId.trim());
-		var produto = new ProdutoIdentificador(Objects.requireNonNullElse(requisicao.produtoId(), "").trim());
-		var resumoAtualizado = avaliacaoServico.invalidarPorReembolso(solicitante, pedido, produto);
-		return paraResumoRecurso(resumoAtualizado);
 	}
 
 	private CartaCatalogoAvaliacaoRecurso montarItemCatalogo(UsuarioIdentificador solicitante,
@@ -212,12 +184,6 @@ public class AvaliacaoProdutoControlador {
 	}
 
 	public record AvaliarCartaRequisicao(int nota, @Nullable String comentario, @Nullable String autorUsuario) {
-	}
-
-	public record RegistrarCompraRequisicao(@Nullable String pedidoId, @Nullable String produtoId, boolean paga) {
-	}
-
-	public record ReembolsarCompraRequisicao(@Nullable String produtoId) {
 	}
 
 	public record AvaliacaoItemRecurso(String id, String usuario, String apelido, String produtoId, int nota,

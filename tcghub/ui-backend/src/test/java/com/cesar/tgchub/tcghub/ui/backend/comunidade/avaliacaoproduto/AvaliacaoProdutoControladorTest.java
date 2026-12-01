@@ -17,10 +17,22 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
+import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoServico;
+import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.CompraVerificadaServico;
+import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.PedidoIdentificador;
+import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.ProdutoIdentificador;
+
 @SpringBootTest
 class AvaliacaoProdutoControladorTest {
 	@Autowired
 	private WebApplicationContext context;
+
+	@Autowired
+	private CompraVerificadaServico compraVerificadaServico;
+
+	@Autowired
+	private AvaliacaoProdutoServico avaliacaoProdutoServico;
 
 	private MockMvc mockMvc;
 
@@ -54,6 +66,15 @@ class AvaliacaoProdutoControladorTest {
 
 	@Test
 	void aplicaElegibilidadeProxyValidacaoNotaAutorizacaoEReembolsoRN005() throws Exception {
+		// Endpoints demonstrativos provisórios foram removidos após integração real com a loja R2
+		mockMvc.perform(post("/backend/comunidade/avaliacao-produto/compras/registrar")
+						.with(httpBasic("thiago", "thiago")).with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"pedidoId":"PED-900","produtoId":"OP01-047","paga":true}
+								"""))
+				.andExpect(status().isNotFound());
+
 		// Thiago tem apenas PED-300 reembolsado para OP05-119 -> inelegível
 		mockMvc.perform(post("/backend/comunidade/avaliacao-produto/OP05-119/avaliar")
 						.with(httpBasic("thiago", "thiago")).with(csrf())
@@ -81,15 +102,11 @@ class AvaliacaoProdutoControladorTest {
 								"""))
 				.andExpect(status().is4xxClientError());
 
-		// Thiago registra compra paga para OP01-047, avalia, reavalia sem duplicar, e depois reembolsa (RN005)
-		mockMvc.perform(post("/backend/comunidade/avaliacao-produto/compras/registrar")
-						.with(httpBasic("thiago", "thiago")).with(csrf())
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("""
-								{"pedidoId":"PED-900","produtoId":"OP01-047","paga":true}
-								"""))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.elegivel").value(true));
+		// Projeção CompraVerificada real (alimentada pelo fluxo de pagamento da loja R2)
+		var thiago = new UsuarioIdentificador("thiago");
+		var pedido900 = new PedidoIdentificador("PED-900");
+		var op01047 = new ProdutoIdentificador("OP01-047");
+		compraVerificadaServico.registrarCompraPaga(thiago, pedido900, op01047);
 
 		mockMvc.perform(post("/backend/comunidade/avaliacao-produto/OP01-047/avaliar")
 						.with(httpBasic("thiago", "thiago")).with(csrf())
@@ -113,17 +130,18 @@ class AvaliacaoProdutoControladorTest {
 						.with(httpBasic("thiago", "thiago")))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.resumo.media").value(5.0))
-				.andExpect(jsonPath("$.resumo.quantidadeValida").value(1));
+				.andExpect(jsonPath("$.resumo.quantidadeValida").value(1))
+				.andExpect(jsonPath("$.comprasDoUsuario[0].pedidoId").value("PED-900"))
+				.andExpect(jsonPath("$.comprasDoUsuario[0].elegivel").value(true));
 
-		// Reembolso do único pedido válido invalida a avaliação e recalcula para 0.0 / 0
-		mockMvc.perform(post("/backend/comunidade/avaliacao-produto/compras/PED-900/reembolsar")
-						.with(httpBasic("thiago", "thiago")).with(csrf())
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("""
-								{"produtoId":"OP01-047"}
-								"""))
+		// Reembolso do único pedido válido (RN005) invalida a avaliação e recalcula para 0.0 / 0
+		avaliacaoProdutoServico.invalidarPorReembolso(thiago, pedido900, op01047);
+
+		mockMvc.perform(get("/backend/comunidade/avaliacao-produto/OP01-047/pesquisa")
+						.with(httpBasic("thiago", "thiago")))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.media").value(0.0))
-				.andExpect(jsonPath("$.quantidadeValida").value(0));
+				.andExpect(jsonPath("$.resumo.media").value(0.0))
+				.andExpect(jsonPath("$.resumo.quantidadeValida").value(0))
+				.andExpect(jsonPath("$.podeAvaliar").value(false));
 	}
 }
