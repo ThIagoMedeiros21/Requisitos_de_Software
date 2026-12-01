@@ -45,8 +45,10 @@ export interface OpcoesApi {
  * `registrarReautenticador`.
  */
 export type Reautenticador = () => Promise<void>;
+export type RecuperadorSessao = () => Promise<boolean>;
 
 let reautenticador: Reautenticador | null = null;
+let recuperadorSessao: RecuperadorSessao | null = null;
 
 /** Devolve a função que desfaz o registro, própria para o retorno de um `useEffect`. */
 export function registrarReautenticador(novo: Reautenticador): () => void {
@@ -54,6 +56,20 @@ export function registrarReautenticador(novo: Reautenticador): () => void {
   return () => {
     if (reautenticador === novo) {
       reautenticador = null;
+    }
+  };
+}
+
+/**
+ * Registra uma rotina de recuperação automática e silenciosa de sessão (por exemplo via cookie
+ * HttpOnly assinado no backend). Quando retorna `true`, `chamarApi` renova o CSRF e repete a
+ * chamada sem interromper o usuário com o modal de reautenticação.
+ */
+export function registrarRecuperadorSessao(novo: RecuperadorSessao): () => void {
+  recuperadorSessao = novo;
+  return () => {
+    if (recuperadorSessao === novo) {
+      recuperadorSessao = null;
     }
   };
 }
@@ -122,13 +138,35 @@ export async function chamarApi<T = void>(caminho: string, opcoes: OpcoesApi = {
   try {
     return await enviar<T>(caminho, opcoes);
   } catch (erro) {
-    if (
-      ehTentativaDeLogin ||
-      !estavaAutenticado ||
-      !reautenticador ||
-      !(erro instanceof ErroHttp) ||
-      erro.status !== 401
-    ) {
+    if (ehTentativaDeLogin || !estavaAutenticado || !(erro instanceof ErroHttp)) {
+      throw erro;
+    }
+
+    // Mutação com 403 pode ocorrer quando a sessão foi recuperada e o token CSRF expirou:
+    // renova o cookie CSRF uma vez e repete a requisição de forma transparente.
+    if (erro.status === 403 && opcoes.method && opcoes.method !== 'GET' && recuperadorSessao) {
+      const recuperouCsrf = await recuperadorSessao().catch(() => false);
+      if (recuperouCsrf) {
+        return enviar<T>(caminho, opcoes);
+      }
+      throw erro;
+    }
+
+    if (erro.status !== 401) {
+      throw erro;
+    }
+
+    // 1) Tenta recuperação automática silenciosa antes de interromper o usuário com o modal.
+    if (recuperadorSessao) {
+      const recuperou = await recuperadorSessao().catch(() => false);
+      if (recuperou) {
+        await enviar('/backend/autenticacao', {}).catch(() => undefined);
+        return enviar<T>(caminho, opcoes);
+      }
+    }
+
+    // 2) Fallback: solicita reautenticação explícita no modal sem perder o formulário preenchido.
+    if (!reautenticador) {
       throw erro;
     }
 

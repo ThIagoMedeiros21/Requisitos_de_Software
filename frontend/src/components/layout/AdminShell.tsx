@@ -1,16 +1,11 @@
-import { useEffect } from 'react';
 import { Outlet } from 'react-router';
-import { registrarReautenticador } from '../../lib/api';
-import { useAuthModalStore } from '../../stores/useAuthModalStore';
+import { useSessionRecovery } from '../../hooks/useSessionRecovery';
 import { AdminNavbar } from './AdminNavbar';
 import { ReauthModal } from './ReauthModal';
 import { ToastContainer } from './ToastContainer';
 
 export function AdminShell() {
-  useEffect(
-    () => registrarReautenticador(() => useAuthModalStore.getState().solicitar()),
-    [],
-  );
+  useSessionRecovery();
 
   return (
     <div className="flex min-h-screen flex-col bg-surface font-body-md text-on-surface antialiased">

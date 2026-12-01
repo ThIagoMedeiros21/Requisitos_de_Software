@@ -103,6 +103,47 @@ export function autenticar(usuario: string, senha: string): Promise<Usuario> {
 }
 
 let sincronizacaoEmAndamento: Promise<void> | null = null;
+let recuperacaoSessaoEmAndamento: Promise<boolean> | null = null;
+
+/**
+ * Tenta recuperar a sessão automaticamente no backend usando o cookie HttpOnly assinado
+ * (`TCGHUB_RECOVERY`). Chamadas concorrentes compartilham a mesma promessa.
+ */
+export async function recuperarSessaoAutomaticamente(): Promise<boolean> {
+  if (recuperacaoSessaoEmAndamento) {
+    return recuperacaoSessaoEmAndamento;
+  }
+
+  const usuarioEsperado = usuarioAtual()?.usuario ?? null;
+
+  recuperacaoSessaoEmAndamento = (async () => {
+    try {
+      const resposta = await fetch('/backend/autenticacao', {
+        method: 'GET',
+        credentials: 'include',
+        headers: { Accept: 'application/json' },
+      });
+      if (!resposta.ok) {
+        return false;
+      }
+      const recuperado = (await resposta.json()) as Usuario;
+      if (!recuperado?.usuario) {
+        return false;
+      }
+      if (usuarioEsperado && recuperado.usuario !== usuarioEsperado) {
+        return false;
+      }
+      clienteConsultas.setQueryData(chaveAutenticacao, recuperado);
+      return true;
+    } catch {
+      return false;
+    }
+  })().finally(() => {
+    recuperacaoSessaoEmAndamento = null;
+  });
+
+  return recuperacaoSessaoEmAndamento;
+}
 
 async function renovarCookieCsrf(): Promise<void> {
   try {

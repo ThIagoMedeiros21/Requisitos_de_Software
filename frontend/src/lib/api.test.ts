@@ -1,4 +1,10 @@
-import { chamarApi, ErroHttp, mensagemErro, registrarReautenticador } from './api';
+import {
+  chamarApi,
+  ErroHttp,
+  mensagemErro,
+  registrarReautenticador,
+  registrarRecuperadorSessao,
+} from './api';
 import { chaveAutenticacao, clienteConsultas } from './queryClient';
 
 function resposta(status: number, corpo?: unknown) {
@@ -86,6 +92,51 @@ describe('chamarApi', () => {
     expect(clienteConsultas.getQueryData(chaveAutenticacao)).toBeNull();
     expect(fetchSimulado.mock.calls.at(-1)![0]).toBe('/backend/sair');
     desfazer();
+  });
+
+  it('recupera a sessão automaticamente sem abrir o modal de reautenticação quando o recuperador tem sucesso', async () => {
+    clienteConsultas.setQueryData(chaveAutenticacao, { usuario: 'lucas' });
+    const reautenticador = vi.fn();
+    const desfazerReauth = registrarReautenticador(reautenticador);
+    const desfazerRec = registrarRecuperadorSessao(async () => {
+      document.cookie = 'XSRF-TOKEN=token-recuperado';
+      return true;
+    });
+
+    fetchSimulado
+      .mockResolvedValueOnce(resposta(401))
+      .mockResolvedValueOnce(resposta(200, { usuario: 'lucas' }))
+      .mockResolvedValueOnce(resposta(200, { salvo: true }));
+
+    const retorno = await chamarApi('/backend/comunidade/perfil', { method: 'POST', corpo: {} });
+
+    expect(retorno).toEqual({ salvo: true });
+    expect(reautenticador).not.toHaveBeenCalled();
+    expect(fetchSimulado.mock.calls[2]![1].headers['X-XSRF-TOKEN']).toBe('token-recuperado');
+    desfazerRec();
+    desfazerReauth();
+  });
+
+  it('faz fallback para o modal de reautenticação quando a recuperação automática falha', async () => {
+    clienteConsultas.setQueryData(chaveAutenticacao, { usuario: 'lucas' });
+    const reautenticador = vi.fn(async () => {
+      document.cookie = 'XSRF-TOKEN=token-manual';
+    });
+    const desfazerReauth = registrarReautenticador(reautenticador);
+    const desfazerRec = registrarRecuperadorSessao(async () => false);
+
+    fetchSimulado
+      .mockResolvedValueOnce(resposta(401))
+      .mockResolvedValueOnce(resposta(200, { usuario: 'lucas' }))
+      .mockResolvedValueOnce(resposta(200, { ok: true }));
+
+    const retorno = await chamarApi('/backend/comunidade/perfil', { method: 'POST', corpo: {} });
+
+    expect(retorno).toEqual({ ok: true });
+    expect(reautenticador).toHaveBeenCalledTimes(1);
+    expect(fetchSimulado.mock.calls[2]![1].headers['X-XSRF-TOKEN']).toBe('token-manual');
+    desfazerRec();
+    desfazerReauth();
   });
 });
 
