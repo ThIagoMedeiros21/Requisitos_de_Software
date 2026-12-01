@@ -102,25 +102,78 @@ export function autenticar(usuario: string, senha: string): Promise<Usuario> {
   });
 }
 
+let sincronizacaoEmAndamento: Promise<void> | null = null;
+
+async function renovarCookieCsrf(): Promise<void> {
+  try {
+    await fetch('/backend/autenticacao', {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+  } catch {
+    // Ignora falha de rede na renovação preventiva do cookie CSRF.
+  }
+}
+
 export async function sincronizarCarrinhoConvidado(): Promise<void> {
-  const { itens, limpar } = useGuestCartStore.getState();
-  if (itens.length === 0) {
+  if (sincronizacaoEmAndamento) {
+    return sincronizacaoEmAndamento;
+  }
+
+  const snapshot = [...useGuestCartStore.getState().itens];
+  if (snapshot.length === 0) {
     return;
   }
 
-  for (const item of itens) {
-    try {
-      await chamarApi('/backend/loja/carrinho/itens/incluir', {
-        method: 'POST',
-        corpo: { produtoId: item.produtoId, quantidade: item.quantidade },
-      });
-    } catch {
-      // Ignora itens cujo estoque mudou ou usuário sem permissão de carrinho.
-    }
-  }
+  sincronizacaoEmAndamento = (async () => {
+    // O login com HTTP Basic troca o token CSRF e apaga o cookie antigo; uma chamada GET
+    // autenticada garante a emissão do novo XSRF-TOKEN antes dos POSTs de sincronização,
+    // sem acionar o modal de reautenticação.
+    await renovarCookieCsrf();
 
-  limpar();
-  await clienteConsultas.invalidateQueries({ queryKey: ['loja', 'carrinho'] });
+    let sincronizouAlgum = false;
+
+    for (const item of snapshot) {
+      const enviarInclusao = () =>
+        chamarApi('/backend/loja/carrinho/itens/incluir', {
+          method: 'POST',
+          corpo: { produtoId: item.produtoId, quantidade: item.quantidade },
+        });
+
+      try {
+        await enviarInclusao();
+        useGuestCartStore.getState().removerItem(item.produtoId);
+        sincronizouAlgum = true;
+      } catch (erro) {
+        if (erro instanceof ErroHttp && erro.status === 403) {
+          // Renova o cookie CSRF uma vez e tenta novamente antes de desistir.
+          await renovarCookieCsrf();
+          try {
+            await enviarInclusao();
+            useGuestCartStore.getState().removerItem(item.produtoId);
+            sincronizouAlgum = true;
+            continue;
+          } catch {
+            // Mantém o item preservado no sessionStorage para nova tentativa.
+          }
+        } else if (erro instanceof ErroHttp && (erro.status === 400 || erro.status === 409)) {
+          // Estoque/regra de negócio alterada: descarta apenas o item rejeitado.
+          useGuestCartStore.getState().removerItem(item.produtoId);
+        }
+        // Em falhas transitórias (rede/5xx/401), o item permanece preservado no sessionStorage.
+      }
+    }
+
+    if (sincronizouAlgum) {
+      await clienteConsultas.invalidateQueries({ queryKey: ['loja', 'carrinho'] });
+      await clienteConsultas.refetchQueries({ queryKey: ['loja', 'carrinho'] });
+    }
+  })().finally(() => {
+    sincronizacaoEmAndamento = null;
+  });
+
+  return sincronizacaoEmAndamento;
 }
 
 export async function entrar(usuario: string, senha: string): Promise<Usuario> {

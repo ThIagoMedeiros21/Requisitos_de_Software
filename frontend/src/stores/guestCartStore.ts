@@ -8,11 +8,11 @@ import type {
 const CHAVE_STORAGE = 'tcghub_guest_cart_v1';
 
 function lerItensSalvos(): ItemCarrinhoDto[] {
-  if (typeof window === 'undefined' || !window.localStorage) {
+  if (typeof window === 'undefined' || !window.sessionStorage) {
     return [];
   }
   try {
-    const bruto = window.localStorage.getItem(CHAVE_STORAGE);
+    const bruto = window.sessionStorage.getItem(CHAVE_STORAGE);
     if (!bruto) {
       return [];
     }
@@ -24,14 +24,14 @@ function lerItensSalvos(): ItemCarrinhoDto[] {
 }
 
 function persistirItens(itens: ItemCarrinhoDto[]): void {
-  if (typeof window === 'undefined' || !window.localStorage) {
+  if (typeof window === 'undefined' || !window.sessionStorage) {
     return;
   }
   try {
     if (itens.length === 0) {
-      window.localStorage.removeItem(CHAVE_STORAGE);
+      window.sessionStorage.removeItem(CHAVE_STORAGE);
     } else {
-      window.localStorage.setItem(CHAVE_STORAGE, JSON.stringify(itens));
+      window.sessionStorage.setItem(CHAVE_STORAGE, JSON.stringify(itens));
     }
   } catch {
     // Ignora quota/storage indisponível.

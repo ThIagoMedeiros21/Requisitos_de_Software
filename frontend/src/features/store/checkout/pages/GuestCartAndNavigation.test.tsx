@@ -117,12 +117,68 @@ describe('Carrinho de Visitante, Sincronização pós-Login, Busca Global e Admi
     expect(roteador.state.location.pathname).toBe('/login');
     expect(roteador.state.location.search).toBe('?retorno=%2Fcheckout');
 
-    // Simula login e verifica sincronização automática do carrinho de visitante
+    // Simula login e verifica sincronização automática do carrinho de visitante via sessionStorage + renovação CSRF
+    expect(window.sessionStorage.getItem('tcghub_guest_cart_v1')).toContain('PRD-OP01-121-NM');
+
     await act(async () => {
       await entrar('lucas', 'lucas');
     });
     expect(chamadasSync).toEqual([{ produtoId: 'PRD-OP01-121-NM', quantidade: 2 }]);
     expect(useGuestCartStore.getState().itens).toHaveLength(0);
+    expect(window.sessionStorage.getItem('tcghub_guest_cart_v1')).toBeNull();
+  });
+
+  it('preserva itens no sessionStorage caso a sincronização falhe transitoriamente e retenta em 403 CSRF', async () => {
+    let tentativasPost = 0;
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url === '/backend/autenticacao') {
+          return Response.json({
+            usuario: 'lucas',
+            carrinho: { incluir: true, buscar: true, alterar: true, excluir: true },
+          });
+        }
+        if (url === '/backend/loja/carrinho/itens/incluir' && init?.method === 'POST') {
+          tentativasPost += 1;
+          if (tentativasPost === 1) {
+            return new Response(null, { status: 403 });
+          }
+          return Response.json({
+            carrinhoId: 'CAR-1',
+            usuario: 'lucas',
+            quantidadeTotalItens: 1,
+            pesoTotalGramas: 15,
+            subtotalProdutos: 165,
+            itens: [],
+          });
+        }
+        if (url === '/backend/loja/carrinho') {
+          return Response.json({
+            carrinhoId: 'CAR-1',
+            usuario: 'lucas',
+            quantidadeTotalItens: 1,
+            pesoTotalGramas: 15,
+            subtotalProdutos: 165,
+            itens: [],
+          });
+        }
+        return new Response(null, { status: 404 });
+      }),
+    );
+
+    useGuestCartStore.getState().adicionarItem(PRODUTO_YAMATO, 1);
+    expect(window.sessionStorage.getItem('tcghub_guest_cart_v1')).toContain('PRD-OP01-121-NM');
+
+    await act(async () => {
+      await entrar('lucas', 'lucas');
+    });
+
+    expect(tentativasPost).toBe(2);
+    expect(useGuestCartStore.getState().itens).toHaveLength(0);
+    expect(window.sessionStorage.getItem('tcghub_guest_cart_v1')).toBeNull();
   });
 
   it('executa busca global na HeaderNavbar redirecionando para /catalogo?termo=Yamato e isola AdminShell em /adm/aberturas', async () => {

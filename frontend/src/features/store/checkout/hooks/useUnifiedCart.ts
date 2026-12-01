@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { montarCarrinhoConvidadoDto, useGuestCartStore } from '../../../../stores/guestCartStore';
 import { useToastStore } from '../../../../stores/useToastStore';
-import { useAutenticacao } from '../../../auth/api/authApi';
+import { sincronizarCarrinhoConvidado, useAutenticacao } from '../../../auth/api/authApi';
 import {
   consultaCarrinho,
   useAlterarItemCarrinho,
@@ -42,8 +43,15 @@ export function useUnifiedCart() {
   const alterarConvidado = useGuestCartStore((s) => s.alterarQuantidade);
   const removerConvidado = useGuestCartStore((s) => s.removerItem);
 
+  useEffect(() => {
+    if (autenticado && podeConsultarCarrinho && itensConvidado.length > 0) {
+      void sincronizarCarrinhoConvidado();
+    }
+  }, [autenticado, podeConsultarCarrinho, itensConvidado.length]);
+
   const carrinho: CarrinhoDto = autenticado
-    ? (carrinhoRemotoQuery.data ?? CARRINHO_VAZIO)
+    ? (carrinhoRemotoQuery.data ??
+        (itensConvidado.length > 0 ? montarCarrinhoConvidadoDto(itensConvidado) : CARRINHO_VAZIO))
     : montarCarrinhoConvidadoDto(itensConvidado);
 
   async function adicionarProduto(produto: ProdutoLojaDto, quantidade = 1): Promise<boolean> {
