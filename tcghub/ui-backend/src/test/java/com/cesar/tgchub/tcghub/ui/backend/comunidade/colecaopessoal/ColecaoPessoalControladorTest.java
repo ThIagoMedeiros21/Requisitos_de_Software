@@ -110,7 +110,7 @@ class ColecaoPessoalControladorTest {
 				.andExpect(jsonPath("$.colecoes", hasSize(5)))
 				.andExpect(jsonPath("$.idiomas", hasSize(3)))
 				.andExpect(jsonPath("$.condicoes", hasSize(5)))
-				.andExpect(jsonPath("$.cotacoes", hasSize(12)));
+				.andExpect(jsonPath("$.cotacoes", hasSize(15)));
 
 		mockMvc.perform(get("/backend/comunidade/colecao-pessoal/pesquisa").with(httpBasic("lucas", "lucas")))
 				.andExpect(status().isOk())
@@ -124,8 +124,8 @@ class ColecaoPessoalControladorTest {
 				.andExpect(jsonPath("$.progressos", hasSize(5)))
 				.andExpect(jsonPath("$.progressos[0].colecao").value("OP-01"))
 				.andExpect(jsonPath("$.progressos[0].cartasDistintasPossuidas").value(2))
-				.andExpect(jsonPath("$.progressos[0].totalCatalogado").value(9))
-				.andExpect(jsonPath("$.progressos[0].percentual").value(22.2))
+				.andExpect(jsonPath("$.progressos[0].totalCatalogado").value(11))
+				.andExpect(jsonPath("$.progressos[0].percentual").value(18.2))
 				.andExpect(jsonPath("$.progressos[0].valorEstimado").value(87.4))
 				.andExpect(jsonPath("$.progressos[1].colecao").value("OP-05"))
 				.andExpect(jsonPath("$.progressos[1].percentual").value(100.0))
@@ -331,13 +331,13 @@ class ColecaoPessoalControladorTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.progressos[0].colecao").value("OP-01"))
 				.andExpect(jsonPath("$.progressos[0].cartasDistintasPossuidas").value(2))
-				.andExpect(jsonPath("$.progressos[0].percentual").value(22.2))
+				.andExpect(jsonPath("$.progressos[0].percentual").value(18.2))
 				.andExpect(jsonPath("$.valuation.valorEstimado").value(156.3))
 				.andExpect(jsonPath("$.valuation.parcial").value(true))
 				.andExpect(jsonPath("$.valuation.quantidadeItensSemCotacao").value(1))
 				.andExpect(jsonPath("$.valuation.itensSemCotacao[0].cartaId").value("OP01-001"));
 
-		// Remover apenas variante JP/Played mantém progresso 2/9 (22.2%) e torna valuation completo (156.30)
+		// Remover apenas variante JP/Played mantém progresso 2/11 (18.2%) e torna valuation completo (156.30)
 		mockMvc.perform(post("/backend/comunidade/colecao-pessoal/itens/excluir")
 						.with(httpBasic("brook", "yohoho")).with(csrf())
 						.contentType(MediaType.APPLICATION_JSON)
@@ -346,7 +346,7 @@ class ColecaoPessoalControladorTest {
 								"""))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.progressos[0].cartasDistintasPossuidas").value(2))
-				.andExpect(jsonPath("$.progressos[0].percentual").value(22.2))
+				.andExpect(jsonPath("$.progressos[0].percentual").value(18.2))
 				.andExpect(jsonPath("$.valuation.valorEstimado").value(156.3))
 				.andExpect(jsonPath("$.valuation.parcial").value(false));
 

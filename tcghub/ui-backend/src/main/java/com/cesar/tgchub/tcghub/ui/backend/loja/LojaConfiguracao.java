@@ -113,6 +113,15 @@ public class LojaConfiguracao {
 		registrarProduto(produtoRepositorio, disponibilidadeRepositorio, "PRD-OP01-015-NM", "OP01-015", "OP-01",
 				"Tony Tony.Chopper (Near Mint)", TipoProdutoLoja.CARTA_AVULSA, "Near Mint", "Vermelho", "UC",
 				"Character", "4.20", 10, 10);
+		registrarProduto(produtoRepositorio, disponibilidadeRepositorio, "PRD-OP01-121-NM", "OP01-121", "OP-01",
+				"Yamato (Near Mint)", TipoProdutoLoja.CARTA_AVULSA, "Near Mint", "Verde", "SEC", "Character", "165.00",
+				10, 4);
+		registrarProduto(produtoRepositorio, disponibilidadeRepositorio, "PRD-OP01-017-NM", "OP01-017", "OP-01",
+				"Nico Robin (Near Mint)", TipoProdutoLoja.CARTA_AVULSA, "Near Mint", "Vermelho", "R", "Character",
+				"24.90", 10, 7);
+		registrarProduto(produtoRepositorio, disponibilidadeRepositorio, "PRD-OP02-120-NM", "OP02-120", "OP-02",
+				"Uta (Near Mint)", TipoProdutoLoja.CARTA_AVULSA, "Near Mint", "Roxo", "SEC", "Character", "135.00", 10,
+				5);
 
 		registrarProduto(produtoRepositorio, disponibilidadeRepositorio, "PRD-BOX-OP01", null, "OP-01",
 				"Booster Box Romance Dawn (OP-01)", TipoProdutoLoja.BOOSTER_BOX, null, null, null, null, "480.00", 450,

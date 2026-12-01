@@ -16,7 +16,10 @@ import com.cesar.tgchub.tcghub.dominio.IUsuarioContaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.UsuarioConta;
 import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.Abertura;
+import com.cesar.tgchub.tcghub.dominio.adm.abertura.AnimeThemesCatalogoProxy;
+import com.cesar.tgchub.tcghub.dominio.adm.abertura.IAnimeThemesCatalogoProxy;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.spi.IAberturaRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.abertura.spi.IAnimeThemesConsulta;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferida;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaPrivacidadeProxy;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaServico;
@@ -55,8 +58,15 @@ import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.PerfilComunitarioVisibi
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.spi.IColecaoCartaConsulta;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.spi.IPerfilComunitarioRepositorio;
 
+import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
+
 @Configuration
 public class ComunidadeConfiguracao {
+	@Bean
+	IAnimeThemesCatalogoProxy animeThemesCatalogoProxy(ISegurancaServico segurancaServico,
+			IAnimeThemesConsulta animeThemesConsulta) {
+		return new AnimeThemesCatalogoProxy(segurancaServico, animeThemesConsulta);
+	}
 	@Bean
 	IPerfilComunitarioVisibilidadeProxy perfilComunitarioVisibilidadeProxy(PerfilComunitarioServico servico,
 			IColecaoCartaConsulta colecaoCartaConsulta) {
@@ -136,6 +146,9 @@ public class ComunidadeConfiguracao {
 		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-003", "140.00");
 		registrarCotacaoSeAusente(cotacaoRepositorio, "OP07-038", "95.00");
 		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-013", "12.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-121", "165.00");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP01-017", "24.90");
+		registrarCotacaoSeAusente(cotacaoRepositorio, "OP02-120", "135.00");
 	}
 
 	private static void registrarCotacaoSeAusente(ICotacaoReferenciaRepositorio cotacaoRepositorio, String carta,
@@ -208,27 +221,41 @@ public class ComunidadeConfiguracao {
 	}
 
 	private static void criarAberturasOficiaisSeAusentes(IAberturaRepositorio aberturaRepositorio) {
-		var capaPadrao = "https://pub-92474f7785774e91a790e086dfa6b2ef.r2.dev/anime/large-cover/OnePiece.jpg";
 		List<Abertura> iniciais = List.of(
-				new Abertura(Optional.empty(), 1, "We Are!", "Hiroshi Kitadani", "1 a 47", capaPadrao,
+				new Abertura(Optional.empty(), 1, "We Are!", "Hiroshi Kitadani", "1 a 47",
+						"https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
 						"https://v.animethemes.moe/OnePiece-OP1.webm", true),
-				new Abertura(Optional.empty(), 2, "Believe", "Folder5", "48 a 115", capaPadrao,
+				new Abertura(Optional.empty(), 2, "Believe", "Folder5", "48 a 115",
+						"https://cdn.myanimelist.net/images/anime/6/73245l.jpg",
 						"https://v.animethemes.moe/OnePiece-OP2.webm", true),
-				new Abertura(Optional.empty(), 3, "Hikari e", "The Babystars", "116 a 168", capaPadrao,
+				new Abertura(Optional.empty(), 3, "Hikari e", "The Babystars", "116 a 168",
+						"https://cdn.myanimelist.net/images/anime/1244/138851l.jpg",
 						"https://v.animethemes.moe/OnePiece-OP3.webm", true),
-				new Abertura(Optional.empty(), 6, "Brand New World", "D-51", "264 a 278", capaPadrao,
+				new Abertura(Optional.empty(), 6, "Brand New World", "D-51", "264 a 278",
+						"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-YCDoj1EkAxFn.jpg",
 						"https://v.animethemes.moe/OnePiece-OP6.webm", true),
-				new Abertura(Optional.empty(), 15, "We Go!", "Hiroshi Kitadani", "517 a 590", capaPadrao,
+				new Abertura(Optional.empty(), 15, "We Go!", "Hiroshi Kitadani", "517 a 590",
+						"https://cdn.myanimelist.net/images/anime/1770/97704l.jpg",
 						"https://v.animethemes.moe/OnePiece-OP15.webm", true),
-				new Abertura(Optional.empty(), 20, "Hope", "Namie Amuro", "807 a 855", capaPadrao,
+				new Abertura(Optional.empty(), 20, "Hope", "Namie Amuro", "807 a 855",
+						"https://cdn.myanimelist.net/images/anime/1111/127508l.jpg",
 						"https://v.animethemes.moe/OnePiece-OP20.webm", true),
-				new Abertura(Optional.empty(), 22, "OVER THE TOP", "Hiroshi Kitadani", "892 a 934", capaPadrao,
+				new Abertura(Optional.empty(), 22, "OVER THE TOP", "Hiroshi Kitadani", "892 a 934",
+						"https://cdn.myanimelist.net/images/anime/1895/142748l.jpg",
 						"https://v.animethemes.moe/OnePiece-OP22.webm", true),
-				new Abertura(Optional.empty(), 26, "UUUUUS!", "Hiroshi Kitadani", "1089 a 1122", capaPadrao,
+				new Abertura(Optional.empty(), 26, "UUUUUS!", "Hiroshi Kitadani", "1089 a 1122",
+						"https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
 						"https://v.animethemes.moe/OnePiece-OP26.webm", true));
 		for (var ab : iniciais) {
 			if (!aberturaRepositorio.existePorNumero(ab.getNumeroValor())) {
 				aberturaRepositorio.incluir(ab);
+			} else {
+				var existente = aberturaRepositorio.buscarPorNumero(ab.getNumeroValor());
+				if (existente.getImagem().contains("r2.dev")) {
+					aberturaRepositorio.alterar(existente.editar(existente.getNumero(), existente.getNome(),
+							existente.getArtista(), existente.getEpisodios(), ab.getImagem(), existente.getVideo(),
+							existente.getStatus()));
+				}
 			}
 		}
 	}

@@ -59,9 +59,11 @@ public class AvaliacaoProdutoControlador {
 		this.perfilRepositorio = Objects.requireNonNull(perfilRepositorio);
 	}
 
+	private static final String MOTIVO_VISITANTE = "Faça login para avaliar cartas compradas na loja";
+
 	@GetMapping("catalogo")
 	public List<CartaCatalogoAvaliacaoRecurso> listarCatalogo(@RequestParam(required = false) @Nullable String termo) {
-		var solicitante = usuarioAutenticado();
+		var solicitanteOpt = usuarioAutenticadoOpcional();
 		var filtro = Objects.requireNonNullElse(termo, "").trim().toLowerCase(Locale.ROOT);
 
 		return catalogoCartaConsulta.listarCatalogoCartas().stream()
@@ -70,27 +72,39 @@ public class AvaliacaoProdutoControlador {
 						|| carta.getNomeCarta().toLowerCase(Locale.ROOT).contains(filtro)
 						|| carta.getNomeColecao().toLowerCase(Locale.ROOT).contains(filtro)
 						|| carta.getCor().toLowerCase(Locale.ROOT).contains(filtro))
-				.map(carta -> montarItemCatalogo(solicitante, carta)).toList();
+				.map(carta -> montarItemCatalogo(solicitanteOpt, carta)).toList();
 	}
 
 	@GetMapping("{produtoId}/pesquisa")
 	public DetalhesAvaliacoesCartaRecurso consultarDetalhes(@PathVariable String produtoId) {
 		Objects.requireNonNull(produtoId);
-		var solicitante = usuarioAutenticado();
+		var solicitanteOpt = usuarioAutenticadoOpcional();
 		var produto = new ProdutoIdentificador(produtoId.trim());
 
 		var cartaRecurso = resolverCartaRecurso(produto);
 		var resumo = avaliacaoServico.consultarResumo(produto);
-		var elegibilidade = elegibilidadeProxy.verificarElegibilidade(solicitante, produto);
-		var minhaAvaliacao = buscarMinhaAvaliacaoValida(solicitante, produto);
-		var compras = compraRepositorio.listarPorUsuarioEProduto(solicitante, produto).stream()
-				.map(AvaliacaoProdutoControlador::paraCompraRecurso).toList();
+		boolean podeAvaliar = false;
+		@Nullable
+		String motivoInelegibilidade = MOTIVO_VISITANTE;
+		@Nullable
+		AvaliacaoItemRecurso minhaAvaliacao = null;
+		List<CompraVerificadaItemRecurso> compras = List.of();
+
+		if (solicitanteOpt.isPresent()) {
+			var solicitante = solicitanteOpt.get();
+			var elegibilidade = elegibilidadeProxy.verificarElegibilidade(solicitante, produto);
+			podeAvaliar = elegibilidade.isPodeAvaliar();
+			motivoInelegibilidade = elegibilidade.getMotivoInelegibilidade().orElse(null);
+			minhaAvaliacao = buscarMinhaAvaliacaoValida(solicitante, produto);
+			compras = compraRepositorio.listarPorUsuarioEProduto(solicitante, produto).stream()
+					.map(AvaliacaoProdutoControlador::paraCompraRecurso).toList();
+		}
+
 		var avaliacoes = avaliacaoServico.listarAvaliacoesValidas(produto).stream()
 				.map(this::paraAvaliacaoRecurso).toList();
 
-		return new DetalhesAvaliacoesCartaRecurso(cartaRecurso, paraResumoRecurso(resumo),
-				elegibilidade.isPodeAvaliar(), elegibilidade.getMotivoInelegibilidade().orElse(null), minhaAvaliacao,
-				compras, avaliacoes);
+		return new DetalhesAvaliacoesCartaRecurso(cartaRecurso, paraResumoRecurso(resumo), podeAvaliar,
+				motivoInelegibilidade, minhaAvaliacao, compras, avaliacoes);
 	}
 
 	@PostMapping("{produtoId}/avaliar")
@@ -111,19 +125,28 @@ public class AvaliacaoProdutoControlador {
 		return paraAvaliacaoRecurso(salva);
 	}
 
-	private CartaCatalogoAvaliacaoRecurso montarItemCatalogo(UsuarioIdentificador solicitante,
+	private CartaCatalogoAvaliacaoRecurso montarItemCatalogo(Optional<UsuarioIdentificador> solicitanteOpt,
 			CartaColecaoResumo carta) {
 		var produto = new ProdutoIdentificador(carta.getCarta().toString());
 		var resumo = avaliacaoServico.consultarResumo(produto);
-		var elegibilidade = elegibilidadeProxy.verificarElegibilidade(solicitante, produto);
-		var minhaAvaliacao = buscarMinhaAvaliacaoValida(solicitante, produto);
+		boolean podeAvaliar = false;
+		@Nullable
+		String motivo = MOTIVO_VISITANTE;
+		@Nullable
+		AvaliacaoItemRecurso minhaAvaliacao = null;
+		if (solicitanteOpt.isPresent()) {
+			var solicitante = solicitanteOpt.get();
+			var elegibilidade = elegibilidadeProxy.verificarElegibilidade(solicitante, produto);
+			podeAvaliar = elegibilidade.isPodeAvaliar();
+			motivo = elegibilidade.getMotivoInelegibilidade().orElse(null);
+			minhaAvaliacao = buscarMinhaAvaliacaoValida(solicitante, produto);
+		}
 		var img = carta.getImagem().orElse(null);
 		return new CartaCatalogoAvaliacaoRecurso(produto.toString(), carta.getCodigo(), carta.getNomeCarta(),
 				carta.getColecao(), carta.getNomeColecao(), carta.getRaridade(), carta.getCor(), carta.getTipoCarta(),
 				carta.getCustoCarta(), carta.getPoderCarta(), carta.getPrecoMercado(), carta.getPrecoInventario(),
 				carta.getImagemId(), img, resumo.getMedia(), resumo.getQuantidadeValida(),
-				converterDistribuicao(resumo.getDistribuicaoNotas()), elegibilidade.isPodeAvaliar(),
-				elegibilidade.getMotivoInelegibilidade().orElse(null), minhaAvaliacao);
+				converterDistribuicao(resumo.getDistribuicaoNotas()), podeAvaliar, motivo, minhaAvaliacao);
 	}
 
 	private CartaMetadadosRecurso resolverCartaRecurso(ProdutoIdentificador produto) {
@@ -181,6 +204,18 @@ public class AvaliacaoProdutoControlador {
 
 	private UsuarioIdentificador usuarioAutenticado() {
 		return new UsuarioIdentificador(segurancaServico.getUsuario());
+	}
+
+	private Optional<UsuarioIdentificador> usuarioAutenticadoOpcional() {
+		try {
+			var usuario = segurancaServico.getUsuario();
+			if (usuario == null || usuario.isBlank() || "anonymousUser".equalsIgnoreCase(usuario)) {
+				return Optional.empty();
+			}
+			return Optional.of(new UsuarioIdentificador(usuario));
+		} catch (RuntimeException excecao) {
+			return Optional.empty();
+		}
 	}
 
 	public record AvaliarCartaRequisicao(int nota, @Nullable String comentario, @Nullable String autorUsuario) {

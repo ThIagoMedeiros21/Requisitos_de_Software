@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.loja.carrinho.CarrinhoServico;
-import com.cesar.tgchub.tcghub.dominio.loja.catalogo.CatalogoLojaServico;
 import com.cesar.tgchub.tcghub.dominio.loja.catalogo.ProdutoIdentificador;
+import com.cesar.tgchub.tcghub.dominio.loja.catalogo.spi.IProdutoLojaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.loja.frete.FreteServico;
 import com.cesar.tgchub.tcghub.dominio.loja.frete.ModalidadeFrete;
 import com.cesar.tgchub.tcghub.dominio.loja.frete.RegraTarifaFrete;
@@ -28,14 +28,14 @@ import dev.sauloaraujo.d5.framework.ui.Backend;
 public class FreteControlador {
 	private final ISegurancaServico segurancaServico;
 	private final FreteServico freteServico;
-	private final CatalogoLojaServico catalogoLojaServico;
+	private final IProdutoLojaRepositorio produtoLojaRepositorio;
 	private final CarrinhoServico carrinhoServico;
 
 	public FreteControlador(ISegurancaServico segurancaServico, FreteServico freteServico,
-			CatalogoLojaServico catalogoLojaServico, CarrinhoServico carrinhoServico) {
+			IProdutoLojaRepositorio produtoLojaRepositorio, CarrinhoServico carrinhoServico) {
 		this.segurancaServico = Objects.requireNonNull(segurancaServico);
 		this.freteServico = Objects.requireNonNull(freteServico);
-		this.catalogoLojaServico = Objects.requireNonNull(catalogoLojaServico);
+		this.produtoLojaRepositorio = Objects.requireNonNull(produtoLojaRepositorio);
 		this.carrinhoServico = Objects.requireNonNull(carrinhoServico);
 	}
 
@@ -74,7 +74,7 @@ public class FreteControlador {
 		if (produtoId != null && !produtoId.isBlank()) {
 			int qtd = quantidade != null ? quantidade : 1;
 			Validate.isTrue(qtd > 0, "A quantidade para simulação de frete deve ser positiva");
-			var produto = catalogoLojaServico.buscarProduto(new ProdutoIdentificador(produtoId.trim()));
+			var produto = produtoLojaRepositorio.buscarPorIdentificador(new ProdutoIdentificador(produtoId.trim()));
 			long pesoTotal = (long) produto.getPesoGramas() * qtd;
 			Validate.isTrue(pesoTotal <= Integer.MAX_VALUE, FreteServico.SEM_TARIFA_DISPONIVEL_MENSAGEM);
 			return (int) pesoTotal;
@@ -82,7 +82,7 @@ public class FreteControlador {
 		var carrinho = carrinhoServico.consultarOuCriar(new UsuarioIdentificador(segurancaServico.getUsuario()));
 		long peso = 0L;
 		for (var item : carrinho.getItens()) {
-			var produto = catalogoLojaServico.buscarProduto(item.getProduto());
+			var produto = produtoLojaRepositorio.buscarPorIdentificador(item.getProduto());
 			long pesoItem = (long) produto.getPesoGramas() * item.getQuantidade();
 			Validate.isTrue(pesoItem <= Integer.MAX_VALUE - peso, FreteServico.SEM_TARIFA_DISPONIVEL_MENSAGEM);
 			peso += pesoItem;

@@ -21,8 +21,10 @@ import com.cesar.tgchub.tcghub.aplicacao.adm.abertura.AberturaProjecao;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.Abertura;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaIdentificador;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaServico;
+import com.cesar.tgchub.tcghub.dominio.adm.abertura.IAnimeThemesCatalogoProxy;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.NumeroAbertura;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.StatusAbertura;
+import com.cesar.tgchub.tcghub.dominio.adm.abertura.spi.IAberturaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.spi.IAberturaPreferidaRepositorio;
 
 import dev.sauloaraujo.d5.framework.ui.Backend;
@@ -33,12 +35,28 @@ public class AberturaControlador {
 	private final AberturaServico servico;
 	private final AberturaAplicacaoServico aplicacaoServico;
 	private final IAberturaPreferidaRepositorio preferidaRepositorio;
+	private final IAnimeThemesCatalogoProxy animeThemesCatalogoProxy;
+	private final IAberturaRepositorio aberturaRepositorio;
 
 	public AberturaControlador(AberturaServico servico, AberturaAplicacaoServico aplicacaoServico,
-			IAberturaPreferidaRepositorio preferidaRepositorio) {
+			IAberturaPreferidaRepositorio preferidaRepositorio, IAnimeThemesCatalogoProxy animeThemesCatalogoProxy,
+			IAberturaRepositorio aberturaRepositorio) {
 		this.servico = Objects.requireNonNull(servico);
 		this.aplicacaoServico = Objects.requireNonNull(aplicacaoServico);
 		this.preferidaRepositorio = Objects.requireNonNull(preferidaRepositorio);
+		this.animeThemesCatalogoProxy = Objects.requireNonNull(animeThemesCatalogoProxy);
+		this.aberturaRepositorio = Objects.requireNonNull(aberturaRepositorio);
+	}
+
+	@GetMapping("animethemes/pesquisa")
+	public List<AberturaAnimeThemesRecurso> pesquisarAnimeThemes(
+			@RequestParam(required = false) @Nullable String termo) {
+		var filtro = Objects.requireNonNullElse(termo, "").trim();
+		return animeThemesCatalogoProxy.pesquisar(filtro).stream()
+				.map(item -> new AberturaAnimeThemesRecurso(item.getNumero(), item.getNome(), item.getArtista(),
+						item.getEpisodios(), item.getImagem(), item.getVideo(), item.getOrigem(),
+						aberturaRepositorio.existePorNumero(item.getNumero())))
+				.toList();
 	}
 
 	@GetMapping("pesquisa")
@@ -143,5 +161,9 @@ public class AberturaControlador {
 	}
 
 	public record AberturaPesquisaRecurso(int total, int ativas, int inativas, List<AberturaAdminRecurso> itens) {
+	}
+
+	public record AberturaAnimeThemesRecurso(int numero, String nome, String artista, String episodios, String imagem,
+			String video, String origem, boolean jaCadastrada) {
 	}
 }

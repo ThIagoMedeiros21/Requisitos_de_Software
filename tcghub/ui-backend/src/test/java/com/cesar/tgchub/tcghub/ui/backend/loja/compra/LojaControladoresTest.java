@@ -90,11 +90,11 @@ class LojaControladoresTest {
 				.andExpect(jsonPath("$.perfilComunitario.buscar").value(true))
 				.andExpect(jsonPath("$.colecaoPessoal.buscar").value(true));
 
-		mockMvc.perform(get("/backend/loja/catalogo/produtos")).andExpect(status().isUnauthorized());
+		mockMvc.perform(get("/backend/loja/catalogo/produtos")).andExpect(status().isOk());
 		mockMvc.perform(get("/backend/loja/carrinho")).andExpect(status().isUnauthorized());
 		mockMvc.perform(get("/backend/loja/enderecos")).andExpect(status().isUnauthorized());
 		mockMvc.perform(get("/backend/loja/frete/simular?cep=01310-100&pesoGramas=400"))
-				.andExpect(status().isUnauthorized());
+				.andExpect(status().isOk());
 		mockMvc.perform(get("/backend/loja/pedidos")).andExpect(status().isUnauthorized());
 	}
 

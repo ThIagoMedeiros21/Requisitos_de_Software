@@ -110,6 +110,20 @@ class AberturaControladoresTest {
 				.andExpect(status().isOk());
 		mockMvc.perform(post("/backend/adm/abertura/{id}/excluir", id99).with(httpBasic("a", "a")).with(csrf()))
 				.andExpect(status().isOk());
+
+		// Autocomplete AnimeThemes via Proxy: bloqueado para anônimo (401) e usuário comum (403), liberado para admin (200)
+		mockMvc.perform(get("/backend/adm/abertura/animethemes/pesquisa?termo=We Are"))
+				.andExpect(status().isUnauthorized());
+
+		mockMvc.perform(get("/backend/adm/abertura/animethemes/pesquisa?termo=We Are")
+						.with(httpBasic("lucas", "lucas")))
+				.andExpect(status().isForbidden());
+
+		mockMvc.perform(get("/backend/adm/abertura/animethemes/pesquisa?termo=We Are")
+						.with(httpBasic("a", "a")))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].numero").value(1))
+				.andExpect(jsonPath("$[0].jaCadastrada").value(true));
 	}
 
 	@Test

@@ -4,6 +4,7 @@ import java.util.Objects;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.core.userdetails.User;
@@ -33,6 +34,13 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 			AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorizacao) {
 		Objects.requireNonNull(autorizacao);
 		autorizacao.requestMatchers(CADASTRO).permitAll();
+		autorizacao.requestMatchers(HttpMethod.GET,
+				"/" + Backend.PREFIXO + "loja/vitrine",
+				"/" + Backend.PREFIXO + "loja/catalogo/produtos",
+				"/" + Backend.PREFIXO + "loja/catalogo/produtos/**",
+				"/" + Backend.PREFIXO + "loja/frete/simular",
+				"/" + Backend.PREFIXO + "comunidade/avaliacao-produto/catalogo",
+				"/" + Backend.PREFIXO + "comunidade/avaliacao-produto/*/pesquisa").permitAll();
 		autorizacao.requestMatchers(BACKEND).authenticated();
 	}
 

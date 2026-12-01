@@ -1,6 +1,7 @@
 package com.cesar.tgchub.tcghub.ui.backend.loja.compra;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,34 +17,36 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.ICatalogoCartaConsulta;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.CartaColecaoResumo;
+import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.CartaIdentificador;
 import com.cesar.tgchub.tcghub.dominio.loja.catalogo.CatalogoLojaServico;
 import com.cesar.tgchub.tcghub.dominio.loja.catalogo.FiltroCatalogoLoja;
 import com.cesar.tgchub.tcghub.dominio.loja.catalogo.ProdutoIdentificador;
 import com.cesar.tgchub.tcghub.dominio.loja.catalogo.ProdutoLoja;
 import com.cesar.tgchub.tcghub.dominio.loja.catalogo.spi.IProdutoLojaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.loja.estoque.DisponibilidadeProduto;
-import com.cesar.tgchub.tcghub.dominio.loja.estoque.DisponibilidadeProdutoServico;
+import com.cesar.tgchub.tcghub.dominio.loja.estoque.spi.IDisponibilidadeProdutoRepositorio;
 
+import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.ui.Backend;
 
 @RestController
 @RequestMapping(Backend.PREFIXO + "loja/catalogo/produtos")
 public class CatalogoLojaControlador {
-	private final CatalogoLojaServico catalogoLojaServico;
 	private final IProdutoLojaRepositorio produtoLojaRepositorio;
-	private final DisponibilidadeProdutoServico disponibilidadeProdutoServico;
+	private final IDisponibilidadeProdutoRepositorio disponibilidadeProdutoRepositorio;
 	private final ICatalogoCartaConsulta catalogoCartaConsulta;
+	private final AvaliacaoProdutoServico avaliacaoProdutoServico;
 
-	public CatalogoLojaControlador(CatalogoLojaServico catalogoLojaServico,
-			IProdutoLojaRepositorio produtoLojaRepositorio,
-			DisponibilidadeProdutoServico disponibilidadeProdutoServico,
-			ICatalogoCartaConsulta catalogoCartaConsulta) {
-		this.catalogoLojaServico = Objects.requireNonNull(catalogoLojaServico);
+	public CatalogoLojaControlador(IProdutoLojaRepositorio produtoLojaRepositorio,
+			IDisponibilidadeProdutoRepositorio disponibilidadeProdutoRepositorio,
+			ICatalogoCartaConsulta catalogoCartaConsulta, AvaliacaoProdutoServico avaliacaoProdutoServico) {
 		this.produtoLojaRepositorio = Objects.requireNonNull(produtoLojaRepositorio);
-		this.disponibilidadeProdutoServico = Objects.requireNonNull(disponibilidadeProdutoServico);
+		this.disponibilidadeProdutoRepositorio = Objects.requireNonNull(disponibilidadeProdutoRepositorio);
 		this.catalogoCartaConsulta = Objects.requireNonNull(catalogoCartaConsulta);
+		this.avaliacaoProdutoServico = Objects.requireNonNull(avaliacaoProdutoServico);
 	}
 
 	@GetMapping
@@ -59,7 +62,7 @@ public class CatalogoLojaControlador {
 				Optional.ofNullable(cor), Optional.ofNullable(raridade), Optional.ofNullable(tipo),
 				Optional.ofNullable(precoMin), Optional.ofNullable(precoMax));
 
-		var encontrados = catalogoLojaServico.listarCatalogo(filtro);
+		var encontrados = produtoLojaRepositorio.listarAtivosPorFiltro(filtro);
 		var ordenados = ordenarProdutos(encontrados, ordenacao).stream()
 				.map(this::paraProdutoRecurso)
 				.toList();
@@ -71,11 +74,12 @@ public class CatalogoLojaControlador {
 	@GetMapping("{produtoId}")
 	public ProdutoDetalheRecurso consultarProduto(@PathVariable String produtoId) {
 		Objects.requireNonNull(produtoId);
-		var produto = catalogoLojaServico.buscarProduto(new ProdutoIdentificador(produtoId.trim()));
+		var produto = resolverProdutoPorIdOuCarta(produtoId.trim());
 		var recurso = paraProdutoRecurso(produto);
 
 		var variantes = produto.getCarta().isPresent()
-				? catalogoLojaServico.listarVariantesCarta(produto.getCarta().get()).stream()
+				? produtoLojaRepositorio.listarPorCarta(produto.getCarta().get()).stream()
+						.filter(ProdutoLoja::isAtivo)
 						.map(this::paraVarianteRecurso)
 						.toList()
 				: List.of(paraVarianteRecurso(produto));
@@ -87,7 +91,25 @@ public class CatalogoLojaControlador {
 				recurso.card_name(), recurso.set_id(), recurso.set_name(), recurso.rarity(), recurso.card_color(),
 				recurso.card_type(), recurso.card_cost(), recurso.card_power(), recurso.sub_types(),
 				recurso.counter_amount(), recurso.attribute(), recurso.market_price(), recurso.inventory_price(),
-				recurso.card_image_id(), recurso.card_image(), variantes);
+				recurso.card_image_id(), recurso.card_image(), recurso.mediaAvaliacao(),
+				recurso.quantidadeAvaliacoes(), variantes);
+	}
+
+	private ProdutoLoja resolverProdutoPorIdOuCarta(String codigoBruto) {
+		var prodId = new ProdutoIdentificador(codigoBruto);
+		if (produtoLojaRepositorio.existePorIdentificador(prodId)) {
+			return produtoLojaRepositorio.buscarPorIdentificador(prodId);
+		}
+		var variantesCarta = produtoLojaRepositorio.listarPorCarta(new CartaIdentificador(codigoBruto)).stream()
+				.filter(ProdutoLoja::isAtivo)
+				.toList();
+		if (!variantesCarta.isEmpty()) {
+			return variantesCarta.stream()
+					.filter(v -> v.getCondicao().map(c -> c.equalsIgnoreCase("Near Mint")).orElse(false))
+					.findFirst()
+					.orElse(variantesCarta.getFirst());
+		}
+		throw new AgregadoInexistenteExcecao(CatalogoLojaServico.IDENTIFICADOR_INEXISTENTE_MODELO.formatted(codigoBruto));
 	}
 
 	private List<ProdutoLoja> ordenarProdutos(List<ProdutoLoja> produtos, @Nullable String ordenacao) {
@@ -124,11 +146,21 @@ public class CatalogoLojaControlador {
 				List.copyOf(tipos));
 	}
 
-	private ProdutoLojaRecurso paraProdutoRecurso(ProdutoLoja produto) {
+	ProdutoLojaRecurso paraProdutoRecurso(ProdutoLoja produto) {
 		var produtoId = produto.getIdentificador().orElseThrow();
-		DisponibilidadeProduto disp = disponibilidadeProdutoServico.buscarPorProduto(produtoId);
+		DisponibilidadeProduto disp = disponibilidadeProdutoRepositorio.buscarPorProduto(produtoId);
 		Optional<CartaColecaoResumo> cartaOpt = produto.getCarta()
 				.flatMap(catalogoCartaConsulta::buscarCartaPorIdentificador);
+
+		var mediaAvaliacao = BigDecimal.ZERO.setScale(1, RoundingMode.HALF_UP);
+		int quantidadeAvaliacoes = 0;
+		if (produto.getCarta().isPresent()) {
+			var resumo = avaliacaoProdutoServico.consultarResumo(
+					new com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.ProdutoIdentificador(
+							produto.getCarta().get().toString()));
+			mediaAvaliacao = resumo.getMedia();
+			quantidadeAvaliacoes = resumo.getQuantidadeValida();
+		}
 
 		if (cartaOpt.isPresent()) {
 			var c = cartaOpt.get();
@@ -140,7 +172,8 @@ public class CatalogoLojaControlador {
 					disp.quantidadeReservada(), disp.quantidadeDisponivel(), c.getCodigo(), c.getNomeCarta(),
 					c.getColecao(), c.getNomeColecao(), c.getRaridade(), c.getCor(), c.getTipoCarta(),
 					c.getCustoCarta(), c.getPoderCarta(), c.getSubTipos(), c.getContraAtaque(), c.getAtributo(),
-					c.getPrecoMercado(), c.getPrecoInventario(), c.getImagemId(), c.getImagem().orElse(null));
+					c.getPrecoMercado(), c.getPrecoInventario(), c.getImagemId(), c.getImagem().orElse(null),
+					mediaAvaliacao, quantidadeAvaliacoes);
 		}
 
 		var codigo = produtoId.toString();
@@ -153,7 +186,8 @@ public class CatalogoLojaControlador {
 				produto.getPesoGramas(), produto.isAtivo(), disp.getQuantidadeTotal(), disp.quantidadeReservada(),
 				disp.quantidadeDisponivel(), codigo, produto.getNome(), setId, "One Piece TCG",
 				produto.getRaridade().orElse("-"), produto.getCor().orElse("-"), tipoRotulo, "-", "-", "-", 0, "-",
-				produto.getPrecoAtual(), produto.getPrecoAtual(), codigo, imagemFallback);
+				produto.getPrecoAtual(), produto.getPrecoAtual(), codigo, imagemFallback, mediaAvaliacao,
+				quantidadeAvaliacoes);
 	}
 
 	private static String resolverImagemProdutoNaoCarta(String codigo) {
@@ -165,7 +199,7 @@ public class CatalogoLojaControlador {
 
 	private VarianteProdutoRecurso paraVarianteRecurso(ProdutoLoja variante) {
 		var varId = variante.getIdentificador().orElseThrow();
-		var disp = disponibilidadeProdutoServico.buscarPorProduto(varId);
+		var disp = disponibilidadeProdutoRepositorio.buscarPorProduto(varId);
 		return new VarianteProdutoRecurso(varId.toString(), variante.getCondicao().orElse("Padrão"),
 				variante.getPrecoAtual(), disp.quantidadeDisponivel());
 	}
@@ -180,7 +214,8 @@ public class CatalogoLojaControlador {
 			int quantidadeTotal, int quantidadeReservada, int quantidadeDisponivel, String card_set_id,
 			String card_name, String set_id, String set_name, String rarity, String card_color, String card_type,
 			String card_cost, String card_power, String sub_types, int counter_amount, String attribute,
-			BigDecimal market_price, BigDecimal inventory_price, String card_image_id, @Nullable String card_image) {
+			BigDecimal market_price, BigDecimal inventory_price, String card_image_id, @Nullable String card_image,
+			BigDecimal mediaAvaliacao, int quantidadeAvaliacoes) {
 	}
 
 	public record VarianteProdutoRecurso(String produtoId, String condicao, BigDecimal precoAtual,
@@ -194,7 +229,7 @@ public class CatalogoLojaControlador {
 			String card_name, String set_id, String set_name, String rarity, String card_color, String card_type,
 			String card_cost, String card_power, String sub_types, int counter_amount, String attribute,
 			BigDecimal market_price, BigDecimal inventory_price, String card_image_id, @Nullable String card_image,
-			List<VarianteProdutoRecurso> variantes) {
+			BigDecimal mediaAvaliacao, int quantidadeAvaliacoes, List<VarianteProdutoRecurso> variantes) {
 	}
 
 	public record CatalogoProdutosRecurso(List<ProdutoLojaRecurso> produtos,
