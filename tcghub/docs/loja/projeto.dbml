@@ -1,8 +1,9 @@
 // Modelo de banco de dados relacional do subdomínio loja (DBML 10.1.1)
-// Escopo atual: R2 — Comprar produto (R3 Recomendação de cartas e R4 Wishlist fora deste escopo até suas respectivas etapas).
+// Escopo atual: R2 — Comprar produto e R3 — Recomendação de cartas (R4 Wishlist fora deste escopo até sua respectiva etapa).
 // Referências externas a Usuario (USR_), Colecao (adm) e Carta/CompraVerificada (comunidade) permanecem desacopladas por identificadores lógicos e Observer/SPI (loja -> comunidade -> adm -> compartilhado, sem ciclos).
 // Prefixos únicos de 3 letras (sem colisão com ABR_, AMI_, APR_, AVA_, COT_, CPE_, CVE_, DFA_, ICP_, PCF_, PCM_, USR_):
-// PRD_, EST_, RES_, CAR_, ICA_, END_, TRF_, PED_, IPE_, TPA_, ENV_, EVP_, CPA_.
+// R2: PRD_, EST_, RES_, CAR_, ICA_, END_, TRF_, PED_, IPE_, TPA_, ENV_, EVP_, CPA_.
+// R3: PRE_, PCO_, PCR_, PTC_, PRR_, CPO_, PCC_, EPR_.
 
 Table PRD_PRODUTO {
   PRD_ID bigint [pk, increment]
@@ -191,5 +192,106 @@ Table CPA_CONCILIACAO_PAGAMENTO {
   indexes {
     (PED_ID, CPA_INDICE) [unique]
     (PED_ID, CPA_CODIGO) [unique]
+  }
+}
+
+// ==================== R3 — Recomendação de cartas ====================
+
+Table PRE_PREFERENCIAS_USUARIO {
+  PRE_ID bigint [pk, increment]
+  PRE_USR_ID varchar(100) [not null, unique]
+  PRE_PRECO_MINIMO decimal(12,2)
+  PRE_PRECO_MAXIMO decimal(12,2)
+  PRE_CRIADO_EM timestamp [not null]
+  PRE_ATUALIZADO_EM timestamp [not null]
+}
+
+Table PCO_PREFERENCIA_COLECAO {
+  PCO_ID bigint [pk, increment]
+  PRE_ID bigint [not null, ref: > PRE_PREFERENCIAS_USUARIO.PRE_ID]
+  PCO_INDICE int [not null]
+  PCO_COLECAO_ID varchar(50) [not null]
+
+  indexes {
+    (PRE_ID, PCO_INDICE) [unique]
+    (PRE_ID, PCO_COLECAO_ID) [unique]
+  }
+}
+
+Table PCR_PREFERENCIA_COR {
+  PCR_ID bigint [pk, increment]
+  PRE_ID bigint [not null, ref: > PRE_PREFERENCIAS_USUARIO.PRE_ID]
+  PCR_INDICE int [not null]
+  PCR_COR varchar(50) [not null]
+
+  indexes {
+    (PRE_ID, PCR_INDICE) [unique]
+    (PRE_ID, PCR_COR) [unique]
+  }
+}
+
+Table PTC_PREFERENCIA_TIPO {
+  PTC_ID bigint [pk, increment]
+  PRE_ID bigint [not null, ref: > PRE_PREFERENCIAS_USUARIO.PRE_ID]
+  PTC_INDICE int [not null]
+  PTC_TIPO_CARTA varchar(50) [not null]
+
+  indexes {
+    (PRE_ID, PTC_INDICE) [unique]
+    (PRE_ID, PTC_TIPO_CARTA) [unique]
+  }
+}
+
+Table PRR_PREFERENCIA_RARIDADE {
+  PRR_ID bigint [pk, increment]
+  PRE_ID bigint [not null, ref: > PRE_PREFERENCIAS_USUARIO.PRE_ID]
+  PRR_INDICE int [not null]
+  PRR_RARIDADE varchar(30) [not null]
+
+  indexes {
+    (PRE_ID, PRR_INDICE) [unique]
+    (PRE_ID, PRR_RARIDADE) [unique]
+  }
+}
+
+Table CPO_CARTA_POPULAR {
+  CPO_ID bigint [pk, increment]
+  CPO_CARTA_ID varchar(100) [not null, unique]
+  CPO_POSICAO int [not null, unique]
+  CPO_ATIVO boolean [not null]
+  CPO_ATUALIZADO_EM timestamp [not null]
+}
+
+Table PCC_PERFIL_CONSUMO_CARTA {
+  PCC_ID bigint [pk, increment]
+  PCC_USR_ID varchar(100) [not null]
+  PCC_PEDIDO_ID varchar(100) [not null]
+  PCC_CARTA_ID varchar(100) [not null]
+  PCC_COLECAO_ID varchar(50)
+  PCC_COR varchar(50)
+  PCC_TIPO_CARTA varchar(50)
+  PCC_RARIDADE varchar(30)
+  PCC_PRECO_UNITARIO decimal(12,2) [not null]
+  PCC_QUANTIDADE_LIQUIDA int [not null]
+  PCC_ATUALIZADO_EM timestamp [not null]
+
+  indexes {
+    (PCC_USR_ID, PCC_PEDIDO_ID, PCC_CARTA_ID) [unique]
+    (PCC_USR_ID)
+  }
+}
+
+Table EPR_EVENTO_PERFIL_RECOMENDACAO {
+  EPR_ID bigint [pk, increment]
+  EPR_EVENTO_ID varchar(120) [not null, unique]
+  EPR_TIPO_EVENTO varchar(30) [not null]
+  EPR_USR_ID varchar(100) [not null]
+  EPR_PEDIDO_ID varchar(100) [not null]
+  EPR_CARTA_ID varchar(100)
+  EPR_QUANTIDADE int [not null]
+  EPR_PROCESSADO_EM timestamp [not null]
+
+  indexes {
+    (EPR_USR_ID, EPR_PEDIDO_ID)
   }
 }

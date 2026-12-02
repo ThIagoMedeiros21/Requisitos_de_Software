@@ -1,7 +1,7 @@
 # Mapa da História do Usuário (User Story Map) — TCGHub
 
 > [!NOTE]
-> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e as entregas de **Ricardo Freitas** (`R1 — Minha coleção` em `comunidade / F005` e **`R2 — Comprar produto`** em `loja`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
+> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e as entregas de **Ricardo Freitas** (`R1 — Minha coleção` em `comunidade / F005`, `R2 — Comprar produto` em `loja / F001` e **`R3 — Recomendação de cartas`** em `loja / F002`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
 
 ---
 
@@ -16,8 +16,9 @@ Todas as funcionalidades mapeadas entregam ciclos completos de **escrita (criaç
   4. `adm / F001` + `comunidade / F004`: **Abertura preferida do anime One Piece** (`Abertura`, `AberturaPreferida`, `AberturaPreferidaPrivacidadeProxy`)
   5. `comunidade / F005`: **Minha coleção (`R1` — Ricardo Freitas)** (`ColecaoPessoal`, `CotacaoReferencia`, `ColecaoPessoalObserver`)
   6. `loja / F001`: **Comprar produto (`R2` — Ricardo Freitas)** (`Carrinho`, `Pedido`, `DisponibilidadeProduto`, `FreteServico`, `CompraServico`, `PedidoEventoObserver`, `DisponibilidadeEstoqueObserver`)
+  7. `loja / F002`: **Recomendação de cartas (`R3` — Ricardo Freitas)** (`PreferenciasUsuario`, `CartaPopular`, `PerfilConsumoCarta`, `EventoPerfilRecomendacao`, `RecomendacaoServico`, `RecomendacaoPerfilObserver`)
 - **Glossário base**: [docs/linguagem-onipresente/README.md](../linguagem-onipresente/README.md).
-- **Funcionalidades pendentes de incorporação futura**: [docs/thiago-pendente/README.md](../thiago-pendente/README.md) (4 funcionalidades de Thiago Medeiros) e entregas futuras de Ricardo em `loja` (`R3 — Recomendação de cartas` e `R4 — Wishlist`).
+- **Funcionalidades pendentes de incorporação futura**: [docs/thiago-pendente/README.md](../thiago-pendente/README.md) (4 funcionalidades de Thiago Medeiros) e entrega futura de Ricardo em `loja` (`R4 — Wishlist`).
 
 ---
 
@@ -32,6 +33,7 @@ flowchart LR
     A5 --> A6["6. Escolher Abertura e Ver Ranking"]
     A6 --> A7["7. Gerenciar Colecao Pessoal e Acompanhar Valuation"]
     A7 --> A8["8. Explorar Catalogo, Gerenciar Carrinho e Comprar Produto (R2)"]
+    A8 --> A9["9. Personalizar Preferencias e Descobrir Cartas Recomendadas (R3)"]
 ```
 
 | Coluna do Backbone | Atividade do Usuário / Administrador | Subdomínio / Funcionalidade | Operações de Escrita & Validação | Operações de Leitura & Privacidade |
@@ -44,6 +46,7 @@ flowchart LR
 | **A6** | Escolher abertura preferida e acompanhar comunidade/amigos | `comunidade / F004` | Escolher/substituir abertura ativa (1 por usuário), ocultar/reexibir no perfil | Listar ativas com contagem de amigos, ranking Top 5, detalhes e correspondência |
 | **A7** | Gerenciar acervo pessoal (*Binder*), progresso e valuation (`R1`) | `comunidade / F005` | Cadastrar/consolidar `(carta, idioma, condicao)`, editar/zerar (`0` remove), remover, alternar `resumoPublico` | Consultar binder, progresso por coleção (`COUNT DISTINCT`), valuation (com sinalização parcial), resumo público autorizado e aviso de posse na Wishlist |
 | **A8** | Explorar catálogo, gerenciar carrinho, pagar e acompanhar pedidos (`R2`) | `loja / F001` | Adicionar/consolidar/editar/remover item do carrinho (`RN001`), cadastrar/selecionar endereço (`RN005`), criar pedido `PENDENTE` com reserva de 30 min (`RN002`), iniciar/repetir pagamento (`PIX`/`CARTAO` — `RN004`, `RN007`), confirmar pagamento idempotente (`RN006`), expirar/cancelar pedido (`RN008`) e conciliar divergências (`RN010`) | Filtrar catálogo e variantes com estoque disponível (`RN001`), simular frete `PAC`/`SEDEX` (`RN003`), consultar resumo de valores e prazo, listar histórico próprio e rastreamento `Envio` com privacidade (`RN009`) |
+| **A9** | Personalizar preferências e descobrir cartas recomendadas (`R3`) | `loja / F002` | Cadastrar, consultar, alterar e remover `PreferenciasUsuario` (`colecoes`, `cores`, `tipos`, `raridades` múltiplos e `FaixaPreco` `0 <= min <= max` — `RF001`, `RN002`); atualizar/reverter `PerfilConsumoCarta` de forma idempotente via `RecomendacaoPerfilObserver` (`RF002`, `RN001`, `RN007`); adicionar carta recomendada ao carrinho com revalidação de estoque ao vivo (`RF005`, `RN005`) | Consultar recomendações `Para Você` (`40% H / 60% P`, pesos `30/25/15/15/15`, unicidade por `Carta`, penalização `-0,10` para já compradas, disponibilidade ativa — `RF003`, `RF004`, `RF005`, `RN003`, `RN004`, `RN005`), inspecionar breakdown `Por quê?`, e consultar fallback/aba `Populares` (`CartaPopular` — `RF006`, `RN006`) |
 
 ---
 
@@ -210,6 +213,37 @@ flowchart LR
 | **US-55** | `RN010` | `Invalidar tentativa anterior ao criar nova tentativa e encaminhar pagamento tardio para conciliação` (linhas `164–171`); `Encaminhar para conciliação pagamento com valor divergente do autorizado` (linhas `173–176`); `Encaminhar para conciliação pagamento tardio referente a pedido já cancelado` (linhas `178–181`) | `R-P06`, `R-P07`, `R-P09` (`/loja/checkout`, `/loja/pedidos/:pedidoId`) |
 | **US-57**, **US-58** | `RN009`, `RF Pedidos` | `Consultar somente os próprios pedidos e acompanhar rastreamento da entrega` (linhas `185–194`) | `R-P08`, `R-P09` (`/loja/pedidos`, `/loja/pedidos/:pedidoId`) |
 
+### 3.7 `loja / F002` — Recomendação de Cartas (Detalhamento Etapa `R3` — Ricardo Freitas)
+
+> [!NOTE]
+> Detalhamento operacional da **Etapa `R3` (`loja / F002 — Recomendação de cartas`)** alinhado ao frontend standalone `/frontend/` (Design System Stitch *Nautical Blue & White Marketplace*, `projects/18247718655827442438`, `tokens.css`, zero Bootstrap/Angular), ao padrão GoF exclusivo **`Observer`** (`RecomendacaoPerfilObserver` conectado ao `PedidoEventoObserver` em `LojaInfraConfiguracao`), ao grafo acíclico **`loja → comunidade → adm → compartilhado`**, à especificação [F002.md](../../tcghub/docs/loja/funcionalidades/F002.md) (`RF001`–`RF007`, `RN001`–`RN007`), ao protótipo oficial **`R-P10`** (`Protótipo 10 — Aba de recomendações` / `image10.png` de `TCGHub_Funcionalidades_Ricardo.docx`, com **exclusão explícita** de `Compatíveis com seu Deck`, `Tenho Interesse` / `R4 Wishlist` e itens selados sem `Carta`) e aos **10 cenários BDD** de [recomendacao-de-cartas.feature](../../tcghub/dominio-loja/src/test/resources/features/recomendacao-de-cartas.feature).
+
+```mermaid
+flowchart LR
+    R3_1["1. Configurar Preferencias Personalizadas (RF001 / RN002)"] --> R3_2["2. Consolidar Perfil Pago via Observer Idempotente (RF002 / RN001, RN007)"]
+    R3_2 --> R3_3["3. Calcular Compatibilidade 40% H / 60% P + Penalizacao -0.10 (RF003, RF004 / RN003, RN004)"]
+    R3_3 --> R3_4["4. Filtrar Disponiveis, Garantir Unicidade ou Fallback Popular (RF005, RF006 / RN005, RN006)"]
+    R3_4 --> R3_5["5. Exibir R-P10 e Adicionar ao Carrinho com Revalidacao ao Vivo (RF005, RF007 / RN005)"]
+```
+
+| Atividade | Fatia 1 — Preferências e Fallback Popular (`R-P10`) | Fatia 2 — Motor de Compatibilidade & Penalização (`R-P10`) | Fatia 3 — Disponibilidade ao Vivo & `Observer` Idempotente |
+| :--- | :--- | :--- | :--- |
+| **Preferências & Populares (`RF001`, `RF006`)** | **US-59**: Como cliente autenticado, quero cadastrar, consultar, alterar e remover minhas preferências (`coleções`, `cores`, `tipos`, `raridades` múltiplos e `FaixaPreco` opcional) no modal `Personalizar Recomendações` (`/loja/recomendacoes`) (`RF001`, `RN002`).<br>**US-60**: Como sistema, quero rejeitar `FaixaPreco` negativa ou invertida (`minimo > maximo`, HTTP `422`) preservando as preferências válidas existentes (`RF001`, `RN002`). | **US-61**: Como cliente sem histórico de compras pagas e sem preferências cadastradas, quero visualizar a lista manual de `CartaPopular` ativa ordenada por `posicao` (omitindo itens indisponíveis) como fallback automático na aba `Para Você` e na aba dedicada `Populares` (`RF006`, `RN005`, `RN006`). | — |
+| **Motor de Compatibilidade & Penalização (`RF003`, `RF004`)** | — | **US-62**: Como cliente autenticado, quero visualizar em `/loja/recomendacoes` recomendações ordenadas por compatibilidade combinando `40% H + 60% P` (ou `100%` da única fonte existente) com pesos `30/25/15/15/15`, excluindo atributos não informados da normalização de `P`, usando lógica `OU`, limitando multicoloridas a `25%` e inspecionando os subescores em `Por quê?` (`RF003`, `RN001`, `RN003`).<br>**US-63**: Como cliente autenticado, quero que cartas já compradas permaneçam elegíveis com redução fixa de `0,10` (piso `0,00`, independente da quantidade) e que cada `Carta` apareça uma única vez mesmo com múltiplas variantes (`RF003`, `RF004`, `RN003`, `RN004`). | — |
+| **Disponibilidade & `Observer` (`RF002`, `RF005`, `RF007`)** | — | — | **US-64**: Como cliente autenticado, quero visualizar apenas cartas com variante ativa e `disponivel > 0`, e que ao clicar `+ Adicionar` (`RF007`) o sistema revalide o estoque ao vivo rejeitando (`422`) caso a última unidade tenha acabado (`RF005`, `RN005`).<br>**US-65**: Como sistema, quero atualizar `PerfilConsumoCarta` via `RecomendacaoPerfilObserver` apenas em pagamento aprovado (`PAGO`), ignorar `PENDENTE`, reverter quantidades em reembolso confirmado e deduplicar eventos repetidos via `EventoPerfilRecomendacao` (`RF002`, `RN001`, `RN007`). |
+
+#### Rastreabilidade Completa da Etapa `R3` ↔ Requisitos (`RF001`–`RF007`) ↔ Regras (`RN001`–`RN007`) ↔ Cenários BDD (10/10)
+
+| História | Requisitos / Regras (`loja / F002`) | Cenários de `recomendacao-de-cartas.feature` (10/10) | Protótipos / Telas |
+| :--- | :--- | :--- | :--- |
+| **US-59** | `RF001`, `RN002` | `Cadastrar, consultar, alterar e remover preferências personalizadas de recomendação` (linhas `13–20`) | `R-P10` (`/loja/recomendacoes`, modal `Personalizar Recomendações`) |
+| **US-60** | `RF001`, `RN002` | `Não é possível cadastrar faixa de preço inválida nas preferências` (linhas `22–27`) | `R-P10` (validação `FaixaPreco` no modal) |
+| **US-61** | `RF006`, `RN005`, `RN006` | `Exibir cartas populares disponíveis quando não há histórico nem preferências` (linhas `31–38`) | `R-P10` (fallback `Para Você` + aba `Populares`) |
+| **US-62** | `RF003`, `RN001`, `RN003` | `Calcular recomendações combinando 40 por cento histórico e 60 por cento preferências com pesos por atributo` (linhas `42–51`); `Utilizar 100 por cento da fonte existente quando apenas histórico ou apenas preferências existirem` (linhas `53–58`); `Pontuar carta multicolorida e múltiplas preferências sem duplicar pontuação artificialmente` (linhas `76–80`) | `R-P10` (`/loja/recomendacoes` + painel `Por quê?`) |
+| **US-63** | `RF003`, `RF004`, `RN003`, `RN004`, `RN005` | `Exibir cada carta apenas uma vez mesmo com múltiplas variantes de produto e filtrar indisponíveis` (linhas `60–67`); `Penalizar cartas já compradas em 10 pontos percentuais sem gerar pontuação negativa` (linhas `84–91`) | `R-P10` (`/loja/recomendacoes`, grid + badge `-0,10`) |
+| **US-64** | `RF005`, `RF007`, `RN005` | `Revalidar disponibilidade ao tentar adicionar carta recomendada cujo estoque acabou` (linhas `69–74`) | `R-P10` (CTA `+ Adicionar` + erro `422` ao vivo) |
+| **US-65** | `RF002`, `RN001`, `RN007` | `Atualizar perfil de consumo apenas em pagamento aprovado e reverter em reembolso sem duplicar eventos` (linhas `95–107`) | `R-P10` (cards de insight atualizados via `RecomendacaoPerfilObserver`) |
+
 ---
 
 ## 4. Resumo de Cobertura Escrita vs. Leitura (Sem Funcionalidades Read-Only)
@@ -223,9 +257,10 @@ flowchart LR
 | `comunidade / F004` (Abertura preferida) | Escolher abertura ativa; substituir preferência; ocultar/reexibir visibilidade pública | Listar aberturas ativas com filtros e contagem de amigos; consultar ranking Top 5; consultar detalhes e correspondência entre amigos |
 | `comunidade / F005` (Minha coleção — `R1`) | Cadastrar/consolidar item `(carta, idioma, condicao)`; editar quantidade/observações (`0` remove); remover item; registrar/atualizar cotação (`ColecaoPessoalObserver`); alternar `resumoPublico` | Consultar binder pessoal e catálogo `optcgapi.com`; calcular progresso por coleção (`COUNT DISTINCT`) e valuation (com sinalização parcial); consultar resumo público autorizado; consultar posse total para Wishlist (`RN007`) e destaques (`IColecaoCartaConsulta`) |
 | `loja / F001` (Comprar produto — `R2`) | Adicionar/consolidar/editar/remover item no carrinho (`RN001`); cadastrar/selecionar endereço de entrega (`RN005`); criar pedido `PENDENTE` com snapshot de endereço, preço congelado e reserva de 30 min (`RN002`); iniciar/trocar tentativa de pagamento `PIX`/`CARTAO` com recálculo (`RN004`, `RN007`, `RN010`); aprovar pagamento com baixa idempotente (`RN006`); expirar/cancelar pedidos liberando reservas (`RN008`); registrar conciliação para confirmações tardias/divergentes (`RN010`) | Consultar catálogo com filtros (`colecao`, `cor`, `raridade`, `tipo`, `preco`) e variantes/disponibilidade; simular frete `PAC`/`SEDEX` por CEP e peso (`RN003`); visualizar resumo financeiro e prazo restante; listar histórico próprio de pedidos e rastreamento `Envio` com isolamento por usuário (`RN009`) |
+| `loja / F002` (Recomendação de cartas — `R3`) | Cadastrar, atualizar e remover `PreferenciasUsuario` com múltiplos valores e `FaixaPreco` validada (`0 <= min <= max`) (`RF001`, `RN002`); atualizar e reverter `PerfilConsumoCarta` de forma idempotente via `RecomendacaoPerfilObserver` + `EventoPerfilRecomendacao` (`RF002`, `RN007`); adicionar carta recomendada ao carrinho com revalidação de estoque ao vivo (`RF005`, `RN005`) | Consultar recomendações `Para Você` (`40% H / 60% P`, pesos `30/25/15/15/15`, penalização `-0,10` para já compradas, unicidade por `Carta`, disponibilidade ativa — `RF003`, `RF004`, `RF005`), inspecionar justificativa `Por quê?`, e consultar fallback/aba `Populares` (`CartaPopular` — `RF006`, `RN006`) |
 
 ---
 
 ## 5. Evolução Futura (Fora do Escopo Atual)
 
-As entregas subsequentes de **Ricardo Freitas** em `loja` (`R3 — Recomendação de cartas` e `R4 — Wishlist`) e as 4 funcionalidades de **Thiago Medeiros** (`Gestão do catálogo`, `Gestão de pedidos`, `Dashboard de vendas` e `Avise-me`, registradas em [docs/thiago-pendente/README.md](../thiago-pendente/README.md)) serão incorporadas como novas seções e colunas do backbone etapa a etapa, após validação e confirmação explícita do usuário.
+A entrega subsequente de **Ricardo Freitas** em `loja` (`R4 — Wishlist`) e as 4 funcionalidades de **Thiago Medeiros** (`Gestão do catálogo`, `Gestão de pedidos`, `Dashboard de vendas` e `Avise-me`, registradas em [docs/thiago-pendente/README.md](../thiago-pendente/README.md)) serão incorporadas como novas seções e colunas do backbone etapa a etapa, após validação e confirmação explícita do usuário.

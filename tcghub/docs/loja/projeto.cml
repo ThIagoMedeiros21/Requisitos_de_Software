@@ -369,6 +369,8 @@ BoundedContext loja implements loja {
 				-List<TipoCartaId> tipos
 				-List<RaridadeId> raridades
 				-FaixaPreco faixaPreco nullable
+				DateTime criadoEm
+				DateTime atualizadoEm
 
 				def void adicionarColecao(@ColecaoIdentificador colecao);
 				def void removerColecao(@ColecaoIdentificador colecao);
@@ -387,6 +389,7 @@ BoundedContext loja implements loja {
 					@PreferenciasUsuario buscarPorIdentificador(@PreferenciasUsuarioIdentificador identificador);
 					void alterar(@PreferenciasUsuario agregado);
 					void excluir(@PreferenciasUsuarioIdentificador identificador);
+					boolean existePorUsuario(@UsuarioIdentificador usuario);
 					@PreferenciasUsuario buscarPorUsuario(@UsuarioIdentificador usuario);
 				}
 			}
@@ -412,29 +415,135 @@ BoundedContext loja implements loja {
 				String valor
 			}
 
-			ValueObject CartaPopular {
-				-CartaIdentificador carta
-				int posicao
-				boolean ativo
-			}
-
 			ValueObject Recomendacao {
 				-CartaIdentificador carta
 				-ProdutoIdentificador produto
-				BigDecimal pontuacao nullable
+				BigDecimal pontuacao
+				BigDecimal pontuacaoHistorico
+				BigDecimal pontuacaoPreferencias
+				boolean jaComprada
+				String fonte
+				String motivo
+			}
+
+			ValueObject ResultadoRecomendacao {
+				String fonte
+				-List<Recomendacao> itens
+				String colecaoFavorita nullable
+				String categoriaMaisComprada nullable
+				BigDecimal precoMedioHistorico nullable
+			}
+
+			Service PreferenciasUsuarioServico {
+				@PreferenciasUsuario consultarOuInstanciar(@UsuarioIdentificador usuario);
+				@PreferenciasUsuario salvar(@UsuarioIdentificador usuario, List<@ColecaoIdentificador> colecoes, List<@CorId> cores, List<@TipoCartaId> tipos, List<@RaridadeId> raridades, @FaixaPreco faixaPreco);
+				void remover(@UsuarioIdentificador usuario);
 			}
 
 			Service RecomendacaoServico {
 				BigDecimal calcularCompatibilidade(@UsuarioIdentificador usuario, @CartaIdentificador carta);
-				List<@Recomendacao> recomendar(@UsuarioIdentificador usuario);
+				@ResultadoRecomendacao recomendar(@UsuarioIdentificador usuario);
 				List<@Recomendacao> recomendarPopulares();
 				List<@CartaPopular> listarPopulares();
 			}
+		}
 
-			// Padrao GoF Observer (exclusivo de Ricardo): atualiza perfil de consumo a partir de pagamento/reembolso
+		Aggregate CartaPopular {
+			Entity CartaPopular {
+				aggregateRoot
+
+				-CartaPopularIdentificador identificador key
+				-CartaIdentificador carta
+				int posicao
+				boolean ativo
+				DateTime atualizadoEm
+
+				Repository CartaPopularRepository {
+					@CartaPopular incluir(@CartaPopular agregado);
+					boolean existePorIdentificador(@CartaPopularIdentificador identificador);
+					@CartaPopular buscarPorIdentificador(@CartaPopularIdentificador identificador);
+					void alterar(@CartaPopular agregado);
+					void excluir(@CartaPopularIdentificador identificador);
+					List<@CartaPopular> listarAtivasOrdenadas();
+					boolean existePorCarta(@CartaIdentificador carta);
+				}
+			}
+
+			ValueObject CartaPopularIdentificador {
+				String valor
+			}
+		}
+
+		Aggregate PerfilConsumoCarta {
+			Entity PerfilConsumoCarta {
+				aggregateRoot
+
+				-PerfilConsumoCartaIdentificador identificador key
+				-UsuarioIdentificador usuario
+				-PedidoIdentificador pedido
+				-CartaIdentificador carta
+				-ColecaoIdentificador colecao nullable
+				String cor nullable
+				String tipoCarta nullable
+				String raridade nullable
+				BigDecimal precoUnitario
+				int quantidadeLiquida
+				DateTime atualizadoEm
+
+				def void adicionarQuantidade(int quantidade, DateTime momento);
+				def void reverterQuantidade(int quantidade, DateTime momento);
+
+				Repository PerfilConsumoCartaRepository {
+					@PerfilConsumoCarta incluir(@PerfilConsumoCarta agregado);
+					boolean existePorIdentificador(@PerfilConsumoCartaIdentificador identificador);
+					@PerfilConsumoCarta buscarPorIdentificador(@PerfilConsumoCartaIdentificador identificador);
+					void alterar(@PerfilConsumoCarta agregado);
+					void excluir(@PerfilConsumoCartaIdentificador identificador);
+					List<@PerfilConsumoCarta> listarPorUsuario(@UsuarioIdentificador usuario);
+					boolean existePorChave(@UsuarioIdentificador usuario, @PedidoIdentificador pedido, @CartaIdentificador carta);
+					@PerfilConsumoCarta buscarPorChave(@UsuarioIdentificador usuario, @PedidoIdentificador pedido, @CartaIdentificador carta);
+				}
+			}
+
+			ValueObject PerfilConsumoCartaIdentificador {
+				String valor
+			}
+
+			// Padrao GoF Observer (exclusivo de Ricardo): atualiza perfil de consumo de forma idempotente via IPedidoEventoObserver
 			Service RecomendacaoPerfilObserver {
-				void aoConfirmarCompra(@UsuarioIdentificador usuario, @PedidoIdentificador pedido);
-				void aoConfirmarReembolso(@UsuarioIdentificador usuario, @PedidoIdentificador pedido);
+				void aoAprovarPagamento(@PedidoIdentificador pedido);
+				void aoReembolsarPedido(@PedidoIdentificador pedido);
+				void aoConfirmarPagamentoEvento(String eventoId, @PedidoIdentificador pedido);
+				void aoConfirmarReembolsoEvento(String eventoId, @UsuarioIdentificador usuario, @PedidoIdentificador pedido, @CartaIdentificador carta, int quantidade);
+				int consultarQuantidadeCartaNoPerfil(@UsuarioIdentificador usuario, @CartaIdentificador carta);
+			}
+		}
+
+		Aggregate EventoPerfilRecomendacao {
+			Entity EventoPerfilRecomendacao {
+				aggregateRoot
+
+				-EventoPerfilRecomendacaoIdentificador identificador key
+				String eventoId
+				String tipoEvento
+				-UsuarioIdentificador usuario
+				-PedidoIdentificador pedido
+				-CartaIdentificador carta nullable
+				int quantidade
+				DateTime processadoEm
+
+				Repository EventoPerfilRecomendacaoRepository {
+					@EventoPerfilRecomendacao incluir(@EventoPerfilRecomendacao agregado);
+					boolean existePorIdentificador(@EventoPerfilRecomendacaoIdentificador identificador);
+					@EventoPerfilRecomendacao buscarPorIdentificador(@EventoPerfilRecomendacaoIdentificador identificador);
+					void alterar(@EventoPerfilRecomendacao agregado);
+					void excluir(@EventoPerfilRecomendacaoIdentificador identificador);
+					boolean existePorEventoId(String eventoId);
+				}
+			}
+
+			ValueObject EventoPerfilRecomendacaoIdentificador {
+				String valor
 			}
 		}
 
