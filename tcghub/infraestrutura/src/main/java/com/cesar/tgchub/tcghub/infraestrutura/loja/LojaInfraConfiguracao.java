@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.cesar.tgchub.tcghub.dominio.adm.pedido.EncerramentoFinanceiroPedidoServico;
+import com.cesar.tgchub.tcghub.dominio.adm.pedido.PedidoAdmServico;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.MovimentacaoEstoqueServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.CompraVerificadaServico;
@@ -22,6 +24,7 @@ import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.spi.IPerfilConsumoCarta
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.spi.IPreferenciasUsuarioRepositorio;
 import com.cesar.tgchub.tcghub.infraestrutura.loja.compra.CompraVerificadaPedidoObserver;
 import com.cesar.tgchub.tcghub.infraestrutura.loja.compra.EstoqueCatalogoPedidoObserver;
+import com.cesar.tgchub.tcghub.infraestrutura.loja.compra.PedidoAdmPedidoObserver;
 
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
@@ -68,13 +71,25 @@ public class LojaInfraConfiguracao {
 		return new EstoqueCatalogoPedidoObserver(pedidoRepositorio, movimentacaoEstoqueServico);
 	}
 
-	/** A ponte do catálogo administrativo (T1) fica por último: depende da reserva já efetivada. */
+	/** Ponte da Gestão de pedidos (T2, Thiago): espelha o pedido da loja no ambiente administrativo. */
+	@Bean
+	PedidoAdmPedidoObserver pedidoAdmPedidoObserver(IPedidoRepositorio pedidoRepositorio,
+			PedidoAdmServico pedidoAdmServico, EncerramentoFinanceiroPedidoServico encerramentoServico) {
+		return new PedidoAdmPedidoObserver(pedidoRepositorio, pedidoAdmServico, encerramentoServico);
+	}
+
+	/**
+	 * As pontes do adm (T1 e T2) ficam por último: dependem da reserva já
+	 * efetivada. A do catálogo vem antes da de pedidos para que a venda já tenha
+	 * baixado o estoque quando o pedido administrativo for atualizado.
+	 */
 	@Bean
 	PedidoEventoObserver pedidoEventoObserver(DisponibilidadeEstoqueObserver disponibilidadeEstoqueObserver,
 			CompraVerificadaPedidoObserver compraVerificadaPedidoObserver,
 			RecomendacaoPerfilObserver recomendacaoPerfilObserver,
-			EstoqueCatalogoPedidoObserver estoqueCatalogoPedidoObserver) {
+			EstoqueCatalogoPedidoObserver estoqueCatalogoPedidoObserver,
+			PedidoAdmPedidoObserver pedidoAdmPedidoObserver) {
 		return new PedidoEventoObserver(List.of(disponibilidadeEstoqueObserver, compraVerificadaPedidoObserver,
-				recomendacaoPerfilObserver, estoqueCatalogoPedidoObserver));
+				recomendacaoPerfilObserver, estoqueCatalogoPedidoObserver, pedidoAdmPedidoObserver));
 	}
 }
