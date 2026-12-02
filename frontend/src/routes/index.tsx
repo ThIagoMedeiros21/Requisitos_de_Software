@@ -57,6 +57,19 @@ export const rotas = [
                 .AdminCatalogPage,
             }),
           },
+          {
+            path: 'pedidos',
+            lazy: async () => ({
+              Component: (await import('../features/adm/orders/pages/AdminOrdersPage')).AdminOrdersPage,
+            }),
+          },
+          {
+            path: 'pedidos/:numero',
+            lazy: async () => ({
+              Component: (await import('../features/adm/orders/pages/AdminOrderDetailPage'))
+                .AdminOrderDetailPage,
+            }),
+          },
         ],
       },
     ],

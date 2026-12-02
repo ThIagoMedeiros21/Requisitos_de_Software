@@ -9,6 +9,7 @@ export function AdminNavbar() {
 
   const emAberturas = pathname.startsWith('/adm/aberturas');
   const emCatalogo = pathname.startsWith('/adm/catalogo');
+  const emPedidos = pathname.startsWith('/adm/pedidos');
 
   async function aoSair() {
     await sair();
@@ -59,6 +60,18 @@ export function AdminNavbar() {
             >
               <Icon nome="inventory_2" className="text-[18px]" />
               <span>Catálogo</span>
+            </Link>
+            <Link
+              to="/adm/pedidos"
+              aria-current={emPedidos ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-label-md text-label-md no-underline transition-colors ${
+                emPedidos
+                  ? 'bg-ocean-blue font-bold text-pure-white shadow-sm'
+                  : 'text-sky-tint/90 hover:bg-pure-white/10 hover:text-pure-white'
+              }`}
+            >
+              <Icon nome="receipt_long" className="text-[18px]" />
+              <span>Pedidos</span>
             </Link>
           </nav>
         </div>
