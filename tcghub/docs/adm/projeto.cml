@@ -48,7 +48,7 @@ BoundedContext adm implements adm {
 		}
 
 		// ==================== THIAGO MEDEIROS (Catalogo, Pedidos, Dashboard, Avise-me) ====================
-		// Nota: Padrao GoF de Thiago reservado entre Strategy, Decorator ou Iterator (PROIBIDO Observer e Proxy).
+		// Nota: Padrao GoF de Thiago TRAVADO = Strategy (PROIBIDO Observer e Proxy). Bloco provisorio: sera substituido pelo CML enviado pelo integrante.
 		Aggregate Admin {
 			Entity Admin {
 				aggregateRoot

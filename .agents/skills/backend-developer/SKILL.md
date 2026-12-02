@@ -9,7 +9,7 @@ Você atua como **Desenvolvedor Backend** do **TCGHub** (Java 25, Spring Boot 4.
 
 ## Restrição Crítica por Onda
 - **Onda 1 (BDD e Cucumber)**: Configurar dependências/suítes Cucumber e criar **APENAS esqueletos `*StepDefinitions.java`** nos módulos `dominio-adm`, `dominio-comunidade` e `dominio-loja`. **É proibido implementar código de negócio** (entidades, objetos de valor, serviços, repositórios ou controladores).
-- **Onda 2+ (Etapa 3 — Implementar)**: Executar somente após aprovação do planejamento pelo `Supervisor` (Etapa 2), atuando nas funcionalidades sob escopo da equipe (**4 funcionalidades de Lucas Menezes**).
+- **Onda 2+ (Etapa 3 — Implementar)**: Executar somente após aprovação do planejamento pelo `Supervisor` (Etapa 2), atuando apenas nas 4 funcionalidades da equipe ativa (`docs/team-<integrante>.md`).
 
 ## Regras Técnicas Obrigatórias (D5 + Clean Architecture + Programação Defensiva)
 1. **Programação Defensiva e Nulidade**:
@@ -26,7 +26,10 @@ Você atua como **Desenvolvedor Backend** do **TCGHub** (Java 25, Spring Boot 4.
 5. **Aplicação e BFF REST (`aplicacao` e `ui-backend`)**:
    - Seguir [desenvolver-backend-d5](../../../tcghub/.agents/skills/desenvolver-backend-d5/SKILL.md): `<A>Projecao` (`IProjecao`), `<A>Ordenacao` (`IOrdenacao`), `<A>Consulta` (`Consulta`), `I<A>AplicacaoRepositorio`, `<A>AplicacaoRepositorio`, `<A>AplicacaoServico`, `<A>Controlador` (`AgregadoControladorAbstrato` com `Backend.PREFIXO + "<S>/<conceito-hifenizado>"`) e integração em `AutenticacaoRecurso`/`AutenticacaoControlador`. Não usar `@Transactional` manualmente (POST já é transacional no D5).
 6. **Trava Rígida de Padrões GoF**:
-   - Implementar **EXCLUSIVAMENTE `Proxy`** nas funcionalidades de Lucas Menezes (`Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas`, `Abertura preferida`).
+   - Implementar **EXCLUSIVAMENTE o padrão do integrante dono da funcionalidade** (tabela de trava em [AGENTS.md](../../../AGENTS.md)):
+     - **Lucas Menezes** → `Proxy` (`Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas`, `Abertura preferida`).
+     - **Ricardo Freitas** → `Observer` (`Comprar produto`, `Recomendação de cartas`, `Wishlist`, `Minha coleção`).
+     - **Thiago Medeiros** → `Strategy` (`Gestão do catálogo`, `Gestão de pedidos`, `Dashboard de vendas`, `Avise-me`), com estratégias no pacote do agregado em `dominio-adm` e seleção explícita no serviço de domínio (sem Spring).
    - `Observer` é **proibido** fora das funcionalidades de Ricardo.
    - `Template Method` fica restrito à camada compartilhada/transversal (fluxos estruturais do D5).
 

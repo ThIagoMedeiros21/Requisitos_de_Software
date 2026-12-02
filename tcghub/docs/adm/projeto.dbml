@@ -10,3 +10,115 @@ Table ABR_ABERTURA {
   ABR_VIDEO varchar(255) [not null]
   ABR_ATIVA boolean [not null]
 }
+
+// ==================== THIAGO MEDEIROS — F002 Gestão do catálogo (Etapa T1) ====================
+// Prefixos novos, sem colisão com os 33 existentes (ABR_, AMI_, APR_, AVA_, COT_, CPE_, CVE_, DFA_, ICP_, PCF_, PCM_, USR_,
+// PRD_, EST_, RES_, CAR_, ICA_, END_, TRF_, PED_, IPE_, TPA_, ENV_, EVP_, CPA_, PRE_, PCO_, PCR_, PTC_, PRR_, CPO_, PCC_, EPR_):
+// CLC_, CRT_, CCR_, DCK_, DCP_, PCT_, HPR_, AJE_, EVC_.
+// O administrador é referenciado pelo identificador lógico do usuário (USR_ID de USR_USUARIO_CONTA), sem FK física.
+
+Table CLC_COLECAO {
+  CLC_ID bigint [pk, increment]
+  CLC_CODIGO varchar(50) [not null, unique, note: 'ColecaoIdentificador, ex.: OP-01']
+  CLC_NOME varchar(150) [not null]
+}
+
+Table CRT_CARTA {
+  CRT_ID bigint [pk, increment]
+  CRT_CODIGO varchar(30) [not null, unique, note: 'RN001 — card_set_id, ex.: OP01-001']
+  CRT_NOME varchar(150) [not null]
+  CRT_TIPO varchar(20) [not null, note: 'LIDER, PERSONAGEM, EVENTO, PALCO, DON']
+  CRT_RARIDADE varchar(20) [not null]
+  CRT_IMAGEM varchar(255)
+  CLC_ID bigint [not null, ref: > CLC_COLECAO.CLC_ID]
+}
+
+Table CCR_CARTA_COR {
+  CCR_ID bigint [pk, increment]
+  CRT_ID bigint [not null, ref: > CRT_CARTA.CRT_ID]
+  CCR_INDICE int [not null]
+  CCR_COR varchar(20) [not null]
+
+  indexes {
+    (CRT_ID, CCR_INDICE) [unique]
+  }
+}
+
+Table DCK_DECK {
+  DCK_ID bigint [pk, increment]
+  DCK_NOME varchar(150) [not null, unique]
+  DCK_LIDER_CODIGO varchar(30) [not null, note: 'RN002 — exatamente 1 líder']
+  DCK_QUANTIDADE_DON int [not null, note: 'RN002 — exatamente 10']
+}
+
+Table DCP_DECK_COMPOSICAO {
+  DCP_ID bigint [pk, increment]
+  DCK_ID bigint [not null, ref: > DCK_DECK.DCK_ID]
+  DCP_INDICE int [not null]
+  DCP_CARTA_CODIGO varchar(30) [not null]
+  DCP_QUANTIDADE int [not null, note: 'RN002 — 1 a 4 cópias']
+
+  indexes {
+    (DCK_ID, DCP_INDICE) [unique]
+    (DCK_ID, DCP_CARTA_CODIGO) [unique]
+  }
+}
+
+Table PCT_PRODUTO_CATALOGO {
+  PCT_ID bigint [pk, increment]
+  PCT_SKU varchar(100) [not null, unique, note: 'Mesmo código de PRD_PRODUTO.PRD_CODIGO na vitrine da loja']
+  PCT_NOME varchar(150) [not null]
+  PCT_DESCRICAO varchar(500)
+  PCT_CATEGORIA varchar(20) [not null, note: 'CARTA_AVULSA, BOOSTER_BOX, DECK — escolhe a Strategy']
+  PCT_ACABAMENTO varchar(30)
+  PCT_PRECO decimal(12,2) [not null, note: 'RN004 — > 0 e >= preço mínimo']
+  PCT_PRECO_MINIMO decimal(12,2) [not null]
+  PCT_ESTOQUE int [not null, note: 'RN004 — >= 0']
+  PCT_VISIBILIDADE varchar(20) [not null, note: 'ATIVO, ESGOTADO, OCULTO']
+  PCT_AVISE_ME_HABILITADO boolean [not null, note: 'RN006']
+  CLC_ID bigint [not null, ref: > CLC_COLECAO.CLC_ID]
+  CRT_ID bigint [ref: > CRT_CARTA.CRT_ID, note: 'Obrigatório só em CARTA_AVULSA']
+  DCK_ID bigint [ref: > DCK_DECK.DCK_ID, note: 'Obrigatório só em DECK']
+}
+
+Table HPR_HISTORICO_PRECO {
+  HPR_ID bigint [pk, increment]
+  PCT_ID bigint [not null, ref: > PCT_PRODUTO_CATALOGO.PCT_ID]
+  HPR_INDICE int [not null]
+  HPR_PRECO_ANTERIOR decimal(12,2) [not null]
+  HPR_PRECO_NOVO decimal(12,2) [not null]
+  HPR_ADMIN_ID varchar(100) [not null]
+  HPR_DATA timestamp [not null]
+
+  indexes {
+    (PCT_ID, HPR_INDICE) [unique]
+  }
+}
+
+Table AJE_AJUSTE_ESTOQUE {
+  AJE_ID bigint [pk, increment]
+  PCT_ID bigint [not null, ref: > PCT_PRODUTO_CATALOGO.PCT_ID]
+  AJE_INDICE int [not null]
+  AJE_CODIGO_AUDITORIA varchar(40) [not null, unique, note: 'RN006']
+  AJE_TIPO varchar(20) [not null, note: 'CADASTRO, EDICAO, VENDA, DEVOLUCAO, ESGOTAMENTO, REPOSICAO']
+  AJE_QUANTIDADE_ANTERIOR int [not null]
+  AJE_QUANTIDADE_NOVA int [not null]
+  AJE_MOTIVO varchar(30)
+  AJE_PEDIDO_REFERENCIA varchar(100) [note: 'RN007 — idempotência de VENDA/DEVOLUCAO por pedido']
+  AJE_ADMIN_ID varchar(100)
+  AJE_DATA timestamp [not null]
+
+  indexes {
+    (PCT_ID, AJE_INDICE) [unique]
+    (PCT_ID, AJE_TIPO, AJE_PEDIDO_REFERENCIA) [unique]
+  }
+}
+
+Table EVC_EVENTO_CATALOGO {
+  EVC_ID bigint [pk, increment]
+  EVC_TIPO varchar(30) [not null, note: 'PrecoAlterado, ProdutoEsgotado, EstoqueReposto']
+  EVC_PRODUTO_SKU varchar(100) [not null]
+  EVC_DADOS varchar(1000) [not null, note: 'JSON com os valores do evento']
+  EVC_DATA timestamp [not null]
+  EVC_CONSUMIDO boolean [not null, note: 'Lido por contrato explícito em T3 (Dashboard) e T4 (Avise-me) — sem Observer']
+}

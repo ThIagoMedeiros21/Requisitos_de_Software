@@ -3,7 +3,7 @@
 Projeto focado em cardgame (**TCGHub** — plataforma web de comunidade, catálogo e comércio de cardgames).
 
 > [!NOTE]
-> Este arquivo define as convenções técnicas, arquiteturais, de stack e de qualidade compartilhadas do monorepo `tcghub/`. A orquestração multiagente e as skills de papéis pertencem exclusivamente ao fluxo privado de Lucas Menezes fora deste escopo compartilhado.
+> Este arquivo define as convenções técnicas, arquiteturais, de stack e de qualidade compartilhadas do monorepo `tcghub/`. As regras comuns a todas as equipes (stack, escopo, trava GoF e workflow de 5 etapas) estão no [AGENTS.md da raiz](../AGENTS.md). A orquestração por integrante fica em `../docs/team-<integrante>.md` e os papéis dos agentes em `../.agents/skills/`.
 
 ## Escopo e Distribuição de Funcionalidades
 Toda funcionalidade do sistema deve ser **completa** (operações de escrita, validações, regras de negócio e consulta — nunca apenas leitura), persistida em banco de dados relacional e exposta em interface web.
@@ -12,7 +12,7 @@ Toda funcionalidade do sistema deve ser **completa** (operações de escrita, va
 | :--- | :--- | :--- | :--- | :--- |
 | **Lucas Menezes** | Comunidade e interação | 1. Perfil e amigos<br>2. Decks favoritos<br>3. Avaliação de cartas<br>4. Abertura preferida do anime One Piece | `comunidade` (+ gestão admin em `adm`) | Em implementação fatiada |
 | **Ricardo Freitas** | Compras e organização de cartas | 1. Comprar produto<br>2. Recomendação de cartas<br>3. Wishlist<br>4. Minha coleção | `loja` (1–3) e `comunidade` (4) | BDD + `.cml` incorporados; implementação em equipe paralela |
-| **Thiago Medeiros** | Operação comercial e notificações | 1. Gestão do catálogo<br>2. Gestão de pedidos<br>3. Dashboard de vendas<br>4. Avise-me | `adm` (ver [../docs/thiago-pendente/README.md](../docs/thiago-pendente/README.md)) | `.cml` incorporado; demais artefatos pendentes |
+| **Thiago Medeiros** | Operação comercial e notificações | 1. Gestão do catálogo<br>2. Gestão de pedidos<br>3. Dashboard de vendas<br>4. Avise-me | `adm` (ver [../docs/thiago-pendente/README.md](../docs/thiago-pendente/README.md)) | T1 (Gestão do catálogo) implementada; T2 a T4 com BDD `@esqueleto` e `.cml` provisório; GoF `Strategy` travado |
 
 ## Engenharia de Software e Arquitetura (Clean Architecture + 4 Níveis DDD)
 - **MDE** (Model-Driven Engineering) com **Context Mapper** (`.cml`) e **DBML** (`.dbml`)
@@ -76,7 +76,10 @@ Para cumprir o mínimo de **4 padrões de projeto GoF distintos** (dentre `Itera
 | **Lucas Menezes** | Decks favoritos | `comunidade` | **Proxy** *(exclusivo)* | Proxy de integração/ACL (`CatalogoDeckProxy`) sobre SPI do Catálogo para consultar composição e preços sem acoplamento ao banco externo. |
 | **Lucas Menezes** | Avaliação de cartas | `comunidade` | **Proxy** *(exclusivo)* | Proxy de elegibilidade (`AvaliacaoElegibilidadeProxy`) validando compra paga e não reembolsada (`CompraVerificada`) e selo de compra verificada. |
 | **Lucas Menezes** | Abertura preferida do anime One Piece | `comunidade` + `adm` | **Proxy** *(exclusivo)* | Proxy de privacidade e autorização (`AberturaPreferidaPrivacidadeProxy`) ocultando a escolha no perfil público/amigos sem removê-la do ranking Top 5. |
-| **Thiago Medeiros** *(pendente)* | Gestão do catálogo, Gestão de pedidos, Dashboard de vendas, Avise-me | `adm` | **1 padrão reservado** *(escolher entre `Strategy`, `Decorator` ou `Iterator`)* | A definir na entrega dos artefatos restantes. **`Observer`**, **`Proxy`** e **`Template Method`** permanecem **bloqueados** para evitar repetição. |
+| **Thiago Medeiros** | Gestão do catálogo | `adm` | **Strategy** *(exclusivo)* | `ValidacaoCategoriaProdutoStrategy` (`CartaAvulsa`, `BoosterBox`, `Deck`): regra de vínculo e validação própria de cada categoria de produto, escolhida pelo `ProdutoServico` sem `switch`. |
+| **Thiago Medeiros** | Gestão de pedidos | `adm` | **Strategy** *(exclusivo)* | `EncerramentoFinanceiroPedidoStrategy` (`Cancelamento`, `Reembolso`, `Estorno`): mesma devolução de custódia e estoque, com pré-condições, status finais e eventos distintos (RN5–RN7). |
+| **Thiago Medeiros** | Dashboard de vendas | `adm` | **Strategy** *(exclusivo)* | `GranularidadeTemporalStrategy` (`PorDia`, `PorSemana`): agrupamento da receita líquida e cálculo do período anterior de mesma duração (RN1 alterada). |
+| **Thiago Medeiros** | Avise-me | `adm` | **Strategy** *(exclusivo)* | `CanalNotificacaoStrategy` (`Plataforma`, `Email`, `Push`): mesmo contrato de envio para os três canais da RN3; RN5 cancela avisos sem acionar o canal de e-mail. Eventos como `EstoqueReposto` são propagados por contrato explícito (`SincronizacaoServico`), **nunca** por `Observer`. |
 | **Camada Compartilhada / Transversal** | Fluxos estruturais de domínio, aplicação e infraestrutura D5 | `dominio-compartilhado`, `aplicacao`, `infraestrutura` | **Template Method** *(exclusivo transversal)* | Define o esqueleto invariante das operações de serviço, consulta e persistência (`AgregadoServicoAbstrato`, `AgregadoRepositorioAbstrato`, `AgregadoAplicacaoRepositorioAbstrato`), delegando variações aos ganchos das subclasses. |
 
 ## Idioma e Governança de IA
@@ -116,6 +119,8 @@ Todos os pacotes são anotados com `@NullMarked`.
   - Subir frontend (`:5173`, proxy `/backend` → `http://localhost:8080`) em `../frontend`: `pnpm dev`
 - **Alternativa backend em memória (H2)**: `mvn spring-boot:test-run -pl ui-backend`
 - **Compilação de testes Java**: `mvn test-compile`
-- **Suítes BDD / Cucumber**: `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja`
+- **Suítes BDD / Cucumber**: `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am -fae`
+- **Reconhecimento de steps (dry-run)**: `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am -Dcucumber.execution.dry-run=true`
+- **Regressão sem esqueletos pendentes** (`.feature` marcados com `@esqueleto`): `mvn test -pl dominio-adm -am "-Dcucumber.filter.tags=not @esqueleto"`
 - **Validação Context Mapper (`.cml`)**: `mvn -q exec:java -f .agents/skills/validar-modelo/scripts/pom.xml -Dexec.args="validate --input docs/<arquivo>.cml"`
 - **Testes e build Frontend** (em `../frontend`): `pnpm test` e `pnpm build`

@@ -12,12 +12,12 @@ Você atua como **Supervisor** responsável pelas **Etapas 2 e 5** do workflow o
 2. **Rastreabilidade Completa**: Conferir alinhamento 1:1 entre Regras de Negócio (`docs/S/funcionalidades/`), cenários BDD (`.feature`), modelos Context Mapper (`docs/S/projeto.cml`), projeto de banco (`docs/S/projeto.dbml`) e protótipos (`docs/prototipos/`).
 3. **Validação Estrutural**:
    - Validar sintaxe de cada `.cml` via [validar-modelo](../../../tcghub/.agents/skills/validar-modelo/SKILL.md) e conferir ausência de dependências cíclicas entre `adm`, `comunidade` e `loja`.
-   - Auditar conformidade da **Trava Rígida de Padrões GoF** (somente 1 padrão por integrante, zero repetição: Ricardo = `Observer`, Lucas = `Proxy`, Camada Compartilhada = `Template Method`, Thiago = pendente sem repetir os anteriores).
+   - Auditar conformidade da **Trava Rígida de Padrões GoF** (somente 1 padrão por integrante, zero repetição: Ricardo = `Observer`, Lucas = `Proxy`, Camada Compartilhada = `Template Method`, Thiago = `Strategy`; `Iterator` e `Decorator` livres e não alocados).
 
 ## Responsabilidades na Etapa 5 (Auditar Conformidade e Relatar)
 1. **Auditoria de Código e Restrições de Onda**:
-   - Na **Onda 1**: confirmar que **nenhum código de negócio** foi criado e que todos os 9 arquivos `.feature` + 9 `*StepDefinitions.java` existem e executam sob `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja`.
-   - Na **Onda 2+**: auditar aderência às skills D5, `@NullMarked` em todos os pacotes, programação defensiva, modelo de domínio rico (não anêmico), isolamento de subdomínios, uso exclusivo de `Proxy` nas entregas de Lucas e `100%` dos testes BDD/unitários/integração passando.
+   - Na **Onda 1**: confirmar que **nenhum código de negócio** foi criado e que todos os arquivos `.feature` da equipe auditada têm `*StepDefinitions.java` correspondente (sem steps indefinidos), que o total do monorepo está registrado no relatório (13 `.feature` / 13 `*StepDefinitions.java` em dez. 2026) e que eles executam e executam sob `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja`.
+   - Na **Onda 2+**: auditar aderência às skills D5, `@NullMarked` em todos os pacotes, programação defensiva, modelo de domínio rico (não anêmico), isolamento de subdomínios, uso exclusivo do padrão GoF travado para o integrante auditado (Lucas = `Proxy`, Ricardo = `Observer`, Thiago = `Strategy`) e `100%` dos testes BDD/unitários/integração passando.
 2. **Execução de Verificações Objetivas**:
    - Rodar diretamente os comandos de teste/build necessários e reportar **apenas** números, caminhos e resultados observados na saída real das ferramentas.
 3. **Geração de Relatórios e Governança de IA**:

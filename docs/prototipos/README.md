@@ -768,6 +768,22 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 
 ---
 
+## 6.8 Protótipos de Alta Fidelidade — `adm / F002`: Gestão do Catálogo (`T1` — Thiago Medeiros)
+
+> [!NOTE]
+> Fonte: [TCGHub_Funcionalidades_Thiago.pdf](../requisitos/TCGHub_Funcionalidades_Thiago.pdf), páginas 3 a 5. Todas as telas usam a mesma barra superior do painel administrativo do Lucas (`AdminNavbar`), com o link "Catálogo" ao lado de "Aberturas" (decisão D3 do [plano T1](../plans/etapa-thiago-1-gestao-do-catalogo.md)); a barra lateral do PDF não é reproduzida e somente os tokens de `frontend/src/styles/tokens.css`. Itens das telas sem RN correspondente (margem estimada, índice de giro, cotação recente, exportar lista, relatórios fiscais) ficam fora da T1 para não exibir dados inventados.
+
+| Id | Tela do PDF | Rota / componente (`frontend/src/features/adm/catalog/`) | Elementos obrigatórios | RNs |
+| :--- | :--- | :--- | :--- | :--- |
+| **T-P01** | Gestão do Catálogo One Piece TCG | `/adm/catalogo` · `pages/AdminCatalogPage.tsx` | Título e subtítulo; cartões "Total cadastrado" e "Valor em estoque"; botão "+ Cadastrar Novo Produto"; faixa "Integridade Transacional Ativa"; busca por código ou nome; filtros Coleção, Tipo e Status; tabela (Código & Produto, Coleção/Categoria, Estoque vigente com selo Normal/Baixo estoque/Sem estoque, Preço vigente com "N ajustes registrados", Status marketplace, Ações rápidas); paginação "Exibindo X de N" | RN005, RN008 |
+| **T-P02** | Produto atualizado com sucesso | Mesma página + `CatalogResultBanner.tsx` | Faixa com produto, novo estoque (+ diferença) e novo preço; selo "Sincronizado"; cartão "Alerta de estoque baixo" (estoque de 1 a 4) | RN003, RN004 |
+| **T-P03** | Editar Produto & Quantidade | `components/EditProductDrawer.tsx` | Cabeçalho com código, coleção e tipo; quantidade com −/+, incrementos +1/+5/+10 e "Zerar"; preço de venda unitário; preço mínimo travado; visibilidade Ativo/Esgotado/Oculto; "Cancelar" e "Salvar Alterações" | RN003, RN004, RN005 |
+| **T-P04** | Esgotar Estoque do Produto | `components/SoldOutProductModal.tsx` | Rótulo "Ação crítica de estoque"; aviso de impacto na loja; resumo (SKU, coleção, preço, saldo atual); 3 motivos obrigatórios; caixa "Habilitar botão Avise-me"; "Cancelar e Manter Estoque" e "Confirmar e Zerar Estoque (Esgotar)" | RN006 |
+| **T-P05** | Carta esgotada com sucesso | `CatalogResultBanner.tsx` + `components/StockAuditLogModal.tsx` | Faixa "Estoque de … zerado com sucesso" com o código de auditoria; botão "Auditar Log" listando os ajustes de estoque | RN006 |
+| **T-P06** | Cadastrar Novo Produto (etapa 1 de 2) | `components/NewProductDrawer.tsx` | "Identificador Oficial (Código da Carta)" com estado "Encontrado"; prévia da carta (código, raridade, tipo, coleção, categoria); quantidade inicial (+1/+5/+10); preço unitário; preço mínimo de segurança; visibilidade inicial; "Avançar para Confirmação" | RN001, RN002, RN004 |
+| **T-P07** | Confirmar Cadastro no Catálogo (etapa 2 de 2) | `components/ConfirmNewProductModal.tsx` | Resumo (item, edição e raridade, quantidade, preço, status inicial); "Valor total em inventário" = quantidade × preço; "Voltar e Editar" e "Confirmar e Publicar Produto" | RN004 |
+| **T-P08** | Produto adicionado ao catálogo | `CatalogResultBanner.tsx` | Faixa de sucesso com o novo produto destacado na tabela | — |
+
 ## 7. Matriz de Rastreabilidade (Protótipos ↔ Especificações `RN00X` ↔ Cenários BDD)
 
 | Protótipo | Funcionalidade / Subdomínio | Rota Frontend (`/frontend`) | Regras de Negócio (`tcghub/docs/.../funcionalidades/`) | Cenários BDD (`.feature`) Relacionados |

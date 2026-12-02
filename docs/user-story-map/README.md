@@ -246,6 +246,40 @@ flowchart LR
 
 ---
 
+### 3.8 `adm / F002` — Gestão do Catálogo (Detalhamento Etapa `T1` — Thiago Medeiros)
+
+> [!NOTE]
+> Planejamento da **Etapa `T1`**. Telas de referência: [TCGHub_Funcionalidades_Thiago.pdf](../requisitos/TCGHub_Funcionalidades_Thiago.pdf), páginas 3 a 5 (protótipos `T-P01` a `T-P08`). Plano técnico: [etapa-thiago-1-gestao-do-catalogo.md](../plans/etapa-thiago-1-gestao-do-catalogo.md).
+
+```mermaid
+flowchart LR
+    T1_1["1. Manter colecoes, cartas e decks (RN001, RN002, RN008)"] --> T1_2["2. Cadastrar produto pela categoria - Strategy (RN004)"]
+    T1_2 --> T1_3["3. Ajustar preco e estoque com historico (RN003, RN004)"]
+    T1_3 --> T1_4["4. Esgotar, repor, ocultar e excluir com auditoria (RN005, RN006, RN007)"]
+    T1_4 --> T1_5["5. Estoque movido sozinho pelos pedidos da loja (RN007)"]
+```
+
+| Atividade | Fatia 1 — Base do catálogo | Fatia 2 — Produtos e preços | Fatia 3 — Estoque auditado e integração |
+| :--- | :--- | :--- | :--- |
+| **Coleções, cartas e decks** | **US-66**: Como administrador, quero cadastrar, editar, listar e excluir coleções, sem poder excluir coleção com cartas ou produtos vinculados.<br>**US-67**: Como administrador, quero cadastrar cartas com código oficial único e buscá-las por código ou nome.<br>**US-68**: Como administrador, quero cadastrar decks e ter a composição validada (1 líder, 50 cartas, até 4 cópias, 10 DON!!). | — | — |
+| **Produtos** | — | **US-69**: Como administrador, quero cadastrar um produto de carta avulsa, booster box ou deck em duas etapas (dados e confirmação), com estoque, preço e preço mínimo de segurança (`T-P06`, `T-P07`, `T-P08`).<br>**US-70**: Como administrador, quero listar os produtos filtrando por busca, coleção, categoria e status, com indicadores do catálogo (`T-P01`).<br>**US-71**: Como administrador, quero alterar o preço e ver o histórico de preços, sem aceitar preço abaixo do mínimo de segurança (`T-P03`). | — |
+| **Estoque e visibilidade** | — | — | **US-72**: Como administrador, quero editar a quantidade em estoque e ter cada mudança registrada em um ajuste auditado (`T-P03`, `T-P02`).<br>**US-73**: Como administrador, quero esgotar um produto informando o motivo e escolhendo se o Avise-me fica habilitado, recebendo o código de auditoria (`T-P04`, `T-P05`).<br>**US-74**: Como administrador, quero repor, ocultar, reexibir e excluir produtos, sendo que um produto já vendido é ocultado em vez de apagado.<br>**US-75**: Como administrador, quero que pedidos pagos baixem o estoque e que cancelamentos, reembolsos e estornos o devolvam automaticamente. |
+
+#### Rastreabilidade da Etapa `T1` ↔ Regras (`RN001`–`RN009`) ↔ Cenários BDD (32 cenários)
+
+| História | Regras (`adm / F002`) | Cenários de `gestao-do-catalogo.feature` | Protótipos |
+| :--- | :--- | :--- | :--- |
+| **US-66** | `RN008`, `RN009` | Cadastrar, editar e listar coleções · Excluir coleção sem vínculos · Bloquear exclusão com vínculos · Sem autorização de administrador | Filtro "Coleção" de `T-P01` |
+| **US-67** | `RN001` | Cadastrar carta com código inédito · Código duplicado · Buscar por código ou nome | Busca "Identificador Oficial" de `T-P06` |
+| **US-68** | `RN002` | Deck válido · Sem líder · Diferente de 50 cartas · Mais de 4 cópias · DON!! diferente de 10 | Seleção de deck em `T-P06` |
+| **US-69** | `RN004` + Strategy | Cadastrar carta avulsa, booster box e deck · Preço zero · Estoque negativo · Ativo com estoque zero vira Esgotado | `T-P06`, `T-P07`, `T-P08` |
+| **US-70** | — | Listar produtos filtrando por categoria, coleção e visibilidade · Editar dados do produto | `T-P01` |
+| **US-71** | `RN003`, `RN004` | Alterar preço gera histórico e `PrecoAlterado` · Consultar histórico · Preço abaixo do mínimo | `T-P03` |
+| **US-72** | `RN004`, `RN007` | Editar quantidade gera ajuste · Editar quantidade negativa | `T-P03`, `T-P02` |
+| **US-73** | `RN006` | Esquema de esgotamento com 3 motivos · Esgotar sem motivo | `T-P04`, `T-P05` |
+| **US-74** | `RN005`, `RN007` | Excluir produto nunca vendido · Vendido vira Oculto · Ocultar e reexibir · Repor gera `EstoqueReposto` | Ações rápidas de `T-P01` |
+| **US-75** | `RN007` | Pedido pago baixa estoque · Esquema de devolução (cancelamento, reembolso, estorno) · Venda que zera vira Esgotado | — (automático) |
+
 ## 4. Resumo de Cobertura Escrita vs. Leitura (Sem Funcionalidades Read-Only)
 
 | Funcionalidade | Operações de Escrita / Mutação | Operações de Leitura / Consulta |

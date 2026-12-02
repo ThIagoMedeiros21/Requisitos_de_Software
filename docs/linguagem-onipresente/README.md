@@ -290,3 +290,23 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 | **SPI de Catálogo Global de Cartas (`ICatalogoCartaConsulta`)** | `comunidade.perfil.spi` → `infraestrutura` (`CatalogoCartaInfra`) | Fornece metadados globais das cartas (`optcgapi.com`: código, nome, coleção/`set_id`, total catalogado por coleção, raridade, cor, tipo, preço de referência e imagem) para `AvaliacaoProdutoControlador` (`F003`), enriquecimento de destaques fixados (`F001`) e busca/auto-completar de `Minha coleção` (`F005`). |
 | **SPI Real de Posse da Coleção Pessoal (`IColecaoCartaConsulta`)** | `comunidade` (`ColecaoPessoal`) → `PerfilComunitario` (`infraestrutura`: `ColecaoCartaConsultaInfra`) | Adapter real conectado ao repositório JPA de `ColecaoPessoal` (substituindo o stub estático anterior em `R1`, mantendo seeds compatíveis em `ComunidadeConfiguracao`). Responde `usuarioPossuiCarta` e `listarCartasDisponiveis` exclusivamente com as cartas efetivamente possuídas pelo usuário para fixação nos 4 destaques do perfil (`F001`). |
 | **Consulta de Posse na Wishlist (`RN007`)** | `loja` (`Wishlist`) → `comunidade` (`ColecaoPessoalServico`) | Consulta informativa (`contarExemplaresUsuario` / `consultarAvisoPosseWishlist` e endpoint `GET /backend/comunidade/colecao-pessoal/posse/{cartaId}`) que retorna a soma de exemplares já possuídos da carta em todos os idiomas/condições, emitindo aviso não bloqueante ao incluir item na Wishlist. |
+
+---
+
+## 13. Subdomínio `adm` — Thiago Medeiros (Gestão do catálogo, Gestão de pedidos, Dashboard de vendas, Avise-me) — **ESPAÇO RESERVADO**
+
+> [!IMPORTANT]
+> Esta seção está **reservada** para a linguagem onipresente que será enviada por Thiago Medeiros. Ao receber o artefato, o `Designer` substitui esta seção pelo glossário definitivo, e o `Architect` confere a consistência dos termos com `tcghub/docs/adm/projeto.cml`, com os `.feature` de `tcghub/dominio-adm/src/test/resources/features/` e com [TCGHub_Funcionalidades_Thiago.pdf](../requisitos/TCGHub_Funcionalidades_Thiago.pdf).
+
+### 13.1 Termos já usados nos cenários BDD (provisórios, apenas para rastreabilidade)
+
+| Termo | Funcionalidade | Uso atual nos `.feature` |
+| :--- | :--- | :--- |
+| **Produto** (`CARTA_AVULSA`, `BOOSTER_BOX`, `DECK`) | Gestão do catálogo | Item vendável com preço, preço mínimo de segurança, estoque e visibilidade. |
+| **Visibilidade** (`ATIVO`, `ESGOTADO`, `OCULTO`) | Gestão do catálogo / Avise-me | Estado de exposição do produto na loja. |
+| **AjusteEstoque** (`CADASTRO`, `EDICAO`, `VENDA`, `DEVOLUCAO`, `ESGOTAMENTO`, `REPOSICAO`) | Gestão do catálogo | Registro auditado de toda movimentação de estoque, com código de auditoria no esgotamento. |
+| **Custódia** (`RETIDA`, `LIBERADA`, `DEVOLVIDA`) | Gestão de pedidos | Valor do pagamento retido até a entrega ou devolvido ao comprador. |
+| **Comprovante de entrega** | Gestão de pedidos | Recebedor, data e hora e assinatura digital exigidos para marcar o pedido como `ENTREGUE`. |
+| **Receita líquida** | Dashboard de vendas | Vendas menos reembolsos e estornos, por dia e por semana, comparada ao período anterior de mesma duração. |
+| **SnapshotDashboard** | Dashboard de vendas | Exportação imutável com métricas, tabela de destino, total de registros, hash SHA-256 e versão do esquema. |
+| **AvisoReposicao / LoteDisparo / Notificacao** | Avise-me | Inscrição na fila do produto esgotado, registro de cada reposição e aviso enviado por plataforma, e-mail e push com reserva de 30 minutos. |

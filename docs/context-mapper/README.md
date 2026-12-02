@@ -1,6 +1,6 @@
 # Context Mapper e Arquitetura Unificada — TCGHub
 
-Este documento consolida o modelo estratégico e tático unificado (**DDD Estratégico + Tático + Clean Architecture**) de **todos os integrantes do TCGHub** (**Lucas Menezes**, **Ricardo Freitas** e **Thiago Medeiros**) no padrão **D5**, em estrita conformidade com [.agents.md](../../.agents.md) e [tcghub/AGENTS.md](../../tcghub/AGENTS.md).
+Este documento consolida o modelo estratégico e tático unificado (**DDD Estratégico + Tático + Clean Architecture**) de **todos os integrantes do TCGHub** (**Lucas Menezes**, **Ricardo Freitas** e **Thiago Medeiros**) no padrão **D5**, em estrita conformidade com [AGENTS.md](../../AGENTS.md) e [tcghub/AGENTS.md](../../tcghub/AGENTS.md).
 
 ---
 
@@ -22,7 +22,7 @@ Este documento consolida o modelo estratégico e tático unificado (**DDD Estrat
 ```mermaid
 flowchart TD
     COMPARTILHADO["BoundedContext compartilhado\n(Autorizacao, UsuarioIdentificador)\n[GoF Transversal: Template Method D5]"]
-    ADM["BoundedContext adm\nLucas: Abertura\nThiago: Admin, Colecao, Carta, Deck, Produto,\nPedidoAdm, EventoNegocio, Projecao*, SnapshotDashboard,\nProdutoDisponibilidade, AvisoReposicao, LoteDisparo, Notificacao\n[GoF Thiago: 1 reservado (Strategy/Decorator/Iterator)]"]
+    ADM["BoundedContext adm\nLucas: Abertura\nThiago: Admin, Colecao, Carta, Deck, Produto,\nPedidoAdm, EventoNegocio, Projecao*, SnapshotDashboard,\nProdutoDisponibilidade, AvisoReposicao, LoteDisparo, Notificacao\n[GoF Thiago: Strategy]"]
     COMUNIDADE["BoundedContext comunidade\nLucas: PerfilComunitario, Amizade, DeckFavorito,\nCompraVerificada, AvaliacaoProduto, AberturaPreferida [GoF: Proxy]\nRicardo: ColecaoPessoal, CotacaoReferencia [GoF: Observer]"]
     LOJA["BoundedContext loja\nRicardo: ProdutoLoja, EnderecoCliente, RegraTarifaFrete,\nCarrinho, Pedido, DisponibilidadeProduto,\nPreferenciasUsuario, Wishlist\n[GoF exclusivo Ricardo: Observer]"]
 
@@ -72,7 +72,10 @@ flowchart TD
 > - **Ponte `PedidoEventoObserver` → `CompraVerificada` (`R2`)**: implementada em `infraestrutura.loja` (`observadoresAdicionais` do `PedidoEventoObserver`), traduzindo `notificarPagamentoAprovado` e `notificarPedidoReembolsado` para `CompraVerificadaServico.registrarCompraPaga` e `AvaliacaoProdutoServico.invalidarPorReembolso` via `cartaId` (`card_set_id`), sem acoplar bancos e sem introduzir `Observer` nos pacotes de Lucas (`F003`).
 > - **Ponte `PedidoEventoObserver` → `RecomendacaoPerfilObserver` (`R3`)**: registrada como `@Bean` em `LojaInfraConfiguracao` dentro de `observadoresAdicionais` do `PedidoEventoObserver`, consumindo `notificarPagamentoAprovado` e `notificarPedidoReembolsado` para atualizar/reverter `PCC_PERFIL_CONSUMO_CARTA` com idempotência estrita por evento em `EPR_EVENTO_PERFIL_RECOMENDACAO` (`RN007`), sem alterar pacotes de Lucas.
 
-### 3.3 Thiago Medeiros — Padrão GoF Reservado *(1 dentre `Strategy`, `Decorator`, `Iterator` — PROIBIDO `Observer` e `Proxy`)*
+### 3.3 Thiago Medeiros — GoF Exclusivo: **Strategy** *(PROIBIDO `Observer` e `Proxy`)*
+
+> [!NOTE]
+> **Espaço reservado:** o modelo Context Mapper definitivo de Thiago Medeiros será enviado pelo integrante e substituirá o bloco "THIAGO MEDEIROS" de [tcghub/docs/adm/projeto.cml](../../tcghub/docs/adm/projeto.cml) e a tabela abaixo. Estratégias travadas: `ValidacaoCategoriaProdutoStrategy`, `EncerramentoFinanceiroPedidoStrategy`, `GranularidadeTemporalStrategy` e `CanalNotificacaoStrategy`.
 
 | Subdomínio | Escopo Incorporado no CML | Agregados (Entidade Raiz) | Contratos Explícitos (sem `Observer`) |
 | :--- | :--- | :--- | :--- |

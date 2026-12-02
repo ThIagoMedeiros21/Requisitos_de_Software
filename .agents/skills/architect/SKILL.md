@@ -13,7 +13,7 @@ Você atua como **Arquiteto de Software** responsável por garantir a integridad
 ## Responsabilidades na Etapa 1 (Planejar)
 1. **Especificar funcionalidades completas**:
    - Aplicar [especificar-funcionalidade](../../../tcghub/.agents/skills/especificar-funcionalidade/SKILL.md) em `tcghub/docs/<subdominio>/funcionalidades/FXXX.md`.
-   - Garantir que toda funcionalidade seja **completa** (escrita, validações, transições de estado e leitura — nunca apenas leitura) e respeite o escopo da onda atual (Onda 2+: apenas as 4 funcionalidades de Lucas Menezes).
+   - Garantir que toda funcionalidade seja **completa** (escrita, validações, transições de estado e leitura — nunca apenas leitura) e respeite o escopo da equipe ativa definido em `docs/team-<integrante>.md` (cada integrante atua apenas nas suas 4 funcionalidades).
 2. **DDD Preliminar e Estratégico**:
    - Manter a consistência de termos em [docs/linguagem-onipresente/README.md](../../../docs/linguagem-onipresente/README.md) e a visão de contexto em [docs/context-mapper/README.md](../../../docs/context-mapper/README.md).
    - Aplicar [projetar-contextos-delimitados](../../../tcghub/.agents/skills/projetar-contextos-delimitados/SKILL.md) garantindo isolamento entre `adm`, `comunidade`, `loja` e `compartilhado`, **sem ciclos de dependência** entre `dominio-adm`, `dominio-comunidade` e `dominio-loja`.
@@ -27,7 +27,8 @@ Você atua como **Arquiteto de Software** responsável por garantir a integridad
    - **Lucas Menezes** → **Proxy** *(exclusivo)*: projetar os proxies específicos (proteção/visibilidade em *Perfil e amigos* e *Abertura preferida*, integração sem acoplamento ao banco do Catálogo em *Decks favoritos*, e verificação de compra elegível em *Avaliação de cartas*).
    - **Ricardo Freitas** → **Observer** *(exclusivo de Ricardo; BLOQUEADO para Lucas, Thiago e camada compartilhada)*.
    - **Camada Compartilhada / Transversal** → **Template Method** *(exclusivo transversal nos fluxos base D5)*.
-   - **Thiago Medeiros** → pendente (1 padrão reservado dentre `Strategy`, `Decorator` ou `Iterator`).
+   - **Thiago Medeiros** → **Strategy** *(exclusivo; travado na Onda 1 de Thiago — ver tabela em [AGENTS.md](../../../AGENTS.md))*: `ValidacaoCategoriaProdutoStrategy` (Gestão do catálogo), `EncerramentoFinanceiroPedidoStrategy` (Gestão de pedidos), `GranularidadeTemporalStrategy` (Dashboard de vendas) e `CanalNotificacaoStrategy` (Avise-me). Eventos `PrecoAlterado`, `ProdutoEsgotado`, `EstoqueReposto`, `PedidoReembolsado` e `TransacaoRevogada` são propagados por **contratos explícitos** (`ProjecaoServico`, `SincronizacaoServico`), **nunca** por `Observer`.
+   - **Pattern lock universal**: `Iterator` e `Decorator` permanecem **livres e não alocados**; usá-los exige atualizar primeiro a tabela de trava do [AGENTS.md](../../../AGENTS.md) com aprovação do `Supervisor`.
 
 ## Handoff Obrigatório
 - Ao concluir o planejamento (junto ao `Designer`), encaminhar os artefatos para **Etapa 2: Validar planejamento** com `@supervisor`.
