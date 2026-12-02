@@ -35,7 +35,7 @@ export const CARTA_SAULO_EASTER_EGG: CartaEasterEgg = {
   raridade: 'SEC',
   condicao: 'Near Mint',
   tipo: 'Character',
-  cor: 'Red',
+  cor: 'Java',
   poder: '10000',
   custo: '9',
   afiliacao: 'The Coconut Pirates / East Blue',
@@ -46,17 +46,17 @@ export const CARTA_SAULO_EASTER_EGG: CartaEasterEgg = {
   youtubeUrl: 'https://www.youtube.com/watch?v=daFi4MScfl8',
   efeitos: [
     {
-      tag: 'Rush',
+      tag: 'Context Mapper',
       estiloTag: 'rush',
-      texto: '(This card can attack on the turn in which it is played.)',
+      texto:
+        'Mapeia todos os Bounded Contexts em CML e expõe instantaneamente qualquer acoplamento indevido ou vazamento de domínio no campo adversário.',
     },
     {
-      tag: 'When Attacking',
+      tag: 'DDD • Linguagem Onipresente',
       estiloTag: 'when-attacking',
       texto:
-        'Your opponent cannot activate a [Blocker] Character that has 2000 or less power during this battle.',
+        'Ao atacar, impõe rigorosamente os limites de Agregado: o oponente não pode ativar nenhum [Blocker] ou modelo anêmico com poder igual ou inferior a 2000 durante esta batalha.',
     },
   ],
-  descricaoExibicao:
-    'Carta colecionável secreta em exibição especial na vitrine Mais Famosas. Este item é apenas um easter egg comemorativo para visualização e consulta de detalhes — não possui preço, estoque ou opção de compra/carrinho.',
+  descricaoExibicao: '',
 };

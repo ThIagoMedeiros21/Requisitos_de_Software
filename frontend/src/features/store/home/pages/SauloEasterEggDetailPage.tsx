@@ -7,14 +7,12 @@ import { useHoverAudio } from '../hooks/useHoverAudio';
 export function SauloEasterEggDetailPage() {
   const carta = CARTA_SAULO_EASTER_EGG;
   const [ampliada, definirAmpliada] = useState(false);
-  const [fixadoManual, definirFixadoManual] = useState(false);
-  const { tocando, bloqueadoAutoplay, aoEntrarHover, aoSairHover, alternarManual, parar } =
-    useHoverAudio({
-      src: carta.audioUrl,
-      volume: 0.7,
-      loop: true,
-      reiniciarAoPausar: false,
-    });
+  const { aoEntrarHover, aoSairHover } = useHoverAudio({
+    src: carta.audioUrl,
+    volume: 0.7,
+    loop: true,
+    reiniciarAoPausar: true,
+  });
 
   useEffect(() => {
     if (!ampliada) {
@@ -28,16 +26,6 @@ export function SauloEasterEggDetailPage() {
     window.addEventListener('keydown', aoTeclar);
     return () => window.removeEventListener('keydown', aoTeclar);
   }, [ampliada]);
-
-  function aoAlternarBotaoAudio() {
-    if (tocando) {
-      definirFixadoManual(false);
-      parar();
-    } else {
-      definirFixadoManual(true);
-      alternarManual();
-    }
-  }
 
   return (
     <div className="mx-auto max-w-7xl space-y-space-xl px-margin py-space-lg md:px-margin-lg">
@@ -62,26 +50,14 @@ export function SauloEasterEggDetailPage() {
       </div>
 
       <section className="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-amber-300/80 bg-pure-white p-space-lg shadow-level-1 lg:col-span-5">
+        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-ice-border bg-pure-white p-space-lg shadow-level-1 lg:col-span-5">
           <button
             type="button"
             onClick={() => definirAmpliada(true)}
-            onMouseEnter={() => {
-              if (!fixadoManual) {
-                aoEntrarHover();
-              }
-            }}
-            onMouseLeave={() => {
-              if (!fixadoManual) {
-                aoSairHover();
-              }
-            }}
+            onMouseEnter={aoEntrarHover}
+            onMouseLeave={aoSairHover}
             aria-label={`Ampliar visualização da carta ${carta.nome}`}
-            className={`group relative aspect-[2.5/3.5] w-full max-w-xs cursor-zoom-in overflow-hidden rounded-xl bg-deep-navy shadow-lg transition-all duration-300 ${
-              tocando
-                ? 'ring-2 ring-amber-400 hover:scale-[1.02]'
-                : 'hover:scale-[1.02] hover:ring-2 hover:ring-amber-300'
-            }`}
+            className="group relative aspect-[2.5/3.5] w-full max-w-xs cursor-zoom-in overflow-hidden rounded-xl bg-deep-navy shadow-md transition-transform duration-200 hover:scale-[1.02]"
           >
             <img
               src={carta.imagem}
@@ -99,52 +75,13 @@ export function SauloEasterEggDetailPage() {
             <span>{carta.colecao}</span>
             <span className="font-mono font-semibold text-deep-navy">{carta.codigo}</span>
           </div>
-
-          <div className="flex w-full max-w-xs flex-wrap items-center justify-between gap-2 rounded-xl border border-ice-border bg-surface-container-low p-3">
-            <div className="min-w-0">
-              <span className="block font-label-sm text-[10px] font-bold tracking-wider text-secondary uppercase">
-                Trilha Sonora
-              </span>
-              <span className="block truncate font-body-sm text-xs font-semibold text-deep-navy">
-                {carta.audioTitulo}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={aoAlternarBotaoAudio}
-              aria-pressed={tocando}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-label-sm text-xs font-bold transition-colors ${
-                tocando
-                  ? 'bg-amber-500 text-deep-navy hover:bg-amber-400'
-                  : 'bg-ocean-blue text-pure-white hover:bg-deep-navy'
-              }`}
-            >
-              <Icon nome={tocando ? 'pause' : 'play_arrow'} className="text-[16px]" />
-              <span>{tocando ? 'Pausar' : 'Tocar Overtaken'}</span>
-            </button>
-
-            {bloqueadoAutoplay && !tocando && (
-              <p className="w-full font-body-sm text-[11px] text-text-muted">
-                Clique em <strong>Tocar Overtaken</strong> para iniciar o áudio no navegador.
-              </p>
-            )}
-          </div>
         </div>
 
         <div className="space-y-5 rounded-2xl border border-ice-border bg-pure-white p-space-lg shadow-level-1 lg:col-span-7">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded bg-amber-50 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-900 ring-1 ring-amber-200">
-                <Icon nome="auto_awesome" className="text-[14px] text-amber-600" />
-                <span>
-                  {carta.codigo} • {carta.raridade} • Easter Egg
-                </span>
-              </span>
-
-              <span className="inline-flex items-center gap-1 rounded-full bg-sky-tint px-3 py-1 font-label-sm text-xs font-semibold text-ocean-blue">
-                <Icon nome="visibility" className="text-[15px]" />
-                <span>Somente Visualização</span>
+              <span className="rounded bg-sky-tint px-2.5 py-0.5 font-mono text-xs font-bold text-ocean-blue">
+                {carta.codigo} • {carta.raridade} • One Piece Card Game
               </span>
             </div>
 
@@ -216,27 +153,6 @@ export function SauloEasterEggDetailPage() {
               ))}
             </ul>
           </div>
-
-          <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
-            <div className="flex items-center gap-2 font-headline-sm text-sm font-bold text-amber-950">
-              <Icon nome="workspace_premium" className="text-[20px] text-amber-600" />
-              <span>Item Colecionável Especial — Não disponível para compra</span>
-            </div>
-            <p className="font-body-sm text-xs leading-relaxed text-amber-900/90">
-              {carta.descricaoExibicao}
-            </p>
-            <div className="pt-1">
-              <a
-                href={carta.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-label-sm text-xs font-semibold text-ocean-blue no-underline hover:underline"
-              >
-                <Icon nome="open_in_new" className="text-[14px]" />
-                <span>Ouvir tema Overtaken no YouTube</span>
-              </a>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -250,7 +166,7 @@ export function SauloEasterEggDetailPage() {
         >
           <div
             onClick={(evento) => evento.stopPropagation()}
-            className="relative max-h-[92vh] max-w-md overflow-hidden rounded-2xl bg-deep-navy shadow-2xl ring-2 ring-amber-400/80"
+            className="relative max-h-[92vh] max-w-md overflow-hidden rounded-2xl bg-deep-navy shadow-2xl"
           >
             <button
               type="button"

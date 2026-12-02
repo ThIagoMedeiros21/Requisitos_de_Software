@@ -120,36 +120,37 @@ describe('Carta Easter Egg Saulo em Mais Famosas', () => {
 
     const cardSaulo = await screen.findByTestId('card-easter-egg-saulo');
     expect(within(cardSaulo).getByText('Saulo')).toBeInTheDocument();
-    expect(within(cardSaulo).getByText(/OP01-121 • Red • SEC/)).toBeInTheDocument();
-    // Sem botão de compra/carrinho e sem preço
+    expect(within(cardSaulo).getByText(/OP01-121 • Java • SEC/)).toBeInTheDocument();
+    // Sem botão de compra/carrinho, sem preço e sem selo "Exibição"
     expect(within(cardSaulo).queryByRole('button', { name: /Adicionar/i })).not.toBeInTheDocument();
     expect(within(cardSaulo).queryByText(/R\$/)).not.toBeInTheDocument();
+    expect(within(cardSaulo).queryByText('Exibição')).not.toBeInTheDocument();
 
-    // Hover inicia Overtaken
+    // Hover inicia Overtaken sem exibir rótulos extras sobre a carta
     fireEvent.mouseEnter(cardSaulo);
     await waitFor(() => {
       expect(playMock).toHaveBeenCalledTimes(1);
     });
     expect(instanciasAudio[0]?.src).toBe('/audio/overtaken.mp3');
     expect(instanciasAudio[0]?.loop).toBe(true);
-    expect(await within(cardSaulo).findByText('Tocando: Overtaken')).toBeInTheDocument();
+    expect(within(cardSaulo).queryByText(/Tocando: Overtaken/i)).not.toBeInTheDocument();
+    expect(within(cardSaulo).queryByText(/Passe o mouse/i)).not.toBeInTheDocument();
 
     // Sair do hover pausa e reinicia a música
     fireEvent.mouseLeave(cardSaulo);
     expect(pauseMock).toHaveBeenCalledTimes(1);
     expect(instanciasAudio[0]?.currentTime).toBe(0);
-    expect(within(cardSaulo).queryByText('Tocando: Overtaken')).not.toBeInTheDocument();
 
     // Clicar abre a página de detalhes e visualização sem opção de compra/carrinho
     await user.click(within(cardSaulo).getByRole('link', { name: 'Ver detalhes' }));
 
     expect(await screen.findByRole('heading', { name: 'Saulo' })).toBeInTheDocument();
+    expect(screen.getByText('Java')).toBeInTheDocument();
     expect(screen.getByText('10000')).toBeInTheDocument();
-    expect(screen.getByText('Rush')).toBeInTheDocument();
-    expect(screen.getByText('When Attacking')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Item Colecionável Especial — Não disponível para compra/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Context Mapper')).toBeInTheDocument();
+    expect(screen.getByText('DDD • Linguagem Onipresente')).toBeInTheDocument();
+    expect(screen.queryByText(/Trilha Sonora/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Item Colecionável Especial/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Adicionar ao Carrinho/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/R\$/)).not.toBeInTheDocument();
 
@@ -164,7 +165,7 @@ describe('Carta Easter Egg Saulo em Mais Famosas', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('exibe botão de ativação quando o navegador bloqueia autoplay no hover', async () => {
+  it('trata bloqueio de autoplay no hover silenciosamente sem exibir aviso no card', async () => {
     const playMock = vi.fn().mockRejectedValueOnce(new DOMException('Autoplay blocked', 'NotAllowedError'));
 
     class AudioBloqueadoMock {
@@ -201,8 +202,9 @@ describe('Carta Easter Egg Saulo em Mais Famosas', () => {
     const cardSaulo = await screen.findByTestId('card-easter-egg-saulo');
     fireEvent.mouseEnter(cardSaulo);
 
-    expect(
-      await within(cardSaulo).findByRole('button', { name: /Clique para ouvir Overtaken/i }),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(playMock).toHaveBeenCalledTimes(1);
+    });
+    expect(within(cardSaulo).queryByText(/Overtaken/i)).not.toBeInTheDocument();
   });
 });
