@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.cesar.tgchub.tcghub.dominio.Autorizacao;
+import com.cesar.tgchub.tcghub.dominio.adm.ContextoUsuarioAdm;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.spi.IAberturaRepositorio;
 
 import dev.sauloaraujo.d5.framework.dominio.AgregadoExistenteExcecao;
@@ -151,11 +152,13 @@ public final class AberturaStepDefinitions {
 	@Dado("que sou um usuário administrador")
 	public void que_sou_um_usuario_administrador() {
 		usuarioEhAdmin = true;
+		ContextoUsuarioAdm.definirAdministrador(true);
 	}
 
 	@Dado("que sou um usuário sem autorização de administrador")
 	public void que_sou_um_usuario_sem_autorizacao_de_administrador() {
 		usuarioEhAdmin = false;
+		ContextoUsuarioAdm.definirAdministrador(false);
 	}
 
 	@Dado("que existe a abertura número {int}, nome {string}, artista {string}, episódios {string} e status ativa")

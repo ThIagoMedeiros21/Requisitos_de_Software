@@ -1,4 +1,7 @@
 # language: pt
+# Integrante: Thiago Medeiros | Subdomínio: adm | Padrão GoF travado: Strategy
+# @esqueleto: Step Definitions ainda lançam PendingException (Onda 1). Remover a tag ao implementar a funcionalidade.
+@adm @thiago @esqueleto
 Funcionalidade: Aviso de reposição de estoque
   Para não perder a chance de comprar produtos esgotados assim que voltarem ao estoque
   Como cliente da loja TCGHub
