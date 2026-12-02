@@ -93,6 +93,13 @@ export const rotas = [
         },
       },
       {
+        path: 'carta-especial/saulo',
+        lazy: async () => ({
+          Component: (await import('../features/store/home/pages/SauloEasterEggDetailPage'))
+            .SauloEasterEggDetailPage,
+        }),
+      },
+      {
         path: 'carrinho',
         lazy: async () => {
           const [{ CartPage }, { carregarCarrinho }] = await Promise.all([
