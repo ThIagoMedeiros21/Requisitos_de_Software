@@ -122,3 +122,86 @@ Table EVC_EVENTO_CATALOGO {
   EVC_DATA timestamp [not null]
   EVC_CONSUMIDO boolean [not null, note: 'Lido por contrato explícito em T3 (Dashboard) e T4 (Avise-me) — sem Observer']
 }
+
+// ==================== THIAGO MEDEIROS — F003 Gestão de pedidos (Etapa T2) ====================
+// Prefixos novos, sem colisão com os 42 existentes (incluídos os 9 da T1): PAD_, RAS_, CVD_, LCV_, EPA_.
+// O pedido administrativo referencia o pedido da loja pelo número (PAD_NUMERO = PED_PEDIDO.PED_CODIGO), sem FK física:
+// cliente, itens, frete e endereço são lidos da loja pela SPI IPedidoLojaConsulta (D2), e não copiados.
+
+Table PAD_PEDIDO_ADM {
+  PAD_ID bigint [pk, increment]
+  PAD_NUMERO varchar(100) [not null, unique, note: 'Número do pedido (PED-xxxx), igual a PED_PEDIDO.PED_CODIGO']
+  PAD_COMPRADOR_ID varchar(100) [not null, note: 'USR_ID do comprador (referência lógica)']
+  PAD_STATUS varchar(20) [not null, note: 'CRIADO, PAGO, ENVIADO, ENTREGUE, CANCELADO, REEMBOLSADO, ESTORNADO']
+  PAD_STATUS_PAGAMENTO varchar(20) [not null, note: 'PENDENTE, APROVADO, REEMBOLSADO, REVOGADO']
+  PAD_METODO_PAGAMENTO varchar(30) [not null]
+  PAD_VALOR_TOTAL decimal(12,2) [not null]
+  PAD_CRIADO_EM timestamp [not null, note: 'RN002 — filtro por período']
+  PAD_PAGO_EM timestamp [note: 'RN008 — prazo de despacho de 24 h']
+  PAD_CUSTODIA_STATUS varchar(20) [note: 'RN007 — RETIDA, LIBERADA, DEVOLVIDA; nulo antes do pagamento']
+  PAD_CUSTODIA_VALOR decimal(12,2)
+  PAD_CUSTODIA_ATUALIZADA_EM timestamp
+  PAD_TRANSPORTADORA varchar(80) [note: 'RN003']
+  PAD_CODIGO_RASTREIO varchar(100)
+  PAD_DATA_ENVIO date
+  PAD_PREVISAO_ENTREGA date
+  PAD_RECEBEDOR varchar(120) [note: 'RN004 — comprovante de entrega']
+  PAD_ENTREGUE_EM timestamp
+  PAD_ASSINATURA text [note: 'Assinatura digital (D4)']
+  PAD_TIPO_ENCERRAMENTO varchar(20) [note: 'Estratégia que encerrou o pedido: CANCELAMENTO, REEMBOLSO ou ESTORNO']
+  PAD_MOTIVO_ENCERRAMENTO varchar(300) [note: 'RN005 — motivo do cancelamento, reembolso ou estorno']
+  PAD_ENCERRADO_EM timestamp
+  PAD_ENCERRADO_POR varchar(100) [note: 'USR_ID do administrador; nulo no estorno (sistema)']
+
+  indexes {
+    (PAD_STATUS, PAD_CRIADO_EM)
+  }
+}
+
+Table RAS_EVENTO_RASTREIO {
+  RAS_ID bigint [pk, increment]
+  PAD_ID bigint [not null, ref: > PAD_PEDIDO_ADM.PAD_ID]
+  RAS_INDICE int [not null]
+  RAS_DESCRICAO varchar(200) [not null]
+  RAS_LOCAL varchar(120) [not null]
+  RAS_OCORRIDO_EM timestamp [not null]
+
+  indexes {
+    (PAD_ID, RAS_INDICE) [unique]
+  }
+}
+
+Table CVD_CARTEIRA_VENDEDOR {
+  CVD_ID bigint [pk, increment]
+  CVD_CODIGO varchar(40) [not null, unique, note: 'Carteira única da loja: TCGHUB (D5)']
+  CVD_SALDO decimal(12,2) [not null]
+}
+
+Table LCV_LANCAMENTO_CARTEIRA {
+  LCV_ID bigint [pk, increment]
+  CVD_ID bigint [not null, ref: > CVD_CARTEIRA_VENDEDOR.CVD_ID]
+  LCV_INDICE int [not null]
+  LCV_TIPO varchar(30) [not null, note: 'CREDITO_ENTREGA (RN007), DEBITO_REEMBOLSO (RN006)']
+  LCV_VALOR decimal(12,2) [not null]
+  LCV_PEDIDO_NUMERO varchar(100) [not null]
+  LCV_OCORRIDO_EM timestamp [not null]
+
+  indexes {
+    (CVD_ID, LCV_INDICE) [unique]
+    (CVD_ID, LCV_TIPO, LCV_PEDIDO_NUMERO) [unique, note: 'Idempotência por pedido']
+  }
+}
+
+Table EPA_EVENTO_PEDIDO_ADM {
+  EPA_ID bigint [pk, increment]
+  PAD_ID bigint [not null, ref: > PAD_PEDIDO_ADM.PAD_ID]
+  EPA_TIPO varchar(30) [not null, note: 'PedidoPago, PedidoEntregue, PedidoCancelado, PedidoReembolsado, TransacaoRevogada']
+  EPA_VALOR decimal(12,2) [not null]
+  EPA_MOTIVO varchar(300)
+  EPA_DATA timestamp [not null]
+  EPA_CONSUMIDO boolean [not null, note: 'Lido por contrato explícito na T3 (Dashboard) — sem Observer']
+
+  indexes {
+    (PAD_ID, EPA_TIPO) [unique, note: 'Cada evento ocorre no máximo uma vez por pedido']
+  }
+}

@@ -784,6 +784,29 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 | **T-P07** | Confirmar Cadastro no Catálogo (etapa 2 de 2) | `components/ConfirmNewProductModal.tsx` | Resumo (item, edição e raridade, quantidade, preço, status inicial); "Valor total em inventário" = quantidade × preço; "Voltar e Editar" e "Confirmar e Publicar Produto" | RN004 |
 | **T-P08** | Produto adicionado ao catálogo | `CatalogResultBanner.tsx` | Faixa de sucesso com o novo produto destacado na tabela | — |
 
+## 6.9 Protótipos de Alta Fidelidade — `adm / F003`: Gestão de Pedidos (`T2` — Thiago Medeiros)
+
+> [!NOTE]
+> O [PDF de Thiago](../requisitos/TCGHub_Funcionalidades_Thiago.pdf) não traz telas desta funcionalidade, só o item "Gestão de Pedidos — Status, Envios e Reembolsos" na barra lateral (página 5). As telas abaixo foram desenhadas na Etapa T2 seguindo o padrão visual da T1:
+> - barra superior `AdminNavbar` com o link "Pedidos";
+> - cartões brancos com borda `outline-variant`, selos de status e faixas de resultado;
+> - modais com rótulo de ação crítica;
+> - somente os tokens de `frontend/src/styles/tokens.css`.
+>
+> Plano: [etapa-thiago-2-gestao-de-pedidos.md](../plans/etapa-thiago-2-gestao-de-pedidos.md).
+
+| Id | Tela | Rota / componente (`frontend/src/features/adm/orders/`) | Elementos obrigatórios | RNs |
+| :--- | :--- | :--- | :--- | :--- |
+| **T-P09** | Gestão de Pedidos | `/adm/pedidos` · `pages/AdminOrdersPage.tsx` | Título "Gestão de Pedidos" e subtítulo "Status, envios e reembolsos"; cartão "Carteira do vendedor" (saldo e últimos lançamentos); abas Pagos, Enviados, Entregues, Reembolsados e Outros, cada uma com contador; período (de/até) e busca por número, nome ou e-mail; tabela (Pedido, Cliente e e-mail, Criado em, Total, Pagamento, Custódia, Prioridade com selo vermelho "ALTA · despacho vencido", Ações); paginação | RN002, RN007, RN008 |
+| **T-P10** | Detalhes do Pedido | `/adm/pedidos/:numero` · `pages/AdminOrderDetailPage.tsx` | Cabeçalho com número, status e selo de prioridade; cartão Cliente (nome, e-mail); tabela de itens (produto, quantidade, preço unitário, subtotal); valores (subtotal, frete, total); endereço de entrega; cartão Pagamento (método e status); cartão Custódia (status e valor, com a explicação "retida até a entrega"); cartão Envio (transportadora, rastreio, envio, previsão); linha do tempo de rastreio; comprovante de entrega; botões de ação por status | RN001, RN003, RN004, RN007, RN008 |
+| **T-P11** | Despachar Pedido | `components/DispatchOrderModal.tsx` | Transportadora (Correios, Jadlog, Loggi, Total Express); código de rastreio; data de envio; previsão de entrega (não anterior ao envio); "Cancelar" e "Confirmar despacho"; botão desabilitado até os 4 campos estarem preenchidos | RN003 |
+| **T-P12** | Registrar Evento de Rastreio | `components/TrackingEventModal.tsx` | Descrição (com sugestões "Objeto postado", "Objeto em trânsito", "Saiu para entrega"); data e hora; cidade e UF; "Registrar evento" | RN003 |
+| **T-P13** | Confirmar Entrega | `components/ConfirmDeliveryModal.tsx` + `SignaturePad.tsx` | Rótulo "Ação crítica"; aviso "a custódia de R$ X será liberada para a carteira do vendedor"; nome do recebedor; data e hora da entrega; quadro de assinatura com "Limpar"; "Confirmar entrega" desabilitado sem os 3 dados | RN004, RN007 |
+| **T-P14** | Encerrar Pedido (Cancelar ou Reembolsar) | `components/CloseOrderModal.tsx` | Título conforme a ação; resumo do impacto: custódia devolvida ao comprador, unidades que voltam ao estoque e, no pedido entregue, débito na carteira do vendedor; motivo (obrigatório no reembolso); aviso de RN006 no pedido entregue ("só pode ser reembolsado"); "Voltar" e "Confirmar" | RN005, RN006, RN007 |
+| **T-P15** | Aviso do Meio de Pagamento | `components/RevokeTransactionModal.tsx` | Faixa "Simulação do gateway: transação revogada"; referência da transação; explicação do efeito (pedido `ESTORNADO`, pagamento `REVOGADO`, custódia e estoque devolvidos); "Registrar estorno" | RN005 |
+
+**Faixas de resultado:** reaproveitam o componente de faixa da T1, com selo de status. Exemplos de texto: "Pedido PED-1003 despachado pela Correios (BR123456789BR)", "Entrega confirmada: R$ 68,00 liberados para a carteira" e "Pedido reembolsado: R$ 68,00 devolvidos ao comprador e 2 unidades ao estoque".
+
 ## 7. Matriz de Rastreabilidade (Protótipos ↔ Especificações `RN00X` ↔ Cenários BDD)
 
 | Protótipo | Funcionalidade / Subdomínio | Rota Frontend (`/frontend`) | Regras de Negócio (`tcghub/docs/.../funcionalidades/`) | Cenários BDD (`.feature`) Relacionados |

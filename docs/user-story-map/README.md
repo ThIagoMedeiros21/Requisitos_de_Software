@@ -280,6 +280,40 @@ flowchart LR
 | **US-74** | `RN005`, `RN007` | Excluir produto nunca vendido · Vendido vira Oculto · Ocultar e reexibir · Repor gera `EstoqueReposto` | Ações rápidas de `T-P01` |
 | **US-75** | `RN007` | Pedido pago baixa estoque · Esquema de devolução (cancelamento, reembolso, estorno) · Venda que zera vira Esgotado | — (automático) |
 
+### 3.9 `adm / F003` — Gestão de Pedidos (Detalhamento Etapa `T2` — Thiago Medeiros)
+
+> [!NOTE]
+> Planejamento da **Etapa `T2`**. O PDF não tem telas da Gestão de pedidos; os protótipos `T-P09` a `T-P15` foram desenhados no estilo da T1 (§6.9 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-2-gestao-de-pedidos.md](../plans/etapa-thiago-2-gestao-de-pedidos.md).
+
+```mermaid
+flowchart LR
+    T2_1["1. Encontrar o pedido por aba, periodo ou busca (RN002, RN008)"] --> T2_2["2. Consultar detalhes, pagamento e custodia (RN001)"]
+    T2_2 --> T2_3["3. Despachar e acompanhar o rastreio (RN003)"]
+    T2_3 --> T2_4["4. Confirmar entrega e liberar custodia (RN004, RN007)"]
+    T2_2 --> T2_5["5. Cancelar, reembolsar ou estornar - Strategy (RN005, RN006, RN007)"]
+```
+
+| Atividade | Fatia 1 — Consulta | Fatia 2 — Expedição | Fatia 3 — Encerramento financeiro |
+| :--- | :--- | :--- | :--- |
+| **Encontrar e consultar pedidos** | **US-76**: Como administrador, quero ver os pedidos em abas por status, com a quantidade em cada aba, filtro por período e busca por número, nome ou e-mail do cliente (`T-P09`).<br>**US-77**: Como administrador, quero ver os detalhes completos do pedido: cliente, itens, valores, endereço, pagamento, custódia, envio e rastreio (`T-P10`).<br>**US-78**: Como administrador, quero que pedidos pagos há mais de 24 horas sem despacho apareçam com prioridade alta (`T-P09`, `T-P10`). | — | — |
+| **Expedir pedidos** | — | **US-79**: Como administrador, quero despachar um pedido pago informando transportadora, código de rastreio, data de envio e previsão de entrega (`T-P11`).<br>**US-80**: Como administrador, quero registrar os eventos de rastreio do pedido em trânsito (`T-P12`).<br>**US-81**: Como administrador, quero confirmar a entrega com recebedor, data e hora e assinatura digital, liberando a custódia para a carteira do vendedor (`T-P13`). | — |
+| **Encerrar financeiramente** | — | — | **US-82**: Como administrador, quero cancelar um pedido pago, devolvendo custódia e estoque na mesma transação (`T-P14`).<br>**US-83**: Como administrador, quero reembolsar um pedido pago, enviado ou entregue informando o motivo, devolvendo custódia e estoque (`T-P14`).<br>**US-84**: Como sistema, quero estornar o pedido quando o meio de pagamento revogar a transação (`T-P15`).<br>**US-85**: Como sistema, quero criar o pedido administrativo e reter a custódia quando o pagamento for aprovado na loja. |
+
+#### Rastreabilidade da Etapa `T2` ↔ Regras (`RN001`–`RN009`) ↔ Cenários BDD (24 cenários, 34 execuções)
+
+| História | Regras (`adm / F003`) | Cenários de `gestao-de-pedidos.feature` | Protótipos |
+| :--- | :--- | :--- | :--- |
+| **US-76** | `RN002`, `RN009` | Listar por aba com contagem · Filtrar por período · Buscar por número, nome ou e-mail (3 exemplos) | `T-P09` |
+| **US-77** | `RN001`, `RN009` | Consultar detalhes completos · Pedido inexistente · Sem autorização de administrador | `T-P10` |
+| **US-78** | `RN008` | Pago há mais de 24 horas aparece com prioridade alta | `T-P09`, `T-P10` |
+| **US-79** | `RN003` | Despachar pedido pago · Despachar fora de `PAGO` (4 exemplos) · Dados de envio incompletos (4 exemplos) | `T-P11` |
+| **US-80** | `RN003` | Registrar evento de rastreio | `T-P12` |
+| **US-81** | `RN003`, `RN004`, `RN007` | Confirmar entrega com comprovante · Comprovante incompleto (3 exemplos) · Entregar pedido não enviado · Pular etapas · Cliente não marca entrega · Entrega libera custódia para a carteira | `T-P13` |
+| **US-82** | `RN006`, `RN007` + Strategy | Cancelar pedido pago devolve custódia na mesma transação · Não cancelar pedido entregue | `T-P14` |
+| **US-83** | `RN005`, `RN006` + Strategy | Reembolsar repõe estoque e dispara `PedidoReembolsado` · Não reembolsar duas vezes · Reembolsar pedido entregue | `T-P14` |
+| **US-84** | `RN005` + Strategy | Transação revogada estorna e dispara `TransacaoRevogada` | `T-P15` |
+| **US-85** | `RN007` | Valor fica retido em custódia a partir do pagamento | — (automático) |
+
 ## 4. Resumo de Cobertura Escrita vs. Leitura (Sem Funcionalidades Read-Only)
 
 | Funcionalidade | Operações de Escrita / Mutação | Operações de Leitura / Consulta |
