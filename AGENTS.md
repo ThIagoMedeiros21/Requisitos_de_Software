@@ -57,7 +57,7 @@ Cada integrante entrega **4 funcionalidades de complexidade baixa**, conforme o 
 | Ricardo Freitas | Recomendação de cartas | `loja` | `recomendacao-de-cartas.feature` | Implementado |
 | Ricardo Freitas | Wishlist | `loja` | `wishlist.feature` | Esqueleto (`PendingException`) |
 | Thiago Medeiros | Gestão do catálogo | `adm` | `gestao-do-catalogo.feature` | Implementado |
-| Thiago Medeiros | Gestão de pedidos | `adm` | `gestao-de-pedidos.feature` | Esqueleto (`@esqueleto`) |
+| Thiago Medeiros | Gestão de pedidos | `adm` | `gestao-de-pedidos.feature` | Implementado |
 | Thiago Medeiros | Dashboard de vendas | `adm` | `dashboard-de-vendas.feature` | Esqueleto (`@esqueleto`) |
 | Thiago Medeiros | Avise-me | `adm` | `avise-me.feature` | Esqueleto (`@esqueleto`) |
 
