@@ -50,6 +50,13 @@ export const rotas = [
             path: 'abertura/pesquisa',
             element: <Navigate to="/adm/aberturas" replace />,
           },
+          {
+            path: 'catalogo',
+            lazy: async () => ({
+              Component: (await import('../features/adm/catalog/pages/AdminCatalogPage'))
+                .AdminCatalogPage,
+            }),
+          },
         ],
       },
     ],

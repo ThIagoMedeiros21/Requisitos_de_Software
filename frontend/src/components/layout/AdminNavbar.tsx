@@ -8,6 +8,7 @@ export function AdminNavbar() {
   const { pathname } = useLocation();
 
   const emAberturas = pathname.startsWith('/adm/aberturas');
+  const emCatalogo = pathname.startsWith('/adm/catalogo');
 
   async function aoSair() {
     await sair();
@@ -46,6 +47,18 @@ export function AdminNavbar() {
             >
               <Icon nome="library_music" className="text-[18px]" />
               <span>Aberturas</span>
+            </Link>
+            <Link
+              to="/adm/catalogo"
+              aria-current={emCatalogo ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-label-md text-label-md no-underline transition-colors ${
+                emCatalogo
+                  ? 'bg-ocean-blue font-bold text-pure-white shadow-sm'
+                  : 'text-sky-tint/90 hover:bg-pure-white/10 hover:text-pure-white'
+              }`}
+            >
+              <Icon nome="inventory_2" className="text-[18px]" />
+              <span>Catálogo</span>
             </Link>
           </nav>
         </div>
