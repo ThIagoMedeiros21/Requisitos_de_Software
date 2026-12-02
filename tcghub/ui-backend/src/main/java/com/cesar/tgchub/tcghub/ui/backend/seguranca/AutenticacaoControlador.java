@@ -19,6 +19,7 @@ import com.cesar.tgchub.tcghub.dominio.IUsuarioContaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.UsuarioConta;
 import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaServico;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.ProdutoServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.amizade.AmizadeServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoServico;
@@ -63,6 +64,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final CompraServico compraServico;
 	private final PreferenciasUsuarioServico preferenciasUsuarioServico;
 	private final RecomendacaoServico recomendacaoServico;
+	private final ProdutoServico produtoServico;
 	private final IUsuarioContaRepositorio contaRepositorio;
 	private final IPerfilComunitarioRepositorio perfilRepositorio;
 	private final PasswordEncoder codificadorSenha;
@@ -76,7 +78,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			EnderecoClienteServico enderecoClienteServico, CompraServico compraServico,
 			PreferenciasUsuarioServico preferenciasUsuarioServico, RecomendacaoServico recomendacaoServico,
 			IUsuarioContaRepositorio contaRepositorio, IPerfilComunitarioRepositorio perfilRepositorio,
-			PasswordEncoder codificadorSenha) {
+			PasswordEncoder codificadorSenha, ProdutoServico produtoServico) {
 		super(segurancaServico);
 		this.perfilComunitarioServico = Objects.requireNonNull(perfilComunitarioServico);
 		this.amizadeServico = Objects.requireNonNull(amizadeServico);
@@ -95,6 +97,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.contaRepositorio = Objects.requireNonNull(contaRepositorio);
 		this.perfilRepositorio = Objects.requireNonNull(perfilRepositorio);
 		this.codificadorSenha = Objects.requireNonNull(codificadorSenha);
+		this.produtoServico = Objects.requireNonNull(produtoServico);
 	}
 
 	@Override
@@ -113,9 +116,10 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		var pedido = compraServico.criarAutorizacoes(Optional.empty());
 		var preferenciasUsuario = preferenciasUsuarioServico.criarAutorizacoes(Optional.empty());
 		var recomendacao = recomendacaoServico.criarAutorizacoes();
+		var catalogoAdm = produtoServico.criarAutorizacoes(Optional.empty());
 		return new AutenticacaoRecurso(segurancaServico.getUsuario(), perfilComunitario, amizade, deckFavorito,
 				abertura, aberturaPreferida, avaliacaoProduto, colecaoPessoal, produtoLoja, disponibilidadeProduto,
-				carrinho, enderecoCliente, pedido, preferenciasUsuario, recomendacao);
+				carrinho, enderecoCliente, pedido, preferenciasUsuario, recomendacao, catalogoAdm);
 	}
 
 	@PostMapping("cadastro")

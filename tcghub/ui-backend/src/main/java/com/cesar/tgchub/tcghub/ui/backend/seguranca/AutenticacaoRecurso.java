@@ -3,6 +3,7 @@ package com.cesar.tgchub.tcghub.ui.backend.seguranca;
 import java.util.Objects;
 
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.ProdutoAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.amizade.AmizadeAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoAutorizacoes;
@@ -34,6 +35,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final PedidoAutorizacoes pedido;
 	private final PreferenciasUsuarioAutorizacoes preferenciasUsuario;
 	private final RecomendacaoAutorizacoes recomendacao;
+	private final ProdutoAutorizacoes catalogoAdm;
 
 	public AutenticacaoRecurso(String usuario, PerfilComunitarioAutorizacoes perfilComunitario,
 			AmizadeAutorizacoes amizade, DeckFavoritoAutorizacoes deckFavorito, AberturaAutorizacoes abertura,
@@ -41,7 +43,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			ColecaoPessoalAutorizacoes colecaoPessoal, ProdutoLojaAutorizacoes produtoLoja,
 			DisponibilidadeProdutoAutorizacoes disponibilidadeProduto, CarrinhoAutorizacoes carrinho,
 			EnderecoClienteAutorizacoes enderecoCliente, PedidoAutorizacoes pedido,
-			PreferenciasUsuarioAutorizacoes preferenciasUsuario, RecomendacaoAutorizacoes recomendacao) {
+			PreferenciasUsuarioAutorizacoes preferenciasUsuario, RecomendacaoAutorizacoes recomendacao,
+			ProdutoAutorizacoes catalogoAdm) {
 		super(usuario);
 		this.perfilComunitario = Objects.requireNonNull(perfilComunitario);
 		this.amizade = Objects.requireNonNull(amizade);
@@ -57,6 +60,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.pedido = Objects.requireNonNull(pedido);
 		this.preferenciasUsuario = Objects.requireNonNull(preferenciasUsuario);
 		this.recomendacao = Objects.requireNonNull(recomendacao);
+		this.catalogoAdm = Objects.requireNonNull(catalogoAdm);
 	}
 
 	public PerfilComunitarioAutorizacoes getPerfilComunitario() {
@@ -113,5 +117,10 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public RecomendacaoAutorizacoes getRecomendacao() {
 		return recomendacao;
+	}
+
+	/** Gestão do Catálogo (T1): flags incluir, buscar, alterar, excluir, esgotar e repor. */
+	public ProdutoAutorizacoes getCatalogoAdm() {
+		return catalogoAdm;
 	}
 }
