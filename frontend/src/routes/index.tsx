@@ -122,7 +122,10 @@ export const rotas = [
       { path: 'loja/carrinho', element: <Navigate to="/carrinho" replace /> },
       { path: 'comunidade/avaliacoes', element: <RedirecionarComSearch destino="/catalogo" /> },
       { path: 'comunidade/avaliacoes/:produtoId', Component: RedirecionarProdutoParaCatalogo },
-      { path: 'comunidade/avaliacao-produto/pesquisa', element: <Navigate to="/catalogo" replace /> },
+      {
+        path: 'comunidade/avaliacao-produto/pesquisa',
+        element: <Navigate to="/catalogo" replace />,
+      },
 
       // Rotas protegidas (Checkout, Pedidos e Comunidade)
       {
@@ -163,6 +166,16 @@ export const rotas = [
           { path: 'loja/checkout', element: <RedirecionarComSearch destino="/checkout" /> },
           { path: 'loja/pedidos', element: <Navigate to="/pedidos" replace /> },
           { path: 'loja/pedidos/:pedidoId', Component: RedirecionarPedidoParaPedidos },
+          {
+            path: 'loja/recomendacoes',
+            lazy: async () => {
+              const [{ RecommendationsPage }, { carregarRecomendacoes }] = await Promise.all([
+                import('../features/store/recommendations/pages/RecommendationsPage'),
+                import('../features/store/recommendations/api/recommendationsQueries'),
+              ]);
+              return { Component: RecommendationsPage, loader: carregarRecomendacoes };
+            },
+          },
 
           {
             path: 'comunidade/perfil',
@@ -231,10 +244,12 @@ export const rotas = [
           {
             path: 'comunidade/aberturas',
             lazy: async () => {
-              const [{ FavoriteOpeningsPage }, { carregarAberturasComunidade }] = await Promise.all([
-                import('../features/community/openings/pages/FavoriteOpeningsPage'),
-                import('../features/community/openings/api/openingsQueries'),
-              ]);
+              const [{ FavoriteOpeningsPage }, { carregarAberturasComunidade }] = await Promise.all(
+                [
+                  import('../features/community/openings/pages/FavoriteOpeningsPage'),
+                  import('../features/community/openings/api/openingsQueries'),
+                ],
+              );
               return { Component: FavoriteOpeningsPage, loader: carregarAberturasComunidade };
             },
           },

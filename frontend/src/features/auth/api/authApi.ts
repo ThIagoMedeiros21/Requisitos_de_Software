@@ -33,6 +33,8 @@ export interface Usuario {
   carrinho?: IAgregadoAutorizacoes;
   enderecoCliente?: IAgregadoAutorizacoes;
   pedido?: PedidoAutorizacoes;
+  preferenciasUsuario?: IAgregadoAutorizacoes;
+  recomendacao?: IAgregadoAutorizacoes;
   [agregado: string]: unknown;
 }
 

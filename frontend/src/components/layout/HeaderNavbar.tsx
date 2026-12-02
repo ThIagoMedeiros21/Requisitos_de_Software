@@ -22,8 +22,10 @@ export function HeaderNavbar() {
     pathname.startsWith('/catalogo') ||
     pathname.startsWith('/loja/catalogo') ||
     pathname.startsWith('/loja/produtos');
+  const emRecomendacoes = pathname.startsWith('/loja/recomendacoes');
   const emPedidos = pathname.startsWith('/pedidos') || pathname.startsWith('/loja/pedidos');
   const emComunidade = pathname.startsWith('/comunidade');
+  const podeConsultarRecomendacoes = autorizacoesDe('recomendacao')?.buscar !== false;
 
   useEffect(() => {
     function aoPressionarTecla(evento: KeyboardEvent) {
@@ -102,6 +104,18 @@ export function HeaderNavbar() {
                   <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
                 )}
               </Link>
+              {autenticado && podeConsultarRecomendacoes && (
+                <Link
+                  to="/loja/recomendacoes"
+                  aria-current={emRecomendacoes ? 'page' : undefined}
+                  className={classeItemNav(emRecomendacoes)}
+                >
+                  Recomendações
+                  {emRecomendacoes && (
+                    <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
+                  )}
+                </Link>
+              )}
               <Link
                 to="/comunidade/perfil"
                 aria-current={emComunidade ? 'page' : undefined}
@@ -286,6 +300,16 @@ export function HeaderNavbar() {
 
               {autenticado && (
                 <>
+                  {podeConsultarRecomendacoes && (
+                    <Link
+                      to="/loja/recomendacoes"
+                      onClick={() => definirGavetaAberta(false)}
+                      className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 font-label-md text-label-md font-semibold text-deep-navy no-underline hover:bg-surface-container-low"
+                    >
+                      <Icon nome="auto_awesome" className="text-[18px]" />
+                      Recomendações
+                    </Link>
+                  )}
                   <Link
                     to="/pedidos"
                     onClick={() => definirGavetaAberta(false)}

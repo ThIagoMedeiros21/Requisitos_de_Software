@@ -6,6 +6,7 @@ import { useGuestCartStore } from '../../../../stores/guestCartStore';
 import { useToastStore } from '../../../../stores/useToastStore';
 import { consultaAutenticacao } from '../../../auth/api/authApi';
 import { chaveAvaliacaoProduto } from '../../../community/reviews/api/reviewsQueries';
+import { chaveRecomendacoesLoja } from '../../recommendations/api/recommendationsQueries';
 import type {
   AlterarItemCarrinhoEntrada,
   ConfirmarPagamentoEntrada,
@@ -259,13 +260,8 @@ export function useAlterarEndereco() {
   const publicar = useToastStore((estado) => estado.publicar);
 
   return useMutation({
-    mutationFn: ({
-      enderecoId,
-      entrada,
-    }: {
-      enderecoId: string;
-      entrada: SalvarEnderecoEntrada;
-    }) => alterarEndereco(enderecoId, entrada),
+    mutationFn: ({ enderecoId, entrada }: { enderecoId: string; entrada: SalvarEnderecoEntrada }) =>
+      alterarEndereco(enderecoId, entrada),
     onSuccess: async () => {
       await clienteConsultas.invalidateQueries({ queryKey: chaveEnderecosLoja });
       publicar('sucesso', 'Endereço atualizado. Pedidos anteriores preservam o endereço original.');
@@ -369,6 +365,7 @@ export function useConfirmarPagamento(pedidoId: string) {
       await clienteConsultas.invalidateQueries({ queryKey: chavePedidosLoja });
       await clienteConsultas.invalidateQueries({ queryKey: chaveCatalogoLoja });
       await clienteConsultas.invalidateQueries({ queryKey: chaveAvaliacaoProduto });
+      await clienteConsultas.invalidateQueries({ queryKey: chaveRecomendacoesLoja });
       if (pedidoAtualizado.status === 'PAGO') {
         publicar('sucesso', `Pagamento confirmado! Pedido ${pedidoAtualizado.pedidoId} aprovado.`);
       } else {
@@ -439,6 +436,7 @@ export function useReembolsarPedido(pedidoId: string) {
       await clienteConsultas.invalidateQueries({ queryKey: chavePedidosLoja });
       await clienteConsultas.invalidateQueries({ queryKey: chaveCatalogoLoja });
       await clienteConsultas.invalidateQueries({ queryKey: chaveAvaliacaoProduto });
+      await clienteConsultas.invalidateQueries({ queryKey: chaveRecomendacoesLoja });
       publicar('info', `Pedido ${pedidoAtualizado.pedidoId} reembolsado.`);
     },
     onError: (erro) => {
