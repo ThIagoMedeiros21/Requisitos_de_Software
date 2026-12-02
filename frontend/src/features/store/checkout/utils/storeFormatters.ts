@@ -105,6 +105,7 @@ export function rotuloStatusEnvio(status: string): string {
       return 'Aguardando Pagamento';
     case 'EM_PREPARACAO':
       return 'Em Preparação';
+    case 'POSTADO':
     case 'ENVIADO':
       return 'Enviado';
     case 'EM_TRANSITO':

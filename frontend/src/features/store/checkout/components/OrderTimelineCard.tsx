@@ -23,7 +23,8 @@ function indiceEtapaEnvio(pedido: PedidoDetalheDto): number {
   }
   if (statusEnvio === 'ENTREGUE') return 4;
   if (statusEnvio === 'EM_TRANSITO') return 3;
-  if (statusEnvio === 'ENVIADO') return 2;
+  // O domínio da loja chama a postagem de POSTADO (StatusEnvio); ENVIADO fica por compatibilidade.
+  if (statusEnvio === 'POSTADO' || statusEnvio === 'ENVIADO') return 2;
   if (statusEnvio === 'EM_PREPARACAO') return 1;
   if (statusPedido === 'PAGO') return 1;
   return -1;
