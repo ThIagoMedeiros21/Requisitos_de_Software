@@ -37,6 +37,9 @@ import com.cesar.tgchub.tcghub.dominio.loja.frete.ModalidadeFrete;
 import com.cesar.tgchub.tcghub.dominio.loja.frete.RegraTarifaFrete;
 import com.cesar.tgchub.tcghub.dominio.loja.frete.TarifaFrete;
 import com.cesar.tgchub.tcghub.dominio.loja.frete.spi.IRegraTarifaFreteRepositorio;
+import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.CartaPopular;
+import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.RecomendacaoPerfilObserver;
+import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.spi.ICartaPopularRepositorio;
 
 @Configuration
 public class LojaConfiguracao {
@@ -54,12 +57,14 @@ public class LojaConfiguracao {
 	ApplicationRunner inicializadorLoja(IProdutoLojaRepositorio produtoRepositorio,
 			IDisponibilidadeProdutoRepositorio disponibilidadeRepositorio,
 			IRegraTarifaFreteRepositorio freteRepositorio, IEnderecoClienteRepositorio enderecoRepositorio,
-			IPedidoRepositorio pedidoRepositorio, ICompraVerificadaRepositorio compraVerificadaRepositorio) {
+			IPedidoRepositorio pedidoRepositorio, ICompraVerificadaRepositorio compraVerificadaRepositorio,
+			ICartaPopularRepositorio cartaPopularRepositorio, RecomendacaoPerfilObserver recomendacaoPerfilObserver) {
 		return args -> {
 			seedingProdutosEEstoque(produtoRepositorio, disponibilidadeRepositorio);
 			seedingTarifasFrete(freteRepositorio);
 			seedingEnderecos(enderecoRepositorio);
-			seedingPedidoExemplo(pedidoRepositorio, compraVerificadaRepositorio);
+			seedingPedidoExemplo(pedidoRepositorio, compraVerificadaRepositorio, recomendacaoPerfilObserver);
+			seedingCartasPopulares(cartaPopularRepositorio);
 		};
 	}
 
@@ -202,7 +207,8 @@ public class LojaConfiguracao {
 	}
 
 	private static void seedingPedidoExemplo(IPedidoRepositorio pedidoRepositorio,
-			ICompraVerificadaRepositorio compraVerificadaRepositorio) {
+			ICompraVerificadaRepositorio compraVerificadaRepositorio,
+			RecomendacaoPerfilObserver recomendacaoPerfilObserver) {
 		var pedidoId = new PedidoIdentificador("PED-1001");
 		if (!pedidoRepositorio.existePorIdentificador(pedidoId)) {
 			var criado = Instant.now().minus(2, ChronoUnit.DAYS);
@@ -238,6 +244,20 @@ public class LojaConfiguracao {
 		if (!compraVerificadaRepositorio.existePorUsuarioEPedidoEProduto(ricardo, pedF003, prodF003)) {
 			compraVerificadaRepositorio.incluir(
 					new CompraVerificada(Optional.empty(), ricardo, prodF003, pedF003, true, false, Instant.now()));
+		}
+
+		recomendacaoPerfilObserver.aoAprovarPagamento(pedidoId);
+	}
+
+	private static void seedingCartasPopulares(ICartaPopularRepositorio cartaPopularRepositorio) {
+		var cartasPopulares = List.of("OP01-003", "OP01-025", "OP05-119", "OP01-047", "OP02-013", "OP01-001", "OP03-123",
+				"OP07-038");
+		var agora = Instant.now();
+		for (int i = 0; i < cartasPopulares.size(); i++) {
+			var cartaId = new CartaIdentificador(cartasPopulares.get(i));
+			if (!cartaPopularRepositorio.existePorCarta(cartaId)) {
+				cartaPopularRepositorio.incluir(new CartaPopular(Optional.empty(), cartaId, i + 1, true, agora));
+			}
 		}
 	}
 }

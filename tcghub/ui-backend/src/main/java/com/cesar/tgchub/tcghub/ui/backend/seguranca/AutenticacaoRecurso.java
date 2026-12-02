@@ -14,6 +14,8 @@ import com.cesar.tgchub.tcghub.dominio.loja.catalogo.ProdutoLojaAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.loja.compra.PedidoAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.loja.endereco.EnderecoClienteAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.loja.estoque.DisponibilidadeProdutoAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.PreferenciasUsuarioAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.RecomendacaoAutorizacoes;
 
 import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoRecursoAbstrato;
 
@@ -30,13 +32,16 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final CarrinhoAutorizacoes carrinho;
 	private final EnderecoClienteAutorizacoes enderecoCliente;
 	private final PedidoAutorizacoes pedido;
+	private final PreferenciasUsuarioAutorizacoes preferenciasUsuario;
+	private final RecomendacaoAutorizacoes recomendacao;
 
 	public AutenticacaoRecurso(String usuario, PerfilComunitarioAutorizacoes perfilComunitario,
 			AmizadeAutorizacoes amizade, DeckFavoritoAutorizacoes deckFavorito, AberturaAutorizacoes abertura,
 			AberturaPreferidaAutorizacoes aberturaPreferida, AvaliacaoProdutoAutorizacoes avaliacaoProduto,
 			ColecaoPessoalAutorizacoes colecaoPessoal, ProdutoLojaAutorizacoes produtoLoja,
 			DisponibilidadeProdutoAutorizacoes disponibilidadeProduto, CarrinhoAutorizacoes carrinho,
-			EnderecoClienteAutorizacoes enderecoCliente, PedidoAutorizacoes pedido) {
+			EnderecoClienteAutorizacoes enderecoCliente, PedidoAutorizacoes pedido,
+			PreferenciasUsuarioAutorizacoes preferenciasUsuario, RecomendacaoAutorizacoes recomendacao) {
 		super(usuario);
 		this.perfilComunitario = Objects.requireNonNull(perfilComunitario);
 		this.amizade = Objects.requireNonNull(amizade);
@@ -50,6 +55,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.carrinho = Objects.requireNonNull(carrinho);
 		this.enderecoCliente = Objects.requireNonNull(enderecoCliente);
 		this.pedido = Objects.requireNonNull(pedido);
+		this.preferenciasUsuario = Objects.requireNonNull(preferenciasUsuario);
+		this.recomendacao = Objects.requireNonNull(recomendacao);
 	}
 
 	public PerfilComunitarioAutorizacoes getPerfilComunitario() {
@@ -98,5 +105,13 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public PedidoAutorizacoes getPedido() {
 		return pedido;
+	}
+
+	public PreferenciasUsuarioAutorizacoes getPreferenciasUsuario() {
+		return preferenciasUsuario;
+	}
+
+	public RecomendacaoAutorizacoes getRecomendacao() {
+		return recomendacao;
 	}
 }
