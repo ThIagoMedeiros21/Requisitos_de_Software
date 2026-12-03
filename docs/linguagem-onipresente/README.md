@@ -1,7 +1,7 @@
 # Linguagem Onipresente — TCGHub
 
 > [!NOTE]
-> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `adm/F001`, `comunidade/F001`–`F004`) e as entregas de **Ricardo Freitas** (`R1 — Minha coleção` em `comunidade/F005` e **`R2 — Comprar produto`** em `loja`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
+> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `adm/F001`, `comunidade/F001`–`F004`) e as entregas de **Ricardo Freitas** (`R1 — Minha coleção` em `comunidade/F005`, `R2 — Comprar produto` em `loja/F001` e **`R3 — Recomendação de cartas`** em `loja/F002`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
 
 ---
 
@@ -12,10 +12,11 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 - **Escopo Atual**:
   - **Lucas Menezes (Onda 2 — concluída)**: `Perfil e amigos` (`comunidade/F001`), `Decks favoritos` (`comunidade/F002`), `Avaliação de cartas` (`comunidade/F003`) e `Abertura preferida do anime One Piece` (`adm/F001` + `comunidade/F004`).
   - **Ricardo Freitas (Etapa R1)**: `Minha coleção` (`comunidade/F005`), com persistência relacional (`CPE_`, `ICP_`, `COT_`) e integração real de `IColecaoCartaConsulta`.
-  - **Ricardo Freitas (Etapa R2)**: `Comprar produto` (`loja`), cobrindo catálogo/variantes, carrinho, endereços de entrega, frete `PAC`/`SEDEX`, reserva atômica de 30 minutos, pagamento (`PIX`/`CARTAO`), retentativas, expiração, conciliação e rastreamento (`RN001`–`RN010`), além da ponte de `CompraVerificada` em `infraestrutura.loja`.
+  - **Ricardo Freitas (Etapa R2)**: `Comprar produto` (`loja / F001`), cobrindo catálogo/variantes, carrinho, endereços de entrega, frete `PAC`/`SEDEX`, reserva atômica de 30 minutos, pagamento (`PIX`/`CARTAO`), retentativas, expiração, conciliação e rastreamento (`RN001`–`RN010`), além da ponte de `CompraVerificada` em `infraestrutura.loja`.
+  - **Ricardo Freitas (Etapa R3)**: `Recomendação de cartas` (`loja / F002`), cobrindo CRUD de `PreferenciasUsuario` (`RF001`), perfil de consumo histórico e atualização reativa idempotente por pagamento aprovado e reembolso confirmado (`RecomendacaoPerfilObserver` — `RF002`), motor de compatibilidade `40% H / 60% P` com pesos `30/25/15/15/15` (`RF003`), penalização fixa `-0,10` para cartas já compradas (`RF004`), disponibilidade ativa em estoque com revalidação ao adicionar ao carrinho (`RF005`), fallback manual de `CartaPopular` (`RF006`) e interface BFF/React Stitch (`R-P10` — `RF007`, `RN001`–`RN007`).
 - **Trava Rígida de Padrão GoF**:
   - **Lucas Menezes (`Proxy`)**: Todo controle de acesso, visibilidade, privacidade, elegibilidade ou integração de consulta das funcionalidades de Lucas é mediado pelo padrão **Proxy** (exclusivo de Lucas; **zero `Observer`** nos pacotes de Lucas).
-  - **Ricardo Freitas (`Observer`)**: A reatividade de domínio de Ricardo utiliza **exclusivamente** o padrão **Observer** via `ColecaoPessoalObserver` (em `comunidade.colecaopessoal`) e via `PedidoEventoObserver` e `DisponibilidadeEstoqueObserver` (em `dominio-loja` / `infraestrutura.loja`) (**proibido `Proxy`** nas classes de Ricardo).
+  - **Ricardo Freitas (`Observer`)**: A reatividade de domínio de Ricardo utiliza **exclusivamente** o padrão **Observer** via `ColecaoPessoalObserver` (em `comunidade.colecaopessoal`) e via `PedidoEventoObserver`, `DisponibilidadeEstoqueObserver` e `RecomendacaoPerfilObserver` (em `dominio-loja` / `infraestrutura.loja`) (**proibido `Proxy`** nas classes de Ricardo).
   - **Camada Compartilhada (`Template Method`)**: Os fluxos estruturais base do framework D5 utilizam **Template Method** exclusivamente nas superclasses transversais.
 
 ---
@@ -31,6 +32,7 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 | Lucas Menezes | Abertura preferida do anime One Piece | `comunidade` | `F004` | `AberturaPreferida` (`AberturaPreferidaIdentificador`) | `Proxy`: `AberturaPreferidaPrivacidadeProxy` |
 | Ricardo Freitas | Minha coleção (`R1`) | `comunidade` | `F005` | `ColecaoPessoal` (`ColecaoPessoalIdentificador`), `CotacaoReferencia` (`CotacaoReferenciaIdentificador`) | `Observer`: `ColecaoPessoalObserver` |
 | Ricardo Freitas | Comprar produto (`R2`) | `loja` | `F001` *(loja)* | `ProdutoLoja` (`ProdutoIdentificador`), `EnderecoCliente` (`EnderecoClienteIdentificador`), `RegraTarifaFrete` (`RegraTarifaFreteIdentificador`), `Carrinho` (`CarrinhoIdentificador`), `Pedido` (`PedidoIdentificador`), `DisponibilidadeProduto` (`DisponibilidadeProdutoIdentificador`) | `Observer`: `PedidoEventoObserver`, `DisponibilidadeEstoqueObserver` |
+| Ricardo Freitas | Recomendação de cartas (`R3`) | `loja` | `F002` *(loja)* | `PreferenciasUsuario` (`PreferenciasUsuarioIdentificador`), `PerfilConsumoCarta`, `EventoPerfilRecomendacao`, `CartaPopular`, `Recomendacao`, `ResultadoRecomendacao` | `Observer`: `RecomendacaoPerfilObserver` (conectado a `PedidoEventoObserver`) |
 
 ---
 
@@ -49,7 +51,7 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 | **Coleção Pessoal** | Agregado (`comunidade / F005`) | Acervo particular de cartas do usuário (*Binder*), inclusive adquiridas fora da plataforma, com controle de idioma, condição, quantidade, observações, progresso por coleção, valuation estimado e resumo público opcional. Também alimenta `IColecaoCartaConsulta` para os 4 destaques do perfil (`F001`) e fornece consulta de posse à Wishlist (`RN007`). | Sob responsabilidade de Ricardo Freitas (`R1 — Minha coleção`), integrado via `IColecaoCartaConsulta` real. |
 | **Wishlist Pública** | Área Pública de Apoio (`loja`/`comunidade`) | Bloco opcional exibido no perfil comunitário com link verificado por token seguro quando habilitado nas preferências de visibilidade do usuário. | — |
 | **Proxy** | Padrão GoF (Exclusivo Lucas) | Intermediário estrutural que controla acesso, visibilidade, privacidade, elegibilidade de compra e integração segura com SPIs externas sem alterar o contrato do objeto real. | Uso exclusivo de Lucas Menezes; `Observer` é bloqueado para Lucas. |
-| **Observer** | Padrão GoF (Exclusivo Ricardo) | Mecanismo reativo de assinatura/notificação utilizado nas funcionalidades de Ricardo Freitas: em `R1`, `ColecaoPessoalObserver` reage a atualizações de `CotacaoReferencia` e alterações no acervo; em `R2`, `PedidoEventoObserver` publica eventos do ciclo de vida de `Pedido` para `DisponibilidadeEstoqueObserver` e para a ponte de `CompraVerificada` em `infraestrutura.loja`. | Uso exclusivo de Ricardo Freitas; proibido nos pacotes de Lucas e Thiago. |
+| **Observer** | Padrão GoF (Exclusivo Ricardo) | Mecanismo reativo de assinatura/notificação utilizado nas funcionalidades de Ricardo Freitas: em `R1`, `ColecaoPessoalObserver` reage a atualizações de `CotacaoReferencia` e alterações no acervo; em `R2`, `PedidoEventoObserver` publica eventos do ciclo de vida de `Pedido` para `DisponibilidadeEstoqueObserver` e para a ponte de `CompraVerificada` em `infraestrutura.loja`; em `R3`, `RecomendacaoPerfilObserver` escuta `notificarPagamentoAprovado` e `notificarPedidoReembolsado` de `PedidoEventoObserver` para atualizar e reverter o perfil de consumo sem duplicação. | Uso exclusivo de Ricardo Freitas; proibido nos pacotes de Lucas e Thiago. |
 | **Template Method** | Padrão GoF (Transversal D5) | Esqueleto invariante das operações de domínio, aplicação e infraestrutura no framework D5 (`AgregadoServicoAbstrato`, `AgregadoRepositorioAbstrato`), delegando variações a ganchos das subclasses. | Exclusivo da camada compartilhada/transversal. |
 
 ---
@@ -231,12 +233,59 @@ Este glossário estabelece a **Linguagem Onipresente** oficial (em **português 
 
 ---
 
-## 11. Termos de Integração e Eventos / SPIs
+## 11. Subdomínio `loja` — `F002`: Recomendação de Cartas (`R3` — Ricardo Freitas)
+
+> Especificação oficial: [F002.md](../../tcghub/docs/loja/funcionalidades/F002.md) (`RF001`–`RF007`, `RN001`–`RN007`) | Modelo CML: [loja/projeto.cml](../../tcghub/docs/loja/projeto.cml) | Cenários BDD: [recomendacao-de-cartas.feature](../../tcghub/dominio-loja/src/test/resources/features/recomendacao-de-cartas.feature) (`10` cenários).
+
+### 11.1 Conceitos, Entidades, Objetos de Valor e Observers
+
+| Termo | Tipo DDD | Definição e Regras |
+| :--- | :--- | :--- |
+| **Preferências do Usuário** | Entidade Raiz de Agregado (`PreferenciasUsuario`) | Agregado por usuário autenticado (`UsuarioIdentificador`, tabela `PRE_PREFERENCIAS_USUARIO`) contendo seleções múltiplas de coleções (`ColecaoIdentificador` em `PCO_`), cores (`CorId` em `PCR_`), tipos de carta (`TipoCartaId` em `PTC_`), raridades (`RaridadeId` em `PRR_`) e faixa de preço opcional (`FaixaPreco`) (`RF001`, `RN002`). |
+| **Identificador de Preferências do Usuário** | Objeto de Valor (`PreferenciasUsuarioIdentificador`) | Chave única do agregado `PreferenciasUsuario`. |
+| **Faixa de Preço** | Objeto de Valor (`FaixaPreco`) | Limites monetários em `BigDecimal` (`minimo`, `maximo`) com invariante estrita `0 <= minimo <= maximo`. Valores negativos ou invertidos (`minimo > maximo`) são rejeitados (`RF001`, `RN002`). |
+| **Identificador de Cor** | Objeto de Valor (`CorId`) | Valor canônico de cor da carta selecionável em múltiplos valores sem duplicidade em `PreferenciasUsuario` (ex.: `Vermelho`, `Verde`, `Azul`) (`RN002`, `RN003`). |
+| **Identificador de Tipo de Carta** | Objeto de Valor (`TipoCartaId`) | Valor canônico de tipo de carta selecionável em múltiplos valores sem duplicidade (ex.: `Leader`, `Character`, `Event`, `Stage`) (`RN002`). |
+| **Identificador de Raridade** | Objeto de Valor (`RaridadeId`) | Valor canônico de raridade selecionável em múltiplos valores sem duplicidade (ex.: `L`, `SEC`, `SR`, `R`, `UC`, `C`) (`RN002`). |
+| **Perfil de Consumo de Cartas** | Registro / Projeção de Domínio (`PerfilConsumoCarta`) | Consolidação histórica por `(usuario, carta)` (`PCC_PERFIL_CONSUMO_CARTA`) com quantidade líquida adquirida, coleção, cor, tipo, raridade e preço médio/unitário derivada exclusivamente de pedidos **`PAGO`** (ponderada pelas quantidades compradas). Pedidos `PENDENTE` não compõem o perfil (`RF002`, `RN001`, `RN007`). |
+| **Evento do Perfil de Recomendação** | Registro de Idempotência (`EventoPerfilRecomendacao`) | Registro de controle (`EPR_EVENTO_PERFIL_RECOMENDACAO`) que armazena o identificador de cada evento processado (`evt-pag-*` de pagamento aprovado ou `evt-reemb-*` de reembolso confirmado) garantindo que nenhum evento seja contabilizado ou revertido duas vezes (`RF002`, `RN007`). |
+| **Recomendação** | Objeto de Valor (`Recomendacao`) | Item recomendado composto por `CartaIdentificador`, `ProdutoIdentificador` (variante comercial ativa e disponível com `disponivel > 0`, garantindo unicidade por `Carta`), `pontuacao` (`BigDecimal` em `[0,00; 1,00]`, ou nula no fallback popular), subescores `H`/`P`, sinalizador `jaComprada` e justificativa (`motivo`) (`RF003`, `RF004`, `RF005`). |
+| **Resultado de Recomendação** | Objeto de Valor / Projeção (`ResultadoRecomendacao`) | Resposta consolidada para a vitrine de recomendações contendo a fonte efetiva aplicada (`COMBINADO`, `HISTORICO`, `PREFERENCIAS` ou `POPULARES`), métricas de resumo do perfil (`colecaoFavorita`, `categoriaMaisComprada`, `faixaPrecoPreferida`) e a lista ordenada de `Recomendacao` (`RF003`, `RF006`, `RF007`). |
+| **Compatibilidade** | Métrica / Serviço de Domínio (`Compatibilidade` via `RecomendacaoServico`) | Pontuação bruta calculada por `S = 0,40 * H + 0,60 * P` (ou `100%` da fonte existente quando apenas histórico `H` ou apenas preferências `P` existirem), com pesos por atributo: **30% coleção, 25% cor, 15% tipo, 15% raridade e 15% preço** (`RF003`, `RN003`). |
+| **Penalização por Compra Anterior** | Regra de Pontuação (`PenalizacaoCompraAnterior`) | Redução fixa de **`0,10`** (10 pontos percentuais) aplicada sobre `S` para cartas já adquiridas anteriormente pelo usuário (independentemente da quantidade comprada), mantendo elegibilidade com piso em **`0,00`**: `max(0,00, S - 0,10)` (`RF004`, `RN004`). |
+| **Carta Popular** | Entidade / VO de Configuração (`CartaPopular`) | Entrada da lista manual curada de cartas populares (`CPO_CARTA_POPULAR`) composta por `CartaIdentificador`, `posicao` (ordem crescente) e `ativo`, exibida como fallback automático quando `H` e `P` estão simultaneamente ausentes e na aba dedicada `Populares`, sempre respeitando disponibilidade ativa (`RF006`, `RN005`, `RN006`). |
+| **Observador do Perfil de Recomendação** | Observer GoF (`RecomendacaoPerfilObserver`) | Implementação exclusiva do padrão **`Observer`** em `loja` (integrada ao `PedidoEventoObserver` em `LojaInfraConfiguracao`), escutando confirmações de pagamento (`aoConfirmarCompra` / `notificarPagamentoAprovado`) e reembolsos confirmados (`aoConfirmarReembolso` / `notificarPedidoReembolsado`) com deduplicação estrita via `EventoPerfilRecomendacao` (`RF002`, `RN007`). |
+
+### 11.2 Regras de Negócio (`RN001`–`RN007`), Requisitos (`RF001`–`RF007`) e Exclusões de Escopo
+
+- **Perfil de Consumo Histórico (`RF002`, `RN001`)**: Analisa exclusivamente pedidos `PAGO` vinculados ao usuário (`Pedido → ItemPedido → Produto → Carta`), ponderando coleções, cores, tipos, raridades e faixas de preço pelas quantidades compradas. Pedidos `PENDENTE` ou `CANCELADO` não integram o cálculo.
+- **CRUD de Preferências Personalizadas (`RF001`, `RN002`)**: Permite cadastrar, consultar, alterar e remover `PreferenciasUsuario` com múltiplos valores para coleção, cor, tipo e raridade, além de `FaixaPreco` opcional (`0 <= minimo <= maximo`).
+- **Motor de Compatibilidade (`RF003`, `RN003`)**:
+  - Combinação ponderada `S = 0,40 * H + 0,60 * P`; se apenas uma fonte estiver disponível, ela assume **`100%`** do peso.
+  - Pesos internos em cada fonte: `Coleção (30%) + Cor (25%) + Tipo (15%) + Raridade (15%) + Preço (15%) = 100%`.
+  - Atributos não informados nas preferências explícitas `P` são excluídos da normalização de `P` (evitando punir o usuário por critérios deixados em branco).
+  - Múltiplas escolhas dentro de um mesmo atributo usam semântica **`OU`**.
+  - Cartas multicoloridas são avaliadas sem inflar a contribuição do critério cor acima do teto de **`25%`**.
+  - Cada `Carta` distinta aparece **no máximo uma vez** mesmo que existam múltiplas variantes comerciais (`ProdutoLoja`), ordenando o resultado em ordem decrescente pela pontuação final.
+- **Penalização de Cartas Já Compradas (`RF004`, `RN004`)**: Cartas já adquiridas em pedidos pagos recebem redução fixa de `0,10` independente da quantidade comprada, com piso em `0,00` (`max(0,00, S - 0,10)`).
+- **Disponibilidade Ativa e Revalidação ao Carrinho (`RF005`, `RN005`)**: Apenas cartas com pelo menos uma variante ativa e estoque disponível (`quantidadeTotal - quantidadeReservada > 0`) são elegíveis. Ao tentar adicionar uma carta recomendada ao carrinho (`POST /backend/loja/carrinho/itens/incluir`), a disponibilidade é revalidada ao vivo, rejeitando a operação caso a última unidade tenha sido adquirida por outro cliente.
+- **Fallback Manual e Aba `Populares` (`RF006`, `RN006`)**: Na ausência simultânea de histórico pago e preferências cadastradas, `Para Você` exibe a lista manual `CartaPopular` ativa ordenada por `posicao` crescente (filtrada por `RN005`); a aba `Populares` também fica acessível mesmo quando há recomendações personalizadas.
+- **Atualização e Reversão Idempotente por Eventos (`RF002`, `RN007`)**: `RecomendacaoPerfilObserver` processa eventos de pagamento aprovado e reembolso confirmado deduplicando por identificador de evento em `EventoPerfilRecomendacao`, evitando contagens ou estornos duplicados.
+- **Interface BFF e React Stitch (`RF007`)**: Endpoints REST sob `/backend/loja/recomendacoes/**` e autorizações planas em `AutenticacaoRecurso` integrados à tela **`R-P10`** (`/loja/recomendacoes`).
+- **Exclusões Explícitas de Escopo (`TCGHub_Funcionalidades_Ricardo.docx`)**:
+  - A aba e o critério **`Compatíveis com seu Deck`** eventualmente ilustrados no mockup visual **não integram o escopo de `R3`**.
+  - Sinais e controles de **`Wishlist` (`Tenho Interesse` / ícone de coração)** pertencem exclusivamente à entrega futura **`R4 — Wishlist`** e ficam **excluídos** de `R3`.
+  - **Itens selados sem vínculo `Carta`** (como *Booster Boxes* e *Decks*) **não** entram nas recomendações de cartas de `R3`.
+
+---
+
+## 12. Termos de Integração e Eventos / SPIs
 
 | Contrato / SPI / Evento | Origem → Destino | Descrição na Linguagem Onipresente |
 | :--- | :--- | :--- |
 | **SPI de Consulta ao Catálogo de Decks** | `comunidade` → `loja` (`CatalogoDeckProxy`) | Consulta leitura de existência/status de deck, listagem pesquisável de decks ativos e composição detalhada (líder, cartas, quantidades e preços unitários). |
 | **Projeção `CompraVerificada` (Pedido Pago / Reembolso)** | `loja` (`PedidoEventoObserver`) → `comunidade` (`CompraVerificadaServico` / `AvaliacaoProdutoServico`) | Adaptador na camada `infraestrutura.loja` conectado ao `PedidoEventoObserver` (`notificarPagamentoAprovado` e `notificarPedidoReembolsado`) que registra compras elegíveis e invalida avaliações por reembolso na `F003` sem introduzir `Observer` nos pacotes de Lucas Menezes. |
+| **Perfil de Consumo de Recomendações (`RecomendacaoPerfilObserver`)** | `loja` (`PedidoEventoObserver`) → `loja` (`RecomendacaoPerfilObserver`) | Listener registrado como `@Bean` em `LojaInfraConfiguracao` dentro de `observadoresAdicionais` do `PedidoEventoObserver`, reagindo a `notificarPagamentoAprovado` e `notificarPedidoReembolsado` para atualizar e reverter `PCC_PERFIL_CONSUMO_CARTA` com idempotência estrita em `EPR_EVENTO_PERFIL_RECOMENDACAO` (`R3`). |
 | **SPI de Aberturas Administrativas** | `comunidade` → `adm` | Leitura de aberturas `ATIVAS` para escolha comunitária, verificação de existência de escolhas em `AberturaPreferida` (para impedir exclusão física no `adm`) e preservação de dados de abertura inativada já escolhida. |
 | **SPI de Catálogo Global de Cartas (`ICatalogoCartaConsulta`)** | `comunidade.perfil.spi` → `infraestrutura` (`CatalogoCartaInfra`) | Fornece metadados globais das cartas (`optcgapi.com`: código, nome, coleção/`set_id`, total catalogado por coleção, raridade, cor, tipo, preço de referência e imagem) para `AvaliacaoProdutoControlador` (`F003`), enriquecimento de destaques fixados (`F001`) e busca/auto-completar de `Minha coleção` (`F005`). |
 | **SPI Real de Posse da Coleção Pessoal (`IColecaoCartaConsulta`)** | `comunidade` (`ColecaoPessoal`) → `PerfilComunitario` (`infraestrutura`: `ColecaoCartaConsultaInfra`) | Adapter real conectado ao repositório JPA de `ColecaoPessoal` (substituindo o stub estático anterior em `R1`, mantendo seeds compatíveis em `ComunidadeConfiguracao`). Responde `usuarioPossuiCarta` e `listarCartasDisponiveis` exclusivamente com as cartas efetivamente possuídas pelo usuário para fixação nos 4 destaques do perfil (`F001`). |

@@ -16,12 +16,8 @@ export function StoreCatalogPage() {
   const termoUrl = searchParams.get('termo') ?? '';
   const tipoUrl = searchParams.get('tipo') ?? '';
 
-  const {
-    quantidadeTotalItens,
-    podeIncluirCarrinho,
-    adicionandoProdutoId,
-    adicionarProduto,
-  } = useUnifiedCart();
+  const { quantidadeTotalItens, podeIncluirCarrinho, adicionandoProdutoId, adicionarProduto } =
+    useUnifiedCart();
 
   const termoBuscaCatalogo = useStoreUiStore((s) => s.termoBuscaCatalogo);
   const tipoFiltro = useStoreUiStore((s) => s.tipoFiltro);
@@ -99,9 +95,7 @@ export function StoreCatalogPage() {
       <header className="flex flex-col justify-between gap-space-md rounded-2xl border border-ice-border bg-pure-white p-space-lg shadow-level-1 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-headline-xl text-headline-xl text-deep-navy">
-              Catálogo de Cartas
-            </h1>
+            <h1 className="font-headline-xl text-headline-xl text-deep-navy">Catálogo de Cartas</h1>
             <span className="rounded-full bg-sky-tint px-3 py-1 font-label-sm text-xs font-bold text-ocean-blue">
               {produtos.length}{' '}
               {produtos.length === 1 ? 'produto encontrado' : 'produtos encontrados'}
@@ -114,6 +108,14 @@ export function StoreCatalogPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to="/loja/recomendacoes"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-3.5 py-2 font-label-sm text-xs font-bold text-deep-navy no-underline ring-1 ring-ice-border transition-colors hover:bg-sky-tint hover:text-ocean-blue"
+          >
+            <Icon nome="auto_awesome" className="text-[16px] text-ocean-blue" />
+            <span>Ver Minhas Recomendações</span>
+          </Link>
+
           {quantidadeTotalItens > 0 && (
             <Link
               to="/carrinho"
@@ -158,10 +160,7 @@ export function StoreCatalogPage() {
           {catalogoQuery.isLoading ? (
             <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 xl:grid-cols-4">
               {Array.from({ length: 4 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="h-80 animate-pulse rounded-xl bg-surface-container-low"
-                />
+                <div key={idx} className="h-80 animate-pulse rounded-xl bg-surface-container-low" />
               ))}
             </div>
           ) : produtosPaginados.length === 0 ? (
