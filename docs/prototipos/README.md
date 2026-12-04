@@ -829,6 +829,28 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 
 **Faixas de resultado:** reaproveitam o componente de faixa da T1. Exemplos de texto: "Snapshot SNAP-003 exportado para analitico.vendas_receita (9 métricas)" e "Já existe um snapshot com o mesmo hash de integridade".
 
+## 6.11 Protótipos de Alta Fidelidade — `adm / F005`: Avise-me (`T4` — Thiago Medeiros)
+
+> [!NOTE]
+> O [PDF de Thiago](../requisitos/TCGHub_Funcionalidades_Thiago.pdf) traz só a tabela de regras desta funcionalidade (páginas 9 e 10), sem telas. As telas abaixo foram desenhadas na Etapa T4 seguindo o padrão visual das etapas anteriores:
+> - o botão e o sino são componentes autocontidos da T4, inseridos na página de produto da loja e no menu compartilhado (decisão D4 do plano);
+> - cartões brancos com borda `ice-border`;
+> - estados com ícone e texto, nunca só cor;
+> - somente os tokens de `frontend/src/styles/tokens.css`.
+>
+> Plano: [etapa-thiago-4-avise-me.md](../plans/etapa-thiago-4-avise-me.md).
+
+| Id | Tela | Rota / componente (`frontend/src/features/`) | Elementos obrigatórios | RNs |
+| :--- | :--- | :--- | :--- | :--- |
+| **T-P21** | Botão Avise-me | Área "Esgotado" da página `/catalogo/:produtoId` · `aviseme/components/AviseMeButton.tsx` | Quatro estados: "Avise-me quando chegar" (produto esgotado com aviso habilitado); "Você está na fila · posição N" com "Cancelar aviso"; "Reservado para você até HH:MM" com "Usar minha reserva"; "Entre para ser avisado" para visitante. Oculto quando o produto não é elegível. Erros de RN001 e RN002 em faixa | RN001, RN002, RN003 |
+| **T-P22** | Sino de notificações | `HeaderNavbar` · `aviseme/components/NotificationBell.tsx` | Ícone de sino com selo numérico de não lidas (oculto quando zero, "9+" acima de 9); painel com as 5 mais recentes (produto, data, prazo da reserva, "Marcar como lida", "Dispensar") e "Ver todas" | RN004 |
+| **T-P23** | Minhas notificações | `/notificacoes` · `aviseme/pages/NotificationsPage.tsx` | Lista com produto, mensagem, data, link "Ver produto", situação da reserva (ativa com contagem regressiva, usada, expirada, encerrada), "Usar minha reserva", "Marcar como lida" e "Dispensar"; estado vazio | RN003, RN004 |
+| **T-P24** | Avise-me (administrador) | `/adm/avise-me` · `adm/aviseme/pages/AdminAviseMePage.tsx` | Indicadores: aguardando na fila, produtos com fila, notificações enviadas, convertidas e taxa de conversão (com período); tabela de produtos com fila (estoque, visibilidade, inscritos) que expande a fila em ordem; tabela de lotes de disparo (produto, quantidade reposta, atendidos, restantes, data) com detalhe das notificações e dos envios por canal | RN003, RN005, RN006, RN007 |
+| **T-P25** | Prévia da reposição | Bloco no `EditProductDrawer` do catálogo · `adm/catalog/components/RestockAlertPreview.tsx` | Ao digitar a quantidade a repor: "N clientes na fila; X serão avisados (nomes em ordem), Y continuam na fila, Z unidades ficam livres" | RN003 |
+
+**Faixas de resultado:** reaproveitam o componente de faixa da T1. Exemplos de texto: "Você entrou na fila do Avise-me de Booster Box OP-01 (posição 3)", "O cliente já possui aviso para este produto" e "Reposição de 2 unidades: 2 clientes avisados, 2 continuam na fila".
+
+
 ## 7. Matriz de Rastreabilidade (Protótipos ↔ Especificações `RN00X` ↔ Cenários BDD)
 
 | Protótipo | Funcionalidade / Subdomínio | Rota Frontend (`/frontend`) | Regras de Negócio (`tcghub/docs/.../funcionalidades/`) | Cenários BDD (`.feature`) Relacionados |

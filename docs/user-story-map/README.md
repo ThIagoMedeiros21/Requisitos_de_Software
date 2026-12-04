@@ -348,6 +348,40 @@ flowchart LR
 | **US-93** | `RN008` | Comparar dois snapshots do mesmo tipo · Tipos diferentes · Quantidade diferente de dois | `T-P20` |
 | **US-94** | `RN001`–`RN004` | Pré-condição de todos os cenários (eventos de negócio) | — (automático) |
 
+### 3.11 `adm / F005` — Avise-me (Detalhamento Etapa `T4` — Thiago Medeiros)
+
+> [!NOTE]
+> Planejamento da **Etapa `T4`**. O PDF não tem telas do Avise-me; os protótipos `T-P21` a `T-P25` foram desenhados no estilo das etapas anteriores (§6.11 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-4-avise-me.md](../plans/etapa-thiago-4-avise-me.md).
+
+```mermaid
+flowchart LR
+    T4_1["1. Ver o botao Avise-me no produto esgotado (RN001)"] --> T4_2["2. Entrar na fila ou cancelar (RN002)"]
+    T4_2 --> T4_3["3. Admin repoe o estoque - Strategy de canais (RN003)"]
+    T4_3 --> T4_4["4. Ler a notificacao e usar a reserva de 30 min (RN003, RN004)"]
+    T4_4 --> T4_5["5. Pagar em ate 24 h - conversao (RN006)"]
+    T4_2 --> T4_6["6. Admin oculta o produto - avisos apagados sem envio (RN005)"]
+```
+
+| Atividade | Fatia 1 — Fila de aviso | Fatia 2 — Reposição e notificação | Fatia 3 — Acompanhamento |
+| :--- | :--- | :--- | :--- |
+| **Pedir aviso** | **US-95**: Como cliente, quero ver o botão "Avise-me" só nos produtos esgotados com o aviso habilitado (`T-P21`).<br>**US-96**: Como cliente, quero entrar na fila de aviso de um produto esgotado uma única vez e poder cancelar minha inscrição (`T-P21`). | — | — |
+| **Ser avisado** | — | **US-97**: Como sistema, quero atender a fila por ordem de inscrição até a quantidade reposta, notificando cada cliente na plataforma, por e-mail e por push e reservando 1 unidade por 30 minutos (`T-P25`).<br>**US-98**: Como cliente, quero ver no menu quantas notificações não li, marcá-las como lidas ou dispensá-las (`T-P22`, `T-P23`).<br>**US-99**: Como cliente, quero usar a minha reserva antes que ela expire (`T-P21`, `T-P23`). | — |
+| **Administrar avisos** | **US-100**: Como administrador, quero que ocultar um produto apague os avisos pendentes sem enviar nada aos clientes. | — | **US-101**: Como administrador, quero ver as filas, os lotes de disparo com os envios por canal e a prévia do atendimento ao repor (`T-P24`, `T-P25`).<br>**US-102**: Como administrador, quero ver a taxa de conversão das notificações em pedidos pagos em até 24 horas (`T-P24`). |
+
+#### Rastreabilidade da Etapa `T4` ↔ Regras (`RN001`–`RN007`) ↔ Cenários BDD (18 cenários, 20 execuções)
+
+| História | Regras (`adm / F005`) | Cenários de `avise-me.feature` | Protótipos |
+| :--- | :--- | :--- | :--- |
+| **US-95** | `RN001` | Exibir o botão Avise-me para produto esgotado · Não exibir fora das condições (3 exemplos) | `T-P21` |
+| **US-96** | `RN001`, `RN002`, `RN007` | Não entrar na fila de produto com estoque · Entrar na fila · Não criar dois avisos · Cancelar a própria inscrição | `T-P21` |
+| **US-97** | `RN003` + Strategy | Reposição atende a fila por ordem · Cada reposição grava um registro de disparo · Reposição maior que a fila · Reserva expira após 30 minutos | `T-P25` |
+| **US-98** | `RN004`, `RN007` | Exibir a quantidade de não lidas · Marcar como lida · Dispensar notificação | `T-P22`, `T-P23` |
+| **US-99** | `RN003` | Reserva expira após 30 minutos (caminho oposto: uso dentro do prazo) | `T-P21`, `T-P23` |
+| **US-100** | `RN005` | Ocultar produto apaga os avisos sem enviar e-mail · Não entrar na fila de produto oculto | — (ação do catálogo) |
+| **US-101** | `RN003`, `RN007` | Cada reposição grava um registro de disparo | `T-P24`, `T-P25` |
+| **US-102** | `RN006`, `RN007` | Convertida em até 24 horas · Não convertida depois de 24 horas · Calcular a taxa de conversão | `T-P24` |
+
+
 ## 4. Resumo de Cobertura Escrita vs. Leitura (Sem Funcionalidades Read-Only)
 
 | Funcionalidade | Operações de Escrita / Mutação | Operações de Leitura / Consulta |
