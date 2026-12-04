@@ -214,14 +214,13 @@ Table EPA_EVENTO_PEDIDO_ADM {
 
 Table EVN_EVENTO_NEGOCIO {
   EVN_ID bigint [pk, increment]
-  EVN_ORIGEM varchar(80) [not null, unique, note: 'Chave da origem, ex.: EPA:15:PRD-OP01-001-NM, TPA:42, HPR:7 (idempotência)']
-  EVN_TIPO varchar(30) [not null, note: 'VENDA, REEMBOLSO, TRANSACAO_REVOGADA, FALHA_PAGAMENTO, PRECO_ALTERADO']
-  EVN_OCORRIDO_EM timestamp [not null]
+  EVN_ORIGEM varchar(120) [not null, unique, note: 'Chave da origem, ex.: PAD:3, EPA:15:0:PRD-OP01-001-NM, TPA:42, HPR:7, DEMO:20420:5 (idempotência)']
+  EVN_TIPO varchar(30) [not null, note: 'PEDIDO_CRIADO, VENDA, REEMBOLSO, TRANSACAO_REVOGADA, FALHA_PAGAMENTO, PRECO_ALTERADO']
   EVN_DATA date [not null, note: 'Data local do evento (America/Sao_Paulo), usada nos agrupamentos por dia e semana']
   EVN_PEDIDO_NUMERO varchar(100) [note: 'PED-xxxx; nulo em PRECO_ALTERADO']
   EVN_SKU varchar(100) [note: 'Produto do catálogo (PCT_SKU); nulo em falha sem item conhecido']
   EVN_PRODUTO_NOME varchar(200)
-  EVN_COLECAO varchar(20) [note: 'Coleção do produto no momento do evento (CLC_CODIGO)']
+  EVN_COLECAO varchar(50) [note: 'Coleção do produto no momento do evento (CLC_CODIGO)']
   EVN_CATEGORIA varchar(20) [note: 'CARTA_AVULSA, BOOSTER_BOX, DECK']
   EVN_QUANTIDADE int [not null, note: 'Unidades do item; 0 em FALHA_PAGAMENTO e PRECO_ALTERADO']
   EVN_VALOR decimal(12,2) [not null, note: 'Valor do item (VENDA, REEMBOLSO, TRANSACAO_REVOGADA), da tentativa (FALHA_PAGAMENTO) ou novo preço (PRECO_ALTERADO)']
@@ -234,7 +233,7 @@ Table EVN_EVENTO_NEGOCIO {
 }
 
 Table SAN_MARCA_SINCRONIZACAO {
-  SAN_FONTE varchar(30) [pk, note: 'EPA (eventos do pedido), TPA (tentativas recusadas), HPR (histórico de preço)']
+  SAN_FONTE varchar(30) [pk, note: 'PEDIDO_CRIADO (PAD), EVENTO_PEDIDO (EPA), FALHA_PAGAMENTO (TPA), ALTERACAO_PRECO (HPR)']
   SAN_ULTIMO_ID bigint [not null, note: 'Maior ID da fonte já convertido em evento de negócio']
   SAN_ATUALIZADO_EM timestamp [not null]
 }

@@ -548,7 +548,7 @@ BoundedContext adm implements adm {
 			}
 
 			enum TipoEvento {
-				VENDA, REEMBOLSO, FALHA_PAGAMENTO, TRANSACAO_REVOGADA, PRECO_ALTERADO
+				PEDIDO_CRIADO, VENDA, REEMBOLSO, FALHA_PAGAMENTO, TRANSACAO_REVOGADA, PRECO_ALTERADO
 			}
 
 			enum CategoriaProduto {
@@ -767,7 +767,7 @@ BoundedContext adm implements adm {
 			}
 
 			enum TipoDashboard {
-				VENDAS_RECEITA, CATALOGO_ESTOQUE, LOGISTICA_PEDIDOS, FINANCEIRO_CONCILIACAO, ENGAJAMENTO_COMUNIDADE
+				VENDAS_RECEITA, CATALOGO_ESTOQUE
 			}
 
 			Service SnapshotServico {
