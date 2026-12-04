@@ -70,6 +70,18 @@ export const rotas = [
                 .AdminOrderDetailPage,
             }),
           },
+          {
+            path: 'dashboard',
+            lazy: async () => ({
+              Component: (await import('../features/adm/dashboard/pages/AdminDashboardPage')).AdminDashboardPage,
+            }),
+          },
+          {
+            path: 'dashboard/snapshots',
+            lazy: async () => ({
+              Component: (await import('../features/adm/dashboard/pages/AdminSnapshotsPage')).AdminSnapshotsPage,
+            }),
+          },
         ],
       },
     ],
