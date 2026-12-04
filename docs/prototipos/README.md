@@ -807,6 +807,28 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 
 **Faixas de resultado:** reaproveitam o componente de faixa da T1, com selo de status. Exemplos de texto: "Pedido PED-1003 despachado pela Correios (BR123456789BR)", "Entrega confirmada: R$ 68,00 liberados para a carteira" e "Pedido reembolsado: R$ 68,00 devolvidos ao comprador e 2 unidades ao estoque".
 
+## 6.10 Protótipos de Alta Fidelidade — `adm / F004`: Dashboard de Vendas (`T3` — Thiago Medeiros)
+
+> [!NOTE]
+> O [PDF de Thiago](../requisitos/TCGHub_Funcionalidades_Thiago.pdf) traz só a tabela de regras desta funcionalidade (páginas 7 e 8), sem telas. As telas abaixo foram desenhadas na Etapa T3 seguindo o padrão visual da T1 e da T2:
+> - barra superior `AdminNavbar` com o link "Dashboard";
+> - cartões brancos com borda `outline-variant`;
+> - indicadores com variação em selo `status-positive` (alta) ou `status-critical` (queda);
+> - gráficos em SVG próprio, sem biblioteca nova, com paleta validada pela skill `dataviz`;
+> - somente os tokens de `frontend/src/styles/tokens.css`.
+>
+> Plano: [etapa-thiago-3-dashboard-de-vendas.md](../plans/etapa-thiago-3-dashboard-de-vendas.md).
+
+| Id | Tela | Rota / componente (`frontend/src/features/adm/dashboard/`) | Elementos obrigatórios | RNs |
+| :--- | :--- | :--- | :--- | :--- |
+| **T-P16** | Dashboard de Vendas | `/adm/dashboard` · `pages/AdminDashboardPage.tsx` | Título "Dashboard de Vendas" e subtítulo com o período e o período anterior comparado; barra de filtros (de/até, coleção, tipo de evento, categoria, "Limpar filtros") com a mensagem de período inválido; alternador "Dia / Semana"; indicadores Receita líquida (com variação), Ticket médio, Taxa de falha e Taxa de reembolso; gráfico da receita líquida por grupo com a série do período anterior em traço mais claro; tabela de ranking (posição, produto, coleção, unidades, crescimento ou "—"); barras de receita por coleção; distribuição por categoria somando 100%; botão "Exportar snapshot" | RN001, RN002, RN003, RN005, RN006, RN009 |
+| **T-P17** | Histórico de Preço | Cartão na mesma página · `components/PriceHistoryChart.tsx` | Seletor de produto; linha em degrau com um ponto por alteração; rótulo do último preço e da data; mensagem "Sem alterações de preço no período" quando vazio | RN004 |
+| **T-P18** | Exportar Snapshot | `components/ExportSnapshotModal.tsx` | Tipo de dashboard (Vendas e receita / Catálogo e estoque); resumo dos filtros aplicados; tabela de destino com o prefixo fixo `analitico.`; prévia das métricas; aviso "o snapshot não poderá ser alterado depois de exportado"; "Cancelar" e "Exportar"; erro de hash duplicado em faixa | RN007 |
+| **T-P19** | Snapshots Exportados | `/adm/dashboard/snapshots` · `pages/AdminSnapshotsPage.tsx` | Filtro por tipo; tabela (código, tipo, período, destino, registros, exportado em, por, hash abreviado com botão de copiar, versão do esquema); seleção por caixa de marcação limitada a 2; botão "Comparar" ativo só com 2 do mesmo tipo; detalhe com todas as métricas e o hash completo, sem nenhum campo editável | RN007, RN008 |
+| **T-P20** | Comparação de Snapshots | Painel na página T-P19 · `components/SnapshotComparison.tsx` | Cabeçalho "SNAP-001 → SNAP-002"; tabela por métrica (valor no primeiro, valor no segundo, variação com seta e cor, ou "—" quando o primeiro é zero); mensagens de RN008 para tipos diferentes ou quantidade diferente de dois | RN008 |
+
+**Faixas de resultado:** reaproveitam o componente de faixa da T1. Exemplos de texto: "Snapshot SNAP-003 exportado para analitico.vendas_receita (9 métricas)" e "Já existe um snapshot com o mesmo hash de integridade".
+
 ## 7. Matriz de Rastreabilidade (Protótipos ↔ Especificações `RN00X` ↔ Cenários BDD)
 
 | Protótipo | Funcionalidade / Subdomínio | Rota Frontend (`/frontend`) | Regras de Negócio (`tcghub/docs/.../funcionalidades/`) | Cenários BDD (`.feature`) Relacionados |

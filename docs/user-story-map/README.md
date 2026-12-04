@@ -314,6 +314,40 @@ flowchart LR
 | **US-84** | `RN005` + Strategy | Transação revogada estorna e dispara `TransacaoRevogada` | `T-P15` |
 | **US-85** | `RN007` | Valor fica retido em custódia a partir do pagamento | — (automático) |
 
+### 3.10 `adm / F004` — Dashboard de Vendas (Detalhamento Etapa `T3` — Thiago Medeiros)
+
+> [!NOTE]
+> Planejamento da **Etapa `T3`**. O PDF não tem telas do Dashboard de vendas; os protótipos `T-P16` a `T-P20` foram desenhados no estilo da T1 e da T2 (§6.10 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-3-dashboard-de-vendas.md](../plans/etapa-thiago-3-dashboard-de-vendas.md).
+
+```mermaid
+flowchart LR
+    T3_1["1. Filtrar periodo, colecao, tipo de evento e categoria (RN005)"] --> T3_2["2. Ler receita, ticket e taxas com o periodo anterior (RN001, RN002, RN006)"]
+    T3_2 --> T3_3["3. Alternar dia e semana - Strategy (RN001, RN003, RN004)"]
+    T3_3 --> T3_4["4. Analisar ranking, colecoes, categorias e preco (RN003, RN004)"]
+    T3_2 --> T3_5["5. Exportar snapshot imutavel (RN007)"]
+    T3_5 --> T3_6["6. Comparar dois snapshots (RN008)"]
+```
+
+| Atividade | Fatia 1 — Indicadores | Fatia 2 — Análise de produtos | Fatia 3 — Snapshots |
+| :--- | :--- | :--- | :--- |
+| **Acompanhar a receita** | **US-86**: Como administrador, quero filtrar o painel por período, coleção, tipo de evento e categoria, combinando os filtros (`T-P16`).<br>**US-87**: Como administrador, quero ver a receita líquida do período, já descontados reembolsos e estornos, por dia ou por semana, comparada ao período anterior de mesma duração (`T-P16`).<br>**US-88**: Como administrador, quero ver as taxas de falha de pagamento e de reembolso e o ticket médio do período (`T-P16`). | — | — |
+| **Analisar produtos** | — | **US-89**: Como administrador, quero ver o ranking de produtos por unidades vendidas com o crescimento em relação ao período anterior (`T-P16`).<br>**US-90**: Como administrador, quero ver a receita por coleção e a distribuição da receita por categoria (`T-P16`).<br>**US-91**: Como administrador, quero ver o gráfico de oscilação de preço de um produto (`T-P17`). | — |
+| **Guardar e comparar resultados** | — | — | **US-92**: Como administrador, quero exportar o painel como snapshot imutável, com hash de integridade, para o banco analítico (`T-P18`, `T-P19`).<br>**US-93**: Como administrador, quero comparar dois snapshots do mesmo tipo métrica a métrica (`T-P20`).<br>**US-94**: Como sistema, quero converter vendas, reembolsos, estornos, falhas de pagamento e alterações de preço em eventos de negócio, sem duplicar nenhum. |
+
+#### Rastreabilidade da Etapa `T3` ↔ Regras (`RN001`–`RN009`) ↔ Cenários BDD (19 cenários, 20 execuções)
+
+| História | Regras (`adm / F004`) | Cenários de `dashboard-de-vendas.feature` | Protótipos |
+| :--- | :--- | :--- | :--- |
+| **US-86** | `RN005`, `RN009` | Aplicar filtros combinados · Filtros opcionais não informados não restringem · Período inválido · Sem autorização de administrador | `T-P16` |
+| **US-87** | `RN001` + Strategy | Calcular receita líquida descontando reembolsos e estornos · Comparar com o período anterior de mesma duração (2 exemplos) | `T-P16` |
+| **US-88** | `RN002`, `RN006` | Calcular taxas de falha e de reembolso · Taxas zeradas sem pedidos · Calcular ticket médio · Ticket médio zero sem pedidos pagos | `T-P16` |
+| **US-89** | `RN003` + Strategy | Exibir ranking de produtos com crescimento | `T-P16` |
+| **US-90** | `RN003` | Exibir vendas por coleção e distribuição da receita por categoria | `T-P16` |
+| **US-91** | `RN004` + Strategy | Exibir gráfico de oscilação de preço de um produto | `T-P17` |
+| **US-92** | `RN007` | Exportar como snapshot imutável · Não alterar snapshot exportado · Não exportar hash já existente | `T-P18`, `T-P19` |
+| **US-93** | `RN008` | Comparar dois snapshots do mesmo tipo · Tipos diferentes · Quantidade diferente de dois | `T-P20` |
+| **US-94** | `RN001`–`RN004` | Pré-condição de todos os cenários (eventos de negócio) | — (automático) |
+
 ## 4. Resumo de Cobertura Escrita vs. Leitura (Sem Funcionalidades Read-Only)
 
 | Funcionalidade | Operações de Escrita / Mutação | Operações de Leitura / Consulta |

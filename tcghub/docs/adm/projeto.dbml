@@ -205,3 +205,68 @@ Table EPA_EVENTO_PEDIDO_ADM {
     (PAD_ID, EPA_TIPO) [unique, note: 'Cada evento ocorre no máximo uma vez por pedido']
   }
 }
+
+// ==================== THIAGO MEDEIROS — F004 Dashboard de vendas (Etapa T3) ====================
+// Prefixos novos, sem colisão com os 47 existentes: EVN_, SAN_, SNP_, SNM_.
+// EVN_ é a projeção analítica (eventos de negócio), alimentada por contrato explícito (sem Observer):
+// o serviço de sincronização lê as fontes por SPI (EPA_ e IPE_ da T2/loja, TPA_ da loja, HPR_ da T1)
+// a partir da marca d'água de cada fonte (SAN_) e grava os eventos novos, de forma idempotente (EVN_ORIGEM único).
+
+Table EVN_EVENTO_NEGOCIO {
+  EVN_ID bigint [pk, increment]
+  EVN_ORIGEM varchar(80) [not null, unique, note: 'Chave da origem, ex.: EPA:15:PRD-OP01-001-NM, TPA:42, HPR:7 (idempotência)']
+  EVN_TIPO varchar(30) [not null, note: 'VENDA, REEMBOLSO, TRANSACAO_REVOGADA, FALHA_PAGAMENTO, PRECO_ALTERADO']
+  EVN_OCORRIDO_EM timestamp [not null]
+  EVN_DATA date [not null, note: 'Data local do evento (America/Sao_Paulo), usada nos agrupamentos por dia e semana']
+  EVN_PEDIDO_NUMERO varchar(100) [note: 'PED-xxxx; nulo em PRECO_ALTERADO']
+  EVN_SKU varchar(100) [note: 'Produto do catálogo (PCT_SKU); nulo em falha sem item conhecido']
+  EVN_PRODUTO_NOME varchar(200)
+  EVN_COLECAO varchar(20) [note: 'Coleção do produto no momento do evento (CLC_CODIGO)']
+  EVN_CATEGORIA varchar(20) [note: 'CARTA_AVULSA, BOOSTER_BOX, DECK']
+  EVN_QUANTIDADE int [not null, note: 'Unidades do item; 0 em FALHA_PAGAMENTO e PRECO_ALTERADO']
+  EVN_VALOR decimal(12,2) [not null, note: 'Valor do item (VENDA, REEMBOLSO, TRANSACAO_REVOGADA), da tentativa (FALHA_PAGAMENTO) ou novo preço (PRECO_ALTERADO)']
+
+  indexes {
+    (EVN_DATA, EVN_TIPO)
+    (EVN_SKU, EVN_DATA)
+    (EVN_COLECAO, EVN_CATEGORIA)
+  }
+}
+
+Table SAN_MARCA_SINCRONIZACAO {
+  SAN_FONTE varchar(30) [pk, note: 'EPA (eventos do pedido), TPA (tentativas recusadas), HPR (histórico de preço)']
+  SAN_ULTIMO_ID bigint [not null, note: 'Maior ID da fonte já convertido em evento de negócio']
+  SAN_ATUALIZADO_EM timestamp [not null]
+}
+
+Table SNP_SNAPSHOT_DASHBOARD {
+  SNP_ID bigint [pk, increment]
+  SNP_CODIGO varchar(20) [not null, unique, note: 'SNAP-001, SNAP-002, ...']
+  SNP_TIPO varchar(30) [not null, note: 'VENDAS_RECEITA, CATALOGO_ESTOQUE']
+  SNP_INICIO date [not null]
+  SNP_FIM date [not null]
+  SNP_COLECAO varchar(20)
+  SNP_TIPO_EVENTO varchar(30)
+  SNP_CATEGORIA varchar(20)
+  SNP_GRANULARIDADE varchar(10) [not null, note: 'DIA, SEMANA']
+  SNP_TABELA_DESTINO varchar(100) [not null, note: 'analitico.<nome> (RN007)']
+  SNP_TOTAL_REGISTROS int [not null]
+  SNP_HASH char(64) [not null, unique, note: 'SHA-256 de tipo + filtros + métricas (RN007)']
+  SNP_VERSAO_ESQUEMA varchar(10) [not null, note: '1.0']
+  SNP_EXPORTADO_EM timestamp [not null]
+  SNP_EXPORTADO_POR varchar(100) [not null, note: 'USR_ID do administrador']
+  Note: 'Imutável: o repositório só inclui e consulta; não há alteração nem exclusão (RN007)'
+}
+
+Table SNM_SNAPSHOT_METRICA {
+  SNM_ID bigint [pk, increment]
+  SNP_ID bigint [not null, ref: > SNP_SNAPSHOT_DASHBOARD.SNP_ID]
+  SNM_INDICE int [not null]
+  SNM_NOME varchar(60) [not null, note: 'receitaLiquida, ticketMedio, taxaFalha, ... (F004, tipos de dashboard)']
+  SNM_VALOR decimal(14,2) [not null]
+
+  indexes {
+    (SNP_ID, SNM_INDICE) [unique]
+    (SNP_ID, SNM_NOME) [unique]
+  }
+}
