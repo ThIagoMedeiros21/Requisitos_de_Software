@@ -31,7 +31,7 @@ public interface IPedidoRepositorioJpa extends JpaRepository<PedidoJpa, Long> {
 
 	@Query("""
 			select new com.cesar.tgchub.tcghub.aplicacao.loja.compra.PedidoProjecao(
-			       p.codigo, p.comprador, p.tipo, p.status, p.metodoPagamentoAtual,
+			       p.codigo, p.comprador, p.destinatario, p.tipo, p.status, p.metodoPagamentoAtual,
 			       p.subtotalProdutos, p.valorFrete, p.valorDesconto, p.valorTotal,
 			       p.freteModalidade, p.fretePrazoDias,
 			       coalesce(e.status, 'AGUARDANDO_PAGAMENTO'), e.codigoRastreio,

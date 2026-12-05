@@ -92,9 +92,10 @@ class PedidoAplicacaoServicoTest {
 		when(segurancaServico.getAutorizacoes()).thenReturn(List.of(Autorizacao.USUARIO.name()));
 		var agora = Instant.now();
 		var projecao = new PedidoProjecao(new PedidoIdentificador("PED-1001"), new UsuarioIdentificador("ricardo"),
-				TipoPedido.COMPRA_DIRETA, StatusPedido.PAGO, MetodoPagamento.PIX, new BigDecimal("100.00"),
-				new BigDecimal("20.00"), new BigDecimal("5.00"), new BigDecimal("115.00"), ModalidadeFrete.PAC, 5,
-				StatusEnvio.EM_PREPARACAO, Optional.empty(), 1, agora, agora.plusSeconds(1800), Optional.of(agora));
+				Optional.empty(), TipoPedido.COMPRA_DIRETA, StatusPedido.PAGO, MetodoPagamento.PIX,
+				new BigDecimal("100.00"), new BigDecimal("20.00"), new BigDecimal("5.00"), new BigDecimal("115.00"),
+				ModalidadeFrete.PAC, 5, StatusEnvio.EM_PREPARACAO, Optional.empty(), 1, agora, agora.plusSeconds(1800),
+				Optional.of(agora));
 		when(aplicacaoRepositorio.pesquisar(any())).thenReturn(new ConsultaResultado<>(List.of(projecao), 1L));
 
 		var resultado = aplicacaoServico.pesquisar(novaConsulta(Optional.of("PAGO"), Optional.of("Luffy")));
@@ -139,6 +140,22 @@ class PedidoAplicacaoServicoTest {
 
 		assertThrows(NaoAutorizadoExcecao.class, () -> aplicacaoServico.listarItensDoPedido(pedidoId));
 		verifyNoInteractions(aplicacaoRepositorio);
+	}
+
+	@Test
+	void projecaoMapeiaDestinatarioOpcionalParaPedidoDePresente() {
+		var agora = Instant.now();
+		var presente = new PedidoProjecao("PED-2001", "visitante-1", "ricardo", "PRESENTE", "PENDENTE", "PIX",
+				new BigDecimal("40.00"), new BigDecimal("20.00"), new BigDecimal("2.00"), new BigDecimal("58.00"),
+				"PAC", 5, "AGUARDANDO_PAGAMENTO", null, 1, agora, agora.plusSeconds(1800), null);
+		var direta = new PedidoProjecao("PED-2002", "ricardo", "  ", "COMPRA_DIRETA", "PAGO", "CARTAO",
+				new BigDecimal("40.00"), new BigDecimal("20.00"), BigDecimal.ZERO, new BigDecimal("60.00"),
+				"PAC", 5, "EM_PREPARACAO", "BR123", 1, agora, agora.plusSeconds(1800), agora);
+
+		assertEquals(TipoPedido.PRESENTE, presente.getTipo());
+		assertEquals(Optional.of(new UsuarioIdentificador("ricardo")), presente.getDestinatario());
+		assertEquals(TipoPedido.COMPRA_DIRETA, direta.getTipo());
+		assertEquals(Optional.empty(), direta.getDestinatario());
 	}
 
 	private static PedidoConsulta novaConsulta(Optional<String> status, Optional<String> termo) {

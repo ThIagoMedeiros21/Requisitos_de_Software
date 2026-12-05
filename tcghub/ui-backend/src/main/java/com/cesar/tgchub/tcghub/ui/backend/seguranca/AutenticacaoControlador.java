@@ -35,6 +35,7 @@ import com.cesar.tgchub.tcghub.dominio.loja.endereco.EnderecoClienteServico;
 import com.cesar.tgchub.tcghub.dominio.loja.estoque.DisponibilidadeProdutoServico;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.PreferenciasUsuarioServico;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.RecomendacaoServico;
+import com.cesar.tgchub.tcghub.dominio.loja.wishlist.WishlistServico;
 
 import dev.sauloaraujo.d5.framework.dominio.AgregadoExistenteExcecao;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
@@ -63,6 +64,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final CompraServico compraServico;
 	private final PreferenciasUsuarioServico preferenciasUsuarioServico;
 	private final RecomendacaoServico recomendacaoServico;
+	private final WishlistServico wishlistServico;
 	private final IUsuarioContaRepositorio contaRepositorio;
 	private final IPerfilComunitarioRepositorio perfilRepositorio;
 	private final PasswordEncoder codificadorSenha;
@@ -75,8 +77,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			DisponibilidadeProdutoServico disponibilidadeProdutoServico, CarrinhoServico carrinhoServico,
 			EnderecoClienteServico enderecoClienteServico, CompraServico compraServico,
 			PreferenciasUsuarioServico preferenciasUsuarioServico, RecomendacaoServico recomendacaoServico,
-			IUsuarioContaRepositorio contaRepositorio, IPerfilComunitarioRepositorio perfilRepositorio,
-			PasswordEncoder codificadorSenha) {
+			WishlistServico wishlistServico, IUsuarioContaRepositorio contaRepositorio,
+			IPerfilComunitarioRepositorio perfilRepositorio, PasswordEncoder codificadorSenha) {
 		super(segurancaServico);
 		this.perfilComunitarioServico = Objects.requireNonNull(perfilComunitarioServico);
 		this.amizadeServico = Objects.requireNonNull(amizadeServico);
@@ -92,6 +94,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.compraServico = Objects.requireNonNull(compraServico);
 		this.preferenciasUsuarioServico = Objects.requireNonNull(preferenciasUsuarioServico);
 		this.recomendacaoServico = Objects.requireNonNull(recomendacaoServico);
+		this.wishlistServico = Objects.requireNonNull(wishlistServico);
 		this.contaRepositorio = Objects.requireNonNull(contaRepositorio);
 		this.perfilRepositorio = Objects.requireNonNull(perfilRepositorio);
 		this.codificadorSenha = Objects.requireNonNull(codificadorSenha);
@@ -113,9 +116,10 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		var pedido = compraServico.criarAutorizacoes(Optional.empty());
 		var preferenciasUsuario = preferenciasUsuarioServico.criarAutorizacoes(Optional.empty());
 		var recomendacao = recomendacaoServico.criarAutorizacoes();
+		var wishlist = wishlistServico.criarAutorizacoes(Optional.empty());
 		return new AutenticacaoRecurso(segurancaServico.getUsuario(), perfilComunitario, amizade, deckFavorito,
 				abertura, aberturaPreferida, avaliacaoProduto, colecaoPessoal, produtoLoja, disponibilidadeProduto,
-				carrinho, enderecoCliente, pedido, preferenciasUsuario, recomendacao);
+				carrinho, enderecoCliente, pedido, preferenciasUsuario, recomendacao, wishlist);
 	}
 
 	@PostMapping("cadastro")

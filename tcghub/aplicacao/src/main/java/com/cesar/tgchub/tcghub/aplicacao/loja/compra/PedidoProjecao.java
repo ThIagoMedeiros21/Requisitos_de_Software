@@ -23,6 +23,7 @@ import dev.sauloaraujo.d5.framework.aplicacao.IProjecao;
 public final class PedidoProjecao implements IProjecao<Pedido> {
 	private final PedidoIdentificador identificador;
 	private final UsuarioIdentificador comprador;
+	private final Optional<UsuarioIdentificador> destinatario;
 	private final TipoPedido tipo;
 	private final StatusPedido status;
 	private final MetodoPagamento metodoPagamentoAtual;
@@ -39,13 +40,15 @@ public final class PedidoProjecao implements IProjecao<Pedido> {
 	private final Instant expiraEm;
 	private final Optional<Instant> pagoEm;
 
-	public PedidoProjecao(PedidoIdentificador identificador, UsuarioIdentificador comprador, TipoPedido tipo,
-			StatusPedido status, MetodoPagamento metodoPagamentoAtual, BigDecimal subtotalProdutos,
-			BigDecimal valorFrete, BigDecimal valorDesconto, BigDecimal valorTotal, ModalidadeFrete freteModalidade,
-			int fretePrazoDias, StatusEnvio statusEnvio, Optional<String> codigoRastreio, int quantidadeItens,
-			Instant criadoEm, Instant expiraEm, Optional<Instant> pagoEm) {
+	public PedidoProjecao(PedidoIdentificador identificador, UsuarioIdentificador comprador,
+			Optional<UsuarioIdentificador> destinatario, TipoPedido tipo, StatusPedido status,
+			MetodoPagamento metodoPagamentoAtual, BigDecimal subtotalProdutos, BigDecimal valorFrete,
+			BigDecimal valorDesconto, BigDecimal valorTotal, ModalidadeFrete freteModalidade, int fretePrazoDias,
+			StatusEnvio statusEnvio, Optional<String> codigoRastreio, int quantidadeItens, Instant criadoEm,
+			Instant expiraEm, Optional<Instant> pagoEm) {
 		this.identificador = Objects.requireNonNull(identificador, "O identificador do pedido é obrigatório");
 		this.comprador = Objects.requireNonNull(comprador, "O comprador do pedido é obrigatório");
+		this.destinatario = Objects.requireNonNull(destinatario, "O destinatário opcional não pode ser nulo");
 		this.tipo = Objects.requireNonNull(tipo, "O tipo do pedido é obrigatório");
 		this.status = Objects.requireNonNull(status, "O status do pedido é obrigatório");
 		this.metodoPagamentoAtual = Objects.requireNonNull(metodoPagamentoAtual,
@@ -66,14 +69,17 @@ public final class PedidoProjecao implements IProjecao<Pedido> {
 		this.pagoEm = Objects.requireNonNull(pagoEm, "A data de pagamento não pode ser nula");
 	}
 
-	public PedidoProjecao(String codigo, String comprador, String tipo, String status, String metodoPagamentoAtual,
-			BigDecimal subtotalProdutos, BigDecimal valorFrete, BigDecimal valorDesconto, BigDecimal valorTotal,
-			String freteModalidade, int fretePrazoDias, String statusEnvio, @Nullable String codigoRastreio,
-			int quantidadeItens, Instant criadoEm, Instant expiraEm, @Nullable Instant pagoEm) {
-		this(new PedidoIdentificador(codigo), new UsuarioIdentificador(comprador), TipoPedido.valueOf(tipo),
-				StatusPedido.valueOf(status), MetodoPagamento.deTexto(metodoPagamentoAtual), subtotalProdutos,
-				valorFrete, valorDesconto, valorTotal, ModalidadeFrete.deTexto(freteModalidade), fretePrazoDias,
-				StatusEnvio.valueOf(statusEnvio),
+	public PedidoProjecao(String codigo, String comprador, @Nullable String destinatario, String tipo, String status,
+			String metodoPagamentoAtual, BigDecimal subtotalProdutos, BigDecimal valorFrete, BigDecimal valorDesconto,
+			BigDecimal valorTotal, String freteModalidade, int fretePrazoDias, String statusEnvio,
+			@Nullable String codigoRastreio, int quantidadeItens, Instant criadoEm, Instant expiraEm,
+			@Nullable Instant pagoEm) {
+		this(new PedidoIdentificador(codigo), new UsuarioIdentificador(comprador),
+				Optional.ofNullable(destinatario).map(String::trim).filter(v -> !v.isEmpty())
+						.map(UsuarioIdentificador::new),
+				TipoPedido.valueOf(tipo), StatusPedido.valueOf(status), MetodoPagamento.deTexto(metodoPagamentoAtual),
+				subtotalProdutos, valorFrete, valorDesconto, valorTotal, ModalidadeFrete.deTexto(freteModalidade),
+				fretePrazoDias, StatusEnvio.valueOf(statusEnvio),
 				Optional.ofNullable(codigoRastreio).map(String::trim).filter(v -> !v.isEmpty()), quantidadeItens,
 				criadoEm, expiraEm, Optional.ofNullable(pagoEm));
 	}
@@ -90,6 +96,10 @@ public final class PedidoProjecao implements IProjecao<Pedido> {
 
 	public UsuarioIdentificador getComprador() {
 		return comprador;
+	}
+
+	public Optional<UsuarioIdentificador> getDestinatario() {
+		return destinatario;
 	}
 
 	public TipoPedido getTipo() {

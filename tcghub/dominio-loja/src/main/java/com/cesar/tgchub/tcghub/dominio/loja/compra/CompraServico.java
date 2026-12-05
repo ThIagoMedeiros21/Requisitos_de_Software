@@ -13,6 +13,7 @@ import com.cesar.tgchub.tcghub.dominio.Autorizacao;
 import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.loja.carrinho.Carrinho;
 import com.cesar.tgchub.tcghub.dominio.loja.carrinho.spi.ICarrinhoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.loja.catalogo.ProdutoIdentificador;
 import com.cesar.tgchub.tcghub.dominio.loja.catalogo.spi.IProdutoLojaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.loja.compra.spi.IPedidoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.loja.estoque.DisponibilidadeProduto;
@@ -139,6 +140,41 @@ public final class CompraServico
 		var pedidoSalvo = pedidoRepositorio.incluir(novoPedido);
 		var pedidoId = pedidoSalvo.getIdentificador().orElseThrow();
 		limparCarrinho(carrinho, agora);
+		pedidoEventoObserver.notificarPedidoCriado(pedidoId);
+		return pedidoSalvo;
+	}
+
+	public Pedido criarPedidoPresente(UsuarioIdentificador comprador, UsuarioIdentificador destinatario,
+			ProdutoIdentificador produtoId, int quantidade, EnderecoEntrega endereco, ModalidadeFrete modalidade,
+			MetodoPagamento metodoPagamento) {
+		Objects.requireNonNull(comprador, "O comprador é obrigatório");
+		Objects.requireNonNull(destinatario, "O destinatário é obrigatório");
+		Objects.requireNonNull(produtoId, "O identificador do produto é obrigatório");
+		Validate.isTrue(quantidade >= 1, "A quantidade do presente deve ser um inteiro positivo");
+		Objects.requireNonNull(endereco, "O endereço de entrega é obrigatório");
+		Objects.requireNonNull(modalidade, "A modalidade de frete é obrigatória");
+		Objects.requireNonNull(metodoPagamento, "O método de pagamento é obrigatório");
+		exigirProprietario(comprador);
+		validarAutorizacao(Optional.empty(), PedidoAutorizacoes::getIncluir);
+		Validate.isTrue(!comprador.equals(destinatario), "Não é permitido criar pedido de presente para si mesmo");
+
+		var produto = produtoRepositorio.buscarPorIdentificador(produtoId);
+		Validate.isTrue(produto.isAtivo(), "O produto %s não está ativo", produtoId);
+		var disponibilidade = disponibilidadeRepositorio.buscarPorProduto(produtoId);
+		Validate.isTrue(quantidade <= disponibilidade.quantidadeDisponivel(),
+				DisponibilidadeProduto.ESTOQUE_INSUFICIENTE_MENSAGEM);
+		long pesoItem = (long) produto.getPesoGramas() * quantidade;
+		Validate.isTrue(pesoItem <= Integer.MAX_VALUE, FreteServico.SEM_TARIFA_DISPONIVEL_MENSAGEM);
+
+		var itemPedido = new ItemPedido(produtoId, produto.getCarta(), produto.getNome(), quantidade,
+				produto.getPrecoAtual());
+		var tarifa = freteServico.calcular(endereco.getCep(), (int) pesoItem, modalidade);
+		var agora = relogio.instant();
+		var novoPedido = Pedido.criarPresente(comprador, destinatario, List.of(itemPedido), endereco, tarifa,
+				metodoPagamento, agora);
+
+		var pedidoSalvo = pedidoRepositorio.incluir(novoPedido);
+		var pedidoId = pedidoSalvo.getIdentificador().orElseThrow();
 		pedidoEventoObserver.notificarPedidoCriado(pedidoId);
 		return pedidoSalvo;
 	}

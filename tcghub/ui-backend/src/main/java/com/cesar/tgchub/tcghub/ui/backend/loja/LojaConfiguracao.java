@@ -40,6 +40,8 @@ import com.cesar.tgchub.tcghub.dominio.loja.frete.spi.IRegraTarifaFreteRepositor
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.CartaPopular;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.RecomendacaoPerfilObserver;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.spi.ICartaPopularRepositorio;
+import com.cesar.tgchub.tcghub.dominio.loja.wishlist.Wishlist;
+import com.cesar.tgchub.tcghub.dominio.loja.wishlist.spi.IWishlistRepositorio;
 
 @Configuration
 public class LojaConfiguracao {
@@ -58,13 +60,15 @@ public class LojaConfiguracao {
 			IDisponibilidadeProdutoRepositorio disponibilidadeRepositorio,
 			IRegraTarifaFreteRepositorio freteRepositorio, IEnderecoClienteRepositorio enderecoRepositorio,
 			IPedidoRepositorio pedidoRepositorio, ICompraVerificadaRepositorio compraVerificadaRepositorio,
-			ICartaPopularRepositorio cartaPopularRepositorio, RecomendacaoPerfilObserver recomendacaoPerfilObserver) {
+			ICartaPopularRepositorio cartaPopularRepositorio, RecomendacaoPerfilObserver recomendacaoPerfilObserver,
+			IWishlistRepositorio wishlistRepositorio, Clock relogioLoja) {
 		return args -> {
 			seedingProdutosEEstoque(produtoRepositorio, disponibilidadeRepositorio);
 			seedingTarifasFrete(freteRepositorio);
 			seedingEnderecos(enderecoRepositorio);
 			seedingPedidoExemplo(pedidoRepositorio, compraVerificadaRepositorio, recomendacaoPerfilObserver);
 			seedingCartasPopulares(cartaPopularRepositorio);
+			seedingWishlistExemplo(wishlistRepositorio, relogioLoja);
 		};
 	}
 
@@ -259,5 +263,21 @@ public class LojaConfiguracao {
 				cartaPopularRepositorio.incluir(new CartaPopular(Optional.empty(), cartaId, i + 1, true, agora));
 			}
 		}
+	}
+
+	private static void seedingWishlistExemplo(IWishlistRepositorio wishlistRepositorio, Clock relogioLoja) {
+		var ricardo = new UsuarioIdentificador("ricardo");
+		if (wishlistRepositorio.existePorUsuario(ricardo)) {
+			return;
+		}
+		var agora = relogioLoja.instant();
+		var wishlist = Wishlist.nova(ricardo, agora)
+				.habilitarCompartilhamento("tok-ricardo-wishlist", agora)
+				.adicionarItem(new CartaIdentificador("OP01-016"), "Near Mint", 2,
+						Optional.of(new BigDecimal("20.00")), true, true, agora)
+				.adicionarItem(new CartaIdentificador("OP01-001"), "Near Mint", 1,
+						Optional.of(new BigDecimal("60.00")), true, true, agora)
+				.adicionarItem(new CartaIdentificador("OP01-047"), "Played", 1, Optional.empty(), false, true, agora);
+		wishlistRepositorio.incluir(wishlist);
 	}
 }

@@ -31,6 +31,7 @@ BoundedContext loja implements loja {
 				boolean ativo
 
 				def boolean pertenceCarta();
+				def void atualizarPreco(BigDecimal novoPreco);
 
 				Repository ProdutoLojaRepository {
 					@ProdutoLoja incluir(@ProdutoLoja agregado);
@@ -57,6 +58,7 @@ BoundedContext loja implements loja {
 				List<@ProdutoLoja> listarCatalogo(@FiltroCatalogoLoja filtro);
 				@ProdutoLoja buscarProduto(@ProdutoIdentificador produto);
 				List<@ProdutoLoja> listarVariantesCarta(@CartaIdentificador carta);
+				@ProdutoLoja atualizarPreco(@ProdutoIdentificador produto, BigDecimal novoPreco);
 			}
 		}
 
@@ -296,6 +298,7 @@ BoundedContext loja implements loja {
 
 			Service CompraServico {
 				@Pedido criarPedido(@UsuarioIdentificador comprador, @EnderecoEntrega endereco, String modalidade, String metodoPagamento);
+				@Pedido criarPedidoPresente(@UsuarioIdentificador comprador, @UsuarioIdentificador destinatario, @ProdutoIdentificador produto, int quantidade, @EnderecoEntrega endereco, String modalidade, String metodoPagamento);
 				@Pedido iniciarNovaTentativa(@UsuarioIdentificador comprador, @PedidoIdentificador pedido, String metodoPagamento);
 				@Pedido confirmarPagamento(@PedidoIdentificador pedido, @TentativaPagamentoIdentificador tentativa, BigDecimal valor, String metodo);
 				@Pedido recusarPagamento(@PedidoIdentificador pedido, @TentativaPagamentoIdentificador tentativa);
@@ -328,6 +331,7 @@ BoundedContext loja implements loja {
 				def void reservar(@PedidoIdentificador pedido, int quantidade, DateTime expiraEm);
 				def void efetivarReserva(@PedidoIdentificador pedido);
 				def void liberarReserva(@PedidoIdentificador pedido);
+				def void atualizarQuantidadeTotal(int novaQuantidadeTotal);
 
 				Repository DisponibilidadeProdutoRepository {
 					@DisponibilidadeProduto incluir(@DisponibilidadeProduto agregado);
@@ -355,6 +359,11 @@ BoundedContext loja implements loja {
 				void aoCriarPedido(@PedidoIdentificador pedido);
 				void aoAprovarPagamento(@PedidoIdentificador pedido);
 				void aoCancelarOuExpirarPedido(@PedidoIdentificador pedido);
+			}
+
+			Service DisponibilidadeProdutoServico {
+				@DisponibilidadeProduto buscarPorProduto(@ProdutoIdentificador produto);
+				@DisponibilidadeProduto atualizarQuantidadeTotal(@ProdutoIdentificador produto, int novaQuantidadeTotal);
 			}
 		}
 
@@ -556,12 +565,20 @@ BoundedContext loja implements loja {
 				boolean publica
 				String tokenPublico nullable
 				-List<ItemWishlist> itens
+				DateTime criadoEm
+				DateTime atualizadoEm
 
-				def void adicionarItem(@CartaIdentificador carta, String condicao, int quantidade);
-				def void removerItem(@ItemWishlistIdentificador item);
-				def void alterarQuantidade(@ItemWishlistIdentificador item, int quantidade);
-				def void habilitarCompartilhamento();
-				def void desabilitarCompartilhamento();
+				def void adicionarItem(@CartaIdentificador carta, String condicaoDesejada, int quantidadeDesejada, BigDecimal precoAlvo, boolean alertaPrecoAtivo, boolean alertaEstoqueAtivo, DateTime momento);
+				def void editarItem(@ItemWishlistIdentificador item, int quantidadeDesejada, BigDecimal precoAlvo, boolean alertaPrecoAtivo, boolean alertaEstoqueAtivo, DateTime momento);
+				def void removerItem(@ItemWishlistIdentificador item, DateTime momento);
+				def void habilitarCompartilhamento(String tokenPublico, DateTime momento);
+				def void rotacionarToken(String novoTokenPublico, DateTime momento);
+				def void desabilitarCompartilhamento(DateTime momento);
+				def void registrarReservaPresente(@ItemWishlistIdentificador item, @ReservaPresente reserva, DateTime momento);
+				def void efetivarReservaPresente(@PedidoIdentificador pedido, DateTime momento);
+				def void liberarReservaPresente(@PedidoIdentificador pedido, DateTime momento);
+				def void registrarNotificacao(@ItemWishlistIdentificador item, @NotificacaoWishlist notificacao, boolean precoCondicaoAtendida, boolean estoqueCondicaoAtendida, DateTime momento);
+				def void marcarNotificacaoComoLida(@NotificacaoWishlistIdentificador notificacao, DateTime momento);
 
 				Repository WishlistRepository {
 					@Wishlist incluir(@Wishlist agregado);
@@ -569,8 +586,13 @@ BoundedContext loja implements loja {
 					@Wishlist buscarPorIdentificador(@WishlistIdentificador identificador);
 					void alterar(@Wishlist agregado);
 					void excluir(@WishlistIdentificador identificador);
+					boolean existePorUsuario(@UsuarioIdentificador usuario);
 					@Wishlist buscarPorUsuario(@UsuarioIdentificador usuario);
+					boolean existePorToken(String token);
 					@Wishlist buscarPorToken(String token);
+					List<@Wishlist> listarTodas();
+					boolean existePorPedidoPresente(@PedidoIdentificador pedido);
+					@Wishlist buscarPorPedidoPresente(@PedidoIdentificador pedido);
 				}
 			}
 
@@ -590,6 +612,12 @@ BoundedContext loja implements loja {
 				boolean estoqueCondicaoAtendida
 				-List<ReservaPresente> reservas
 				-List<NotificacaoWishlist> notificacoes
+				DateTime criadoEm
+				DateTime atualizadoEm
+
+				def int quantidadeReservada();
+				def int quantidadeAdquirida();
+				def int quantidadeRestante();
 			}
 
 			ValueObject ItemWishlistIdentificador {
@@ -601,31 +629,50 @@ BoundedContext loja implements loja {
 				-ProdutoIdentificador produto
 				int quantidade
 				String status
+				DateTime criadoEm
+				DateTime atualizadoEm
 			}
 
 			ValueObject NotificacaoWishlist {
+				-NotificacaoWishlistIdentificador id
 				String tipo
 				String mensagem
-				Date criadoEm
-				Date lidaEm nullable
+				DateTime criadoEm
+				DateTime lidaEm nullable
+			}
+
+			ValueObject NotificacaoWishlistIdentificador {
+				String valor
 			}
 
 			Service WishlistServico {
+				@Wishlist consultarOuCriar(@UsuarioIdentificador usuario);
+				@Wishlist consultarPorToken(String token);
+				@Wishlist adicionarItem(@UsuarioIdentificador usuario, @CartaIdentificador carta, String condicaoDesejada, int quantidadeDesejada, BigDecimal precoAlvo, boolean alertaPrecoAtivo, boolean alertaEstoqueAtivo);
+				@Wishlist editarItem(@UsuarioIdentificador usuario, @ItemWishlistIdentificador item, int quantidadeDesejada, BigDecimal precoAlvo, boolean alertaPrecoAtivo, boolean alertaEstoqueAtivo);
+				@Wishlist removerItem(@UsuarioIdentificador usuario, @ItemWishlistIdentificador item);
+				@Wishlist habilitarCompartilhamento(@UsuarioIdentificador usuario);
+				@Wishlist rotacionarToken(@UsuarioIdentificador usuario);
+				@Wishlist desabilitarCompartilhamento(@UsuarioIdentificador usuario);
+				@Wishlist marcarNotificacaoComoLida(@UsuarioIdentificador usuario, @NotificacaoWishlistIdentificador notificacao);
+				void verificarAlertas();
 				void verificarAlertaPreco(@ItemWishlistIdentificador item);
 				void verificarAlertaEstoque(@ItemWishlistIdentificador item);
 				int consultarQuantidadePossuida(@UsuarioIdentificador usuario, @CartaIdentificador carta);
 			}
 
 			Service PresenteServico {
-				@Pedido comprarPresente(String token, @ItemWishlistIdentificador item, @UsuarioIdentificador comprador, @ProdutoIdentificador produto, int quantidade, String modalidadeFrete);
+				@Pedido comprarPresente(String token, @ItemWishlistIdentificador item, @UsuarioIdentificador comprador, @ProdutoIdentificador produto, int quantidade, String modalidadeFrete, String metodoPagamento);
 			}
 
-			// Padrao GoF Observer (exclusivo de Ricardo): observa preco/estoque e ciclo de pedido de presente
+			// Padrao GoF Observer (exclusivo de Ricardo): observa preco/estoque e ciclo de pedido de presente (IPedidoEventoObserver + IWishlistAlertaObserver)
 			Service WishlistAlertaObserver {
 				void aoAlterarPrecoProduto(@ProdutoIdentificador produto, BigDecimal novoPreco);
 				void aoAlterarDisponibilidadeProduto(@ProdutoIdentificador produto, int estoqueDisponivel);
-				void aoConfirmarPagamentoPresente(@PedidoIdentificador pedido);
-				void aoCancelarOuExpirarPresente(@PedidoIdentificador pedido);
+				void aoCriarPedido(@PedidoIdentificador pedido);
+				void aoAprovarPagamento(@PedidoIdentificador pedido);
+				void aoCancelarOuExpirarPedido(@PedidoIdentificador pedido);
+				void aoReembolsarPedido(@PedidoIdentificador pedido);
 			}
 		}
 	}
