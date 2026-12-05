@@ -16,6 +16,7 @@ import com.cesar.tgchub.tcghub.dominio.loja.endereco.EnderecoClienteAutorizacoes
 import com.cesar.tgchub.tcghub.dominio.loja.estoque.DisponibilidadeProdutoAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.PreferenciasUsuarioAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.RecomendacaoAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.loja.wishlist.WishlistAutorizacoes;
 
 import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoRecursoAbstrato;
 
@@ -34,6 +35,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final PedidoAutorizacoes pedido;
 	private final PreferenciasUsuarioAutorizacoes preferenciasUsuario;
 	private final RecomendacaoAutorizacoes recomendacao;
+	private final WishlistAutorizacoes wishlist;
 
 	public AutenticacaoRecurso(String usuario, PerfilComunitarioAutorizacoes perfilComunitario,
 			AmizadeAutorizacoes amizade, DeckFavoritoAutorizacoes deckFavorito, AberturaAutorizacoes abertura,
@@ -41,7 +43,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			ColecaoPessoalAutorizacoes colecaoPessoal, ProdutoLojaAutorizacoes produtoLoja,
 			DisponibilidadeProdutoAutorizacoes disponibilidadeProduto, CarrinhoAutorizacoes carrinho,
 			EnderecoClienteAutorizacoes enderecoCliente, PedidoAutorizacoes pedido,
-			PreferenciasUsuarioAutorizacoes preferenciasUsuario, RecomendacaoAutorizacoes recomendacao) {
+			PreferenciasUsuarioAutorizacoes preferenciasUsuario, RecomendacaoAutorizacoes recomendacao,
+			WishlistAutorizacoes wishlist) {
 		super(usuario);
 		this.perfilComunitario = Objects.requireNonNull(perfilComunitario);
 		this.amizade = Objects.requireNonNull(amizade);
@@ -57,6 +60,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.pedido = Objects.requireNonNull(pedido);
 		this.preferenciasUsuario = Objects.requireNonNull(preferenciasUsuario);
 		this.recomendacao = Objects.requireNonNull(recomendacao);
+		this.wishlist = Objects.requireNonNull(wishlist);
 	}
 
 	public PerfilComunitarioAutorizacoes getPerfilComunitario() {
@@ -113,5 +117,9 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public RecomendacaoAutorizacoes getRecomendacao() {
 		return recomendacao;
+	}
+
+	public WishlistAutorizacoes getWishlist() {
+		return wishlist;
 	}
 }

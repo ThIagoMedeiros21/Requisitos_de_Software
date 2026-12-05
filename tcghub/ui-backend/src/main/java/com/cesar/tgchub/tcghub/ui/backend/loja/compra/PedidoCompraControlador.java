@@ -30,6 +30,7 @@ import com.cesar.tgchub.tcghub.dominio.loja.compra.MetodoPagamento;
 import com.cesar.tgchub.tcghub.dominio.loja.compra.Pedido;
 import com.cesar.tgchub.tcghub.dominio.loja.compra.PedidoIdentificador;
 import com.cesar.tgchub.tcghub.dominio.loja.compra.TentativaPagamentoIdentificador;
+import com.cesar.tgchub.tcghub.dominio.loja.compra.TipoPedido;
 import com.cesar.tgchub.tcghub.dominio.loja.endereco.EnderecoClienteIdentificador;
 import com.cesar.tgchub.tcghub.dominio.loja.endereco.EnderecoClienteServico;
 import com.cesar.tgchub.tcghub.dominio.loja.frete.ModalidadeFrete;
@@ -179,7 +180,7 @@ public class PedidoCompraControlador {
 		var ehAdmin = segurancaServico.possuiAutorizacao(Autorizacao.ADMINISTRADOR.name());
 		return compraServico.expirarPedidosPendentes().stream()
 				.filter(p -> ehAdmin || p.getComprador().equals(solicitante))
-				.map(this::paraDetalheRecurso)
+				.map(p -> paraDetalheRecurso(p, solicitante, ehAdmin))
 				.toList();
 	}
 
@@ -204,7 +205,8 @@ public class PedidoCompraControlador {
 						i.getPrecoUnitario(), i.getSubtotalItem(),
 						resolverImagemItem(i.getProdutoId().toString(), i.getCartaId())))
 				.toList();
-		return new PedidoResumoRecurso(codigo, p.getComprador().toString(), p.getComprador().toString(),
+		var destinatario = p.getDestinatario().map(Object::toString).orElse(p.getComprador().toString());
+		return new PedidoResumoRecurso(codigo, p.getComprador().toString(), destinatario,
 				p.getTipo().name(), p.getStatus().name(), p.getMetodoPagamentoAtual().name(), p.getSubtotalProdutos(),
 				p.getValorFrete(), p.getValorDesconto(), p.getValorTotal(), p.getFreteModalidade().name(),
 				p.getFretePrazoDias(), p.getStatusEnvio().name(), p.getCodigoRastreio().orElse(null),
@@ -212,9 +214,22 @@ public class PedidoCompraControlador {
 	}
 
 	private PedidoDetalheRecurso paraDetalheRecurso(Pedido pedido) {
+		return paraDetalheRecurso(pedido, usuarioAutenticado(),
+				segurancaServico.possuiAutorizacao(Autorizacao.ADMINISTRADOR.name()));
+	}
+
+	public PedidoDetalheRecurso paraDetalheRecurso(Pedido pedido, UsuarioIdentificador solicitante, boolean ehAdmin) {
+		Objects.requireNonNull(pedido, "O pedido é obrigatório");
+		Objects.requireNonNull(solicitante, "O solicitante é obrigatório");
 		var end = pedido.getEnderecoEntrega();
-		var enderecoRecurso = new EnderecoEntregaRecurso(end.getCep(), end.getLogradouro(), end.getNumero(),
-				end.getComplemento().orElse(null), end.getBairro(), end.getCidade(), end.getUf());
+		boolean ocultarEndereco = pedido.getTipo() == TipoPedido.PRESENTE
+				&& !ehAdmin
+				&& !solicitante.equals(pedido.getDestinatario().orElse(null));
+		var enderecoRecurso = ocultarEndereco
+				? new EnderecoEntregaRecurso("*****-***", "Endereço protegido do destinatário", "***", null,
+						"Protegido", "Protegida", "**")
+				: new EnderecoEntregaRecurso(end.getCep(), end.getLogradouro(), end.getNumero(),
+						end.getComplemento().orElse(null), end.getBairro(), end.getCidade(), end.getUf());
 		var freteRecurso = new FretePedidoRecurso(pedido.getFrete().getModalidade().name(),
 				pedido.getFrete().getValor(), pedido.getFrete().getPrazoDias());
 		var env = pedido.getEnvio();
