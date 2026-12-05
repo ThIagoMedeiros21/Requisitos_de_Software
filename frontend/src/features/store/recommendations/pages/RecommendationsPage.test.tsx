@@ -235,8 +235,11 @@ describe('RecommendationsPage (R-P10 / R3)', () => {
     expect(within(navPrincipal).getByRole('link', { name: 'Comunidade' })).not.toHaveAttribute(
       'aria-current',
     );
-    // Placeholder Wishlist preservado
-    expect(within(navPrincipal).getByRole('button', { name: 'Wishlist' })).toBeInTheDocument();
+    // Link real da Wishlist R4 para usuário autenticado
+    expect(within(navPrincipal).getByRole('link', { name: 'Wishlist' })).toHaveAttribute(
+      'href',
+      '/loja/wishlist',
+    );
 
     // 3 cards de insight
     const secaoInsights = screen.getByRole('region', {
