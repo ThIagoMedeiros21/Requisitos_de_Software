@@ -1,9 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
+import { useAutenticacao } from '../../../auth/api/authApi';
 import { CardFallbackIllustration } from '../../../community/collection/components/CardFallbackIllustration';
 import { CardReviewsSection } from '../../../community/reviews/components/CardReviewsSection';
+import { useMinhaWishlistOpcional } from '../../wishlist/api/wishlistQueries';
+import { AddWishlistCardModal } from '../../wishlist/components/AddWishlistCardModal';
 import { consultaProdutoLoja } from '../api/storeQueries';
 import { ProductVariantsSelector } from '../components/ProductVariantsSelector';
 import { ShippingSimulatorCard } from '../components/ShippingSimulatorCard';
@@ -13,6 +16,8 @@ import { formatarMoedaBrl } from '../utils/storeFormatters';
 export function ProductDetailPage() {
   const { produtoId } = useParams();
   const navegar = useNavigate();
+  const { pathname } = useLocation();
+  const { autenticado, autorizacoesDe } = useAutenticacao();
   const { podeIncluirCarrinho, adicionando, adicionarProduto } = useUnifiedCart();
 
   const { data: produto } = useSuspenseQuery(consultaProdutoLoja(produtoId!));
@@ -20,11 +25,19 @@ export function ProductDetailPage() {
   const [quantidadeTexto, definirQuantidadeTexto] = useState('1');
   const [erroQuantidade, definirErroQuantidade] = useState<string | null>(null);
   const [imagemFalhou, definirImagemFalhou] = useState(false);
+  const [modalWishlistAberto, definirModalWishlistAberto] = useState(false);
+
+  const podeIncluirWishlist = !autenticado || autorizacoesDe('wishlist')?.incluir !== false;
+  const podeConsultarWishlist = Boolean(autorizacoesDe('wishlist')?.buscar);
+  const { data: minhaWishlist } = useMinhaWishlistOpcional(
+    modalWishlistAberto && autenticado && podeConsultarWishlist,
+  );
 
   useEffect(() => {
     definirImagemFalhou(false);
     definirQuantidadeTexto('1');
     definirErroQuantidade(null);
+    definirModalWishlistAberto(false);
   }, [produto.produtoId]);
 
   const esgotado = produto.quantidadeDisponivel <= 0;
@@ -267,6 +280,23 @@ export function ProductDetailPage() {
                       : 'Adicionar ao Carrinho'}
                 </span>
               </button>
+
+              {produto.cartaId && podeIncluirWishlist && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!autenticado) {
+                      void navegar(`/login?retorno=${encodeURIComponent(pathname)}`);
+                      return;
+                    }
+                    definirModalWishlistAberto(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-ocean-blue/30 bg-sky-tint px-4 py-2.5 font-label-md text-sm font-semibold text-ocean-blue transition-colors hover:bg-ocean-blue hover:text-pure-white"
+                >
+                  <Icon nome="bookmark_add" className="text-[18px]" />
+                  <span>Adicionar à Wishlist</span>
+                </button>
+              )}
             </div>
 
             {erroQuantidade && (
@@ -290,6 +320,16 @@ export function ProductDetailPage() {
 
       {(produto.cartaId || produto.card_set_id) && (
         <CardReviewsSection produtoCodigo={produto.cartaId ?? produto.card_set_id} />
+      )}
+
+      {produto.cartaId && (
+        <AddWishlistCardModal
+          aberto={modalWishlistAberto}
+          cartaInicial={produto.cartaId}
+          condicaoInicial={produto.condicao ?? 'Near Mint'}
+          itensAtuais={minhaWishlist?.itens ?? []}
+          onFechar={() => definirModalWishlistAberto(false)}
+        />
       )}
     </div>
   );

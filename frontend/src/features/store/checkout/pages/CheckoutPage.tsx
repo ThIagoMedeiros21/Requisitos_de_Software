@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
 import { mensagemErro } from '../../../../lib/api';
 import { useStoreUiStore } from '../../../../stores/storeUiStore';
+import { useAutenticacao } from '../../../auth/api/authApi';
 import { calcularResumoCheckout } from '../api/storeApi';
 import {
   consultaCarrinho,
@@ -24,6 +25,7 @@ import { PaymentMethodPanel } from '../components/PaymentMethodPanel';
 import { ShippingSimulatorCard } from '../components/ShippingSimulatorCard';
 import type { MetodoPagamento, ModalidadeFrete, ResumoCheckoutDto } from '../types/store.types';
 import {
+  ehEnderecoPresenteProtegido,
   formatarContagemRegressiva,
   formatarMoedaBrl,
   rotuloStatusPedido,
@@ -32,6 +34,8 @@ import {
 export function CheckoutPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const pedidoIdUrl = searchParams.get('pedidoId');
+  const { usuario, autorizacoesDe } = useAutenticacao();
+  const ehAdmin = Boolean(autorizacoesDe('abertura')?.incluir);
 
   const { data: carrinho } = useSuspenseQuery(consultaCarrinho());
   const { data: enderecos } = useSuspenseQuery(consultaEnderecos());
@@ -136,6 +140,8 @@ export function CheckoutPage() {
     const metodoPedido = (
       pedidoAtivo.metodoPagamentoAtual.toUpperCase() === 'CARTAO' ? 'CARTAO' : 'PIX'
     ) as MetodoPagamento;
+    const ehPresente = pedidoAtivo.tipo.toUpperCase() === 'PRESENTE';
+    const enderecoProtegido = ehEnderecoPresenteProtegido(pedidoAtivo, usuario, ehAdmin);
 
     if (pedidoAtivo.status === 'PAGO') {
       return (
@@ -264,22 +270,50 @@ export function CheckoutPage() {
             </div>
 
             <div className="space-y-2 rounded-2xl border border-ice-border bg-pure-white p-space-md shadow-level-1">
-              <h3 className="font-label-sm text-xs font-bold tracking-wider text-secondary uppercase">
-                Destinatário & Entrega (Snapshot)
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-label-sm text-xs font-bold tracking-wider text-secondary uppercase">
+                  Destinatário &amp; Entrega (Snapshot)
+                </h3>
+                {ehPresente && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-tint px-2 py-0.5 font-label-sm text-[10px] font-bold text-ocean-blue">
+                    <Icon nome="redeem" className="text-[13px]" />
+                    <span>Presente</span>
+                  </span>
+                )}
+              </div>
               <p className="font-headline-sm text-sm font-bold text-deep-navy">
-                {pedidoAtivo.destinatario}
+                {ehPresente ? `@${pedidoAtivo.destinatario}` : pedidoAtivo.destinatario}
               </p>
-              <p className="font-body-sm text-xs text-on-surface">
-                {pedidoAtivo.enderecoEntrega.logradouro}, {pedidoAtivo.enderecoEntrega.numero}
-                {pedidoAtivo.enderecoEntrega.complemento
-                  ? ` • ${pedidoAtivo.enderecoEntrega.complemento}`
-                  : ''}
-              </p>
-              <p className="font-body-sm text-xs text-text-muted">
-                {pedidoAtivo.enderecoEntrega.bairro} • {pedidoAtivo.enderecoEntrega.cidade} -{' '}
-                {pedidoAtivo.enderecoEntrega.uf} • CEP {pedidoAtivo.enderecoEntrega.cep}
-              </p>
+              {enderecoProtegido ? (
+                <div
+                  data-testid="checkout-endereco-presente-protegido"
+                  className="flex items-start gap-2 rounded-xl border border-ocean-blue/25 bg-sky-tint/50 p-3"
+                >
+                  <Icon nome="lock" className="mt-0.5 flex-shrink-0 text-[18px] text-ocean-blue" />
+                  <div className="space-y-0.5">
+                    <p className="font-headline-sm text-xs font-bold text-deep-navy">
+                      Endereço protegido do destinatário
+                    </p>
+                    <p className="font-body-sm text-[11px] leading-relaxed text-text-muted">
+                      Por privacidade (RN007), o endereço completo do proprietário da wishlist
+                      permanece oculto para o comprador.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className="font-body-sm text-xs text-on-surface">
+                    {pedidoAtivo.enderecoEntrega.logradouro}, {pedidoAtivo.enderecoEntrega.numero}
+                    {pedidoAtivo.enderecoEntrega.complemento
+                      ? ` • ${pedidoAtivo.enderecoEntrega.complemento}`
+                      : ''}
+                  </p>
+                  <p className="font-body-sm text-xs text-text-muted">
+                    {pedidoAtivo.enderecoEntrega.bairro} • {pedidoAtivo.enderecoEntrega.cidade} -{' '}
+                    {pedidoAtivo.enderecoEntrega.uf} • CEP {pedidoAtivo.enderecoEntrega.cep}
+                  </p>
+                </>
+              )}
             </div>
 
             <div className="space-y-2 rounded-2xl border border-ice-border bg-pure-white p-space-md shadow-level-1">
