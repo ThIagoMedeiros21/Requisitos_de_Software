@@ -108,6 +108,11 @@ public final class DisponibilidadeProduto implements IAgregado<DisponibilidadePr
 		return new DisponibilidadeProduto(identificador, produto, quantidadeTotal, atualizadas);
 	}
 
+	public DisponibilidadeProduto atualizarQuantidadeTotal(int novaQuantidadeTotal) {
+		Validate.isTrue(novaQuantidadeTotal >= 0, "A quantidade total em estoque não pode ser negativa");
+		return new DisponibilidadeProduto(identificador, produto, novaQuantidadeTotal, reservas);
+	}
+
 	private int indiceReserva(PedidoIdentificador pedido) {
 		for (int i = 0; i < reservas.size(); i++) {
 			if (reservas.get(i).getPedido().equals(pedido)) {

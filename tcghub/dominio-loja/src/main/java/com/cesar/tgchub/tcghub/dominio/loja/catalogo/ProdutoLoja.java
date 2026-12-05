@@ -122,6 +122,13 @@ public final class ProdutoLoja implements IAgregado<ProdutoIdentificador> {
 		return carta.isPresent();
 	}
 
+	public ProdutoLoja atualizarPreco(BigDecimal novoPreco) {
+		Objects.requireNonNull(novoPreco, "O novo preço é obrigatório");
+		Validate.isTrue(novoPreco.compareTo(BigDecimal.ZERO) >= 0, "O preço atual não pode ser negativo");
+		return new ProdutoLoja(identificador, carta, colecao, nome, tipoProduto, condicao, cor, raridade, tipoCarta,
+				novoPreco.setScale(2, RoundingMode.HALF_UP), pesoGramas, ativo);
+	}
+
 	public boolean correspondeFiltro(FiltroCatalogoLoja filtro) {
 		Objects.requireNonNull(filtro, "O filtro não pode ser nulo");
 		if (!ativo) {
