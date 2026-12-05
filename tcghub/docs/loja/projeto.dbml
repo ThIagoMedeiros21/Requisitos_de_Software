@@ -1,9 +1,10 @@
 // Modelo de banco de dados relacional do subdomínio loja (DBML 10.1.1)
-// Escopo atual: R2 — Comprar produto e R3 — Recomendação de cartas (R4 Wishlist fora deste escopo até sua respectiva etapa).
-// Referências externas a Usuario (USR_), Colecao (adm) e Carta/CompraVerificada (comunidade) permanecem desacopladas por identificadores lógicos e Observer/SPI (loja -> comunidade -> adm -> compartilhado, sem ciclos).
-// Prefixos únicos de 3 letras (sem colisão com ABR_, AMI_, APR_, AVA_, COT_, CPE_, CVE_, DFA_, ICP_, PCF_, PCM_, USR_):
+// Escopo atual: R2 — Comprar produto, R3 — Recomendação de cartas e R4 — Wishlist.
+// Referências externas a Usuario (USR_), Colecao (adm) e Carta/CompraVerificada/ColecaoPessoal (comunidade) permanecem desacopladas por identificadores lógicos e Observer/SPI (loja -> comunidade -> adm -> compartilhado, sem ciclos).
+// Prefixos únicos de 3 letras (37 prefixos no monorepo, sem colisão com ABR_, AMI_, APR_, AVA_, COT_, CPE_, CVE_, DFA_, ICP_, PCF_, PCM_, USR_):
 // R2: PRD_, EST_, RES_, CAR_, ICA_, END_, TRF_, PED_, IPE_, TPA_, ENV_, EVP_, CPA_.
 // R3: PRE_, PCO_, PCR_, PTC_, PRR_, CPO_, PCC_, EPR_.
+// R4: WIS_, IWL_, RPR_, NWL_.
 
 Table PRD_PRODUTO {
   PRD_ID bigint [pk, increment]
@@ -293,5 +294,73 @@ Table EPR_EVENTO_PERFIL_RECOMENDACAO {
 
   indexes {
     (EPR_USR_ID, EPR_PEDIDO_ID)
+  }
+}
+
+// ==================== R4 — Wishlist compartilhável com presentes e alertas ====================
+
+Table WIS_WISHLIST {
+  WIS_ID bigint [pk, increment]
+  WIS_CODIGO varchar(100) [not null, unique]
+  WIS_USR_ID varchar(100) [not null, unique]
+  WIS_PUBLICA boolean [not null]
+  WIS_TOKEN_PUBLICO varchar(120) [unique]
+  WIS_CRIADO_EM timestamp [not null]
+  WIS_ATUALIZADO_EM timestamp [not null]
+}
+
+Table IWL_ITEM_WISHLIST {
+  IWL_ID bigint [pk, increment]
+  WIS_ID bigint [not null, ref: > WIS_WISHLIST.WIS_ID]
+  IWL_INDICE int [not null]
+  IWL_CODIGO varchar(100) [not null, unique]
+  IWL_CARTA_ID varchar(100) [not null]
+  IWL_CONDICAO_DESEJADA varchar(50) [not null]
+  IWL_QUANTIDADE_DESEJADA int [not null]
+  IWL_PRECO_ALVO decimal(12,2)
+  IWL_ALERTA_PRECO_ATIVO boolean [not null]
+  IWL_ALERTA_ESTOQUE_ATIVO boolean [not null]
+  IWL_PRECO_CONDICAO_ATENDIDA boolean [not null]
+  IWL_ESTOQUE_CONDICAO_ATENDIDA boolean [not null]
+  IWL_CRIADO_EM timestamp [not null]
+  IWL_ATUALIZADO_EM timestamp [not null]
+
+  indexes {
+    (WIS_ID, IWL_INDICE) [unique]
+    (WIS_ID, IWL_CARTA_ID, IWL_CONDICAO_DESEJADA) [unique]
+  }
+}
+
+Table RPR_RESERVA_PRESENTE {
+  RPR_ID bigint [pk, increment]
+  IWL_ID bigint [not null, ref: > IWL_ITEM_WISHLIST.IWL_ID]
+  RPR_INDICE int [not null]
+  RPR_PEDIDO_ID varchar(100) [not null]
+  RPR_PRODUTO_ID varchar(100) [not null]
+  RPR_QUANTIDADE int [not null]
+  RPR_STATUS varchar(30) [not null]
+  RPR_CRIADO_EM timestamp [not null]
+  RPR_ATUALIZADO_EM timestamp [not null]
+
+  indexes {
+    (IWL_ID, RPR_INDICE) [unique]
+    (IWL_ID, RPR_PEDIDO_ID) [unique]
+    (RPR_PEDIDO_ID)
+    (IWL_ID, RPR_STATUS)
+  }
+}
+
+Table NWL_NOTIFICACAO_WISHLIST {
+  NWL_ID bigint [pk, increment]
+  IWL_ID bigint [not null, ref: > IWL_ITEM_WISHLIST.IWL_ID]
+  NWL_INDICE int [not null]
+  NWL_CODIGO varchar(100) [not null, unique]
+  NWL_TIPO varchar(30) [not null]
+  NWL_MENSAGEM varchar(400) [not null]
+  NWL_CRIADO_EM timestamp [not null]
+  NWL_LIDA_EM timestamp
+
+  indexes {
+    (IWL_ID, NWL_INDICE) [unique]
   }
 }
