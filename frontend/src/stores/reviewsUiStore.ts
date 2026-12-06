@@ -29,7 +29,7 @@ const estadoInicial = {
 
 /**
  * Store Zustand estritamente para estado efêmero de UI da F003 (filtros, modal de avaliação,
- * hover de estrelas e painel colapsável de pedidos demonstrativos).
+ * hover de estrelas e painel colapsável de pedidos verificados).
  */
 export const useReviewsUiStore = create<EstadoReviewsUi>((set) => ({
   ...estadoInicial,

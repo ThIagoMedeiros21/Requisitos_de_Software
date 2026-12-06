@@ -11,13 +11,6 @@ interface Credenciais {
   senha: string;
 }
 
-const CONTAS_DEMO: { rotulo: string; apelido: string; usuario: string; senha: string }[] = [
-  { rotulo: 'Lucas', apelido: '@LuffyBR', usuario: 'lucas', senha: 'lucas' },
-  { rotulo: 'Ricardo', apelido: '@ZoroTC', usuario: 'ricardo', senha: 'ricardo' },
-  { rotulo: 'Thiago', apelido: '@SanjiOP', usuario: 'thiago', senha: 'thiago' },
-  { rotulo: 'Admin', apelido: 'ADM', usuario: 'a', senha: 'a' },
-];
-
 /** Só aceita retorno para um caminho da própria aplicação, nunca para outro site. */
 function destinoDeRetorno(retorno: string | null): string {
   return retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : '/comunidade/perfil';
@@ -35,7 +28,6 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { isValid },
   } = useForm<Credenciais>({ mode: 'onChange' });
 
@@ -51,12 +43,6 @@ export function LoginPage() {
       publicar('erro', msg);
     },
   });
-
-  function acessoRapido(usuario: string, senha: string) {
-    setValue('usuario', usuario, { shouldValidate: true });
-    setValue('senha', senha, { shouldValidate: true });
-    mutate({ usuario, senha });
-  }
 
   return (
     <div className="flex min-h-[calc(100vh-14rem)] items-center justify-center px-margin py-space-xl">
@@ -146,28 +132,6 @@ export function LoginPage() {
             Criar conta gratuita
           </Link>
         </p>
-
-        <div className="space-y-space-xs border-t border-ice-border pt-space-md">
-          <span className="block font-label-sm text-label-sm font-semibold tracking-wider text-secondary uppercase">
-            Acesso Rápido (Demonstração)
-          </span>
-          <div className="grid grid-cols-2 gap-space-xs sm:grid-cols-4">
-            {CONTAS_DEMO.map((conta) => (
-              <button
-                key={conta.usuario}
-                type="button"
-                disabled={isPending}
-                onClick={() => acessoRapido(conta.usuario, conta.senha)}
-                className="flex flex-col items-center rounded-lg border border-ice-border bg-surface-container-low px-2.5 py-2 text-center transition-colors hover:bg-sky-tint disabled:opacity-50"
-              >
-                <span className="font-label-sm text-label-sm font-bold text-deep-navy">
-                  {conta.rotulo}
-                </span>
-                <span className="font-body-sm text-[11px] text-ocean-blue">{conta.apelido}</span>
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

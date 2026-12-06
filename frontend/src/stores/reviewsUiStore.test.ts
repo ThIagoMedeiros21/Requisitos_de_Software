@@ -24,7 +24,7 @@ describe('useReviewsUiStore', () => {
     expect(useReviewsUiStore.getState().notaHover).toBeNull();
   });
 
-  it('alterna painel demonstrativo de pedidos e reseta estado completo', () => {
+  it('alterna painel de pedidos verificados e reseta estado completo', () => {
     expect(useReviewsUiStore.getState().painelPedidosAberto).toBe(false);
     useReviewsUiStore.getState().alternarPainelPedidos();
     expect(useReviewsUiStore.getState().painelPedidosAberto).toBe(true);
