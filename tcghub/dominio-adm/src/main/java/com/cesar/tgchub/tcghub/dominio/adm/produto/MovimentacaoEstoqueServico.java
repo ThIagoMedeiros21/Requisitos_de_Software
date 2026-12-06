@@ -8,6 +8,7 @@ import java.util.function.Function;
 
 import org.apache.commons.lang3.Validate;
 
+import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IAvisoReposicaoGatilho;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IEventoCatalogoRegistro;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IProdutoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IVitrineLojaSincronizacao;
@@ -23,13 +24,20 @@ public final class MovimentacaoEstoqueServico {
 	private final IProdutoRepositorio repositorio;
 	private final IEventoCatalogoRegistro eventoRegistro;
 	private final IVitrineLojaSincronizacao vitrine;
+	private final IAvisoReposicaoGatilho aviseMe;
 	private final Clock relogio;
 
 	public MovimentacaoEstoqueServico(IProdutoRepositorio repositorio, IEventoCatalogoRegistro eventoRegistro,
 			IVitrineLojaSincronizacao vitrine, Clock relogio) {
+		this(repositorio, eventoRegistro, vitrine, IAvisoReposicaoGatilho.NENHUM, relogio);
+	}
+
+	public MovimentacaoEstoqueServico(IProdutoRepositorio repositorio, IEventoCatalogoRegistro eventoRegistro,
+			IVitrineLojaSincronizacao vitrine, IAvisoReposicaoGatilho aviseMe, Clock relogio) {
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.eventoRegistro = Objects.requireNonNull(eventoRegistro);
 		this.vitrine = Objects.requireNonNull(vitrine);
+		this.aviseMe = Objects.requireNonNull(aviseMe);
 		this.relogio = Objects.requireNonNull(relogio);
 	}
 
@@ -56,6 +64,7 @@ public final class MovimentacaoEstoqueServico {
 			if (alteracao.alterado()) {
 				repositorio.alterar(alteracao.produto());
 				alteracao.eventos().forEach(eventoRegistro::registrar);
+				ProdutoServico.avisarReposicao(aviseMe, alteracao, OrigemReposicao.DEVOLUCAO);
 				vitrine.sincronizar(alteracao.produto());
 			}
 		});
