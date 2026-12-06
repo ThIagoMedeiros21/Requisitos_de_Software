@@ -2,13 +2,19 @@ package com.cesar.tgchub.tcghub.ui.backend.comunidade;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.cesar.tgchub.tcghub.dominio.Autorizacao;
@@ -20,6 +26,23 @@ import com.cesar.tgchub.tcghub.dominio.adm.abertura.AnimeThemesCatalogoProxy;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.IAnimeThemesCatalogoProxy;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.spi.IAberturaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.spi.IAnimeThemesConsulta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.Carta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.CodigoCarta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.CorCarta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.RaridadeCarta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.TipoCarta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.spi.ICartaRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.colecao.Colecao;
+import com.cesar.tgchub.tcghub.dominio.adm.colecao.ColecaoIdentificador;
+import com.cesar.tgchub.tcghub.dominio.adm.colecao.spi.IColecaoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.deck.Deck;
+import com.cesar.tgchub.tcghub.dominio.adm.deck.ItemComposicaoDeck;
+import com.cesar.tgchub.tcghub.dominio.adm.deck.spi.IDeckRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.CategoriaProduto;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.Produto;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.Sku;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.Visibilidade;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IProdutoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferida;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaPrivacidadeProxy;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaServico;
@@ -105,8 +128,6 @@ public class ComunidadeConfiguracao {
 					"lucas@tcghub.com", "lucas", Autorizacao.USUARIO, "LuffyBR", "Recife",
 					"Colecionador de One Piece TCG e jogador de torneios locais.",
 					List.of(new CartaIdentificador("OP01-001"), new CartaIdentificador("OP01-016")));
-			criarDecksFavoritosIniciaisSeAusentes(deckFavoritoRepositorio, "lucas",
-					List.of("ST01", "OP01-ZORO"));
 			criarContaEPerfilSeAusente(contaRepositorio, perfilRepositorio, codificadorSenha, "ricardo",
 					"ricardo@tcghub.com", "ricardo", Autorizacao.USUARIO, "ZoroTC", "Olinda",
 					"Foco em decks agressivos vermelhos e trocas presenciais.",
@@ -272,13 +293,286 @@ public class ComunidadeConfiguracao {
 		}
 	}
 
-	private static void criarDecksFavoritosIniciaisSeAusentes(IDeckFavoritoRepositorio deckFavoritoRepositorio,
-			String usuario, List<String> decks) {
+	@Bean
+	@Order(Ordered.LOWEST_PRECEDENCE)
+	ApplicationListener<ApplicationReadyEvent> inicializadorDecksOficiaisEMigracao(
+			IColecaoRepositorio colecaoRepositorio, ICartaRepositorio cartaRepositorio, IDeckRepositorio deckRepositorio,
+			IProdutoRepositorio produtoRepositorio, IDeckFavoritoRepositorio deckFavoritoRepositorio) {
+		return evento -> {
+			garantirColecao(colecaoRepositorio, "ST-01", "Starter Deck Straw Hat Crew");
+			garantirColecao(colecaoRepositorio, "ST-10", "The Three Captains");
+			garantirColecao(colecaoRepositorio, "ST-04", "Animal Kingdom Pirates");
+			garantirColecao(colecaoRepositorio, "ST-09", "Yamato");
+			garantirColecao(colecaoRepositorio, "OP-01", "Romance Dawn");
+
+			var idSt01 = garantirDeckSt01(cartaRepositorio, deckRepositorio);
+			garantirDeckSt10(cartaRepositorio, deckRepositorio);
+			garantirDeckSt04(cartaRepositorio, deckRepositorio);
+			var idZoro = garantirDeckRedZoroRush(cartaRepositorio, deckRepositorio);
+			garantirDeckBlueCrocodileControl(cartaRepositorio, deckRepositorio);
+			var idYamato = garantirDeckYamatoInativo(cartaRepositorio, deckRepositorio);
+			garantirProdutoDeckOculto(produtoRepositorio, idYamato);
+
+			migrarESemearDecksFavoritos(deckFavoritoRepositorio, "lucas",
+					Map.of("ST01", idSt01, "OP01-ZORO", idZoro), List.of(idSt01, idZoro));
+		};
+	}
+
+	private static void garantirColecao(IColecaoRepositorio colecaoRepositorio, String codigo, String nome) {
+		var id = new ColecaoIdentificador(codigo);
+		if (!colecaoRepositorio.existePorIdentificador(id)) {
+			colecaoRepositorio.incluir(new Colecao(id, nome));
+		}
+	}
+
+	private static String garantirDeckSt01(ICartaRepositorio cartaRepositorio, IDeckRepositorio deckRepositorio) {
+		var nome = "Starter Deck Straw Hat Crew (ST-01)";
+		var existente = deckRepositorio.buscarPorNome(nome);
+		if (existente.isPresent()) {
+			return existente.orElseThrow().getIdentificador().orElseThrow().toString();
+		}
+		var lider = garantirCarta(cartaRepositorio, "ST01-001", "Monkey.D.Luffy", TipoCarta.LIDER, RaridadeCarta.L,
+				List.of(CorCarta.VERMELHO), "ST-01");
+		var personagens = List.of("Usopp", "Karoo", "Sanji", "Jinbe", "Tony Tony.Chopper", "Nami", "Nico Robin",
+				"Nefeltari Vivi", "Franky", "Brook", "Monkey.D.Luffy", "Roronoa Zoro", "Shanks");
+		var composicao = new ArrayList<ItemComposicaoDeck>();
+		for (int i = 0; i < personagens.size(); i++) {
+			var codigo = garantirCarta(cartaRepositorio, "ST01-%03d".formatted(i + 2), personagens.get(i),
+					TipoCarta.PERSONAGEM, RaridadeCarta.C, List.of(CorCarta.VERMELHO), "ST-01");
+			composicao.add(new ItemComposicaoDeck(codigo, i == personagens.size() - 1 ? 2 : 4));
+		}
+		return deckRepositorio.incluir(new Deck(Optional.empty(), nome, Optional.of(lider), composicao,
+				Deck.TOTAL_CARTAS_DON)).getIdentificador().orElseThrow().toString();
+	}
+
+	private static String garantirDeckSt10(ICartaRepositorio cartaRepositorio, IDeckRepositorio deckRepositorio) {
+		var nome = "The Three Captains (ST-10)";
+		var existente = deckRepositorio.buscarPorNome(nome);
+		if (existente.isPresent()) {
+			return existente.orElseThrow().getIdentificador().orElseThrow().toString();
+		}
+		var lider = garantirCarta(cartaRepositorio, "ST10-001", "Trafalgar Law", TipoCarta.LIDER, RaridadeCarta.L,
+				List.of(CorCarta.VERMELHO, CorCarta.ROXO), "ST-10");
+		var composicao = List.of(
+				itemComCarta(cartaRepositorio, "ST10-004", "Sanji", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.VERMELHO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-005", "Jinbe", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.VERMELHO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-006", "Monkey.D.Luffy", TipoCarta.PERSONAGEM, RaridadeCarta.SR,
+						List.of(CorCarta.VERMELHO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-007", "Killer", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-008", "Shachi & Penguin", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-009", "Jean Bart", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-010", "Trafalgar Law", TipoCarta.PERSONAGEM, RaridadeCarta.SR,
+						List.of(CorCarta.ROXO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-011", "Heat", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-012", "Bepo", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-013", "Eustass\"Captain\"Kid", TipoCarta.PERSONAGEM,
+						RaridadeCarta.SR, List.of(CorCarta.ROXO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-014", "Wire", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-015", "Gum-Gum Giant Sumo Slap", TipoCarta.EVENTO, RaridadeCarta.C,
+						List.of(CorCarta.VERMELHO), "ST-10", 4),
+				itemComCarta(cartaRepositorio, "ST10-016", "Gum-Gum Kong Gatling", TipoCarta.EVENTO, RaridadeCarta.C,
+						List.of(CorCarta.VERMELHO), "ST-10", 2));
+		return deckRepositorio.incluir(new Deck(Optional.empty(), nome, Optional.of(lider), composicao,
+				Deck.TOTAL_CARTAS_DON)).getIdentificador().orElseThrow().toString();
+	}
+
+	private static String garantirDeckSt04(ICartaRepositorio cartaRepositorio, IDeckRepositorio deckRepositorio) {
+		var nome = "Animal Kingdom Pirates (ST-04)";
+		var existente = deckRepositorio.buscarPorNome(nome);
+		if (existente.isPresent()) {
+			return existente.orElseThrow().getIdentificador().orElseThrow().toString();
+		}
+		var lider = garantirCarta(cartaRepositorio, "ST04-001", "Kaido", TipoCarta.LIDER, RaridadeCarta.L,
+				List.of(CorCarta.ROXO), "ST-04");
+		var composicao = List.of(
+				itemComCarta(cartaRepositorio, "ST04-002", "Ulti", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-003", "Kaido", TipoCarta.PERSONAGEM, RaridadeCarta.SR,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-004", "King", TipoCarta.PERSONAGEM, RaridadeCarta.SR,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-005", "Queen", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-006", "Sasaki", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-008", "Jack", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-010", "Who's.Who", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-011", "Black Maria", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-012", "Page One", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-014", "Lead Performer \"Disaster\"", TipoCarta.EVENTO,
+						RaridadeCarta.C, List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-016", "Blast Breath", TipoCarta.EVENTO, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 4),
+				itemComCarta(cartaRepositorio, "ST04-015", "Brachio Bomber", TipoCarta.EVENTO, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 2),
+				itemComCarta(cartaRepositorio, "ST04-017", "Onigashima Island", TipoCarta.PALCO, RaridadeCarta.C,
+						List.of(CorCarta.ROXO), "ST-04", 4));
+		return deckRepositorio.incluir(new Deck(Optional.empty(), nome, Optional.of(lider), composicao,
+				Deck.TOTAL_CARTAS_DON)).getIdentificador().orElseThrow().toString();
+	}
+
+	private static String garantirDeckRedZoroRush(ICartaRepositorio cartaRepositorio, IDeckRepositorio deckRepositorio) {
+		var nome = "Red Zoro Rush (OP-01)";
+		var existente = deckRepositorio.buscarPorNome(nome);
+		if (existente.isPresent()) {
+			return existente.orElseThrow().getIdentificador().orElseThrow().toString();
+		}
+		var lider = garantirCarta(cartaRepositorio, "OP01-001", "Roronoa Zoro", TipoCarta.LIDER, RaridadeCarta.L,
+				List.of(CorCarta.VERMELHO), "OP-01");
+		var composicao = List.of(
+				itemComCarta(cartaRepositorio, "OP01-016", "Nami", TipoCarta.PERSONAGEM, RaridadeCarta.R,
+						List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-006", "Otama", TipoCarta.PERSONAGEM, RaridadeCarta.UC,
+						List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-025", "Roronoa Zoro", TipoCarta.PERSONAGEM, RaridadeCarta.SR,
+						List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-013", "Sanji", TipoCarta.PERSONAGEM, RaridadeCarta.R,
+						List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-017", "Nico Robin", TipoCarta.PERSONAGEM, RaridadeCarta.R,
+						List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-015", "Tony Tony.Chopper", TipoCarta.PERSONAGEM, RaridadeCarta.UC,
+						List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-022", "Brook", TipoCarta.PERSONAGEM, RaridadeCarta.UC,
+						List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-024", "Monkey.D.Luffy", TipoCarta.PERSONAGEM, RaridadeCarta.SR,
+						List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "ST01-006", "Tony Tony.Chopper", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.VERMELHO), "ST-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-029", "Radical Beam!!", TipoCarta.EVENTO, RaridadeCarta.UC,
+						List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "ST01-015", "Gum-Gum Jet Pistol", TipoCarta.EVENTO, RaridadeCarta.C,
+						List.of(CorCarta.VERMELHO), "ST-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-026", "Gum-Gum Fire-Fist Pistol Red Hawk", TipoCarta.EVENTO,
+						RaridadeCarta.R, List.of(CorCarta.VERMELHO), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-120", "Shanks", TipoCarta.PERSONAGEM, RaridadeCarta.SEC,
+						List.of(CorCarta.VERMELHO), "OP-01", 2));
+		return deckRepositorio.incluir(new Deck(Optional.empty(), nome, Optional.of(lider), composicao,
+				Deck.TOTAL_CARTAS_DON)).getIdentificador().orElseThrow().toString();
+	}
+
+	private static String garantirDeckBlueCrocodileControl(ICartaRepositorio cartaRepositorio,
+			IDeckRepositorio deckRepositorio) {
+		var nome = "Blue Crocodile Control (OP-01)";
+		var existente = deckRepositorio.buscarPorNome(nome);
+		if (existente.isPresent()) {
+			return existente.orElseThrow().getIdentificador().orElseThrow().toString();
+		}
+		var lider = garantirCarta(cartaRepositorio, "OP01-062", "Crocodile", TipoCarta.LIDER, RaridadeCarta.L,
+				List.of(CorCarta.AZUL, CorCarta.ROXO), "OP-01");
+		var composicao = List.of(
+				itemComCarta(cartaRepositorio, "OP01-067", "Crocodile", TipoCarta.PERSONAGEM, RaridadeCarta.SR,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-070", "Dracule Mihawk", TipoCarta.PERSONAGEM, RaridadeCarta.SR,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-073", "Donquixote Doflamingo", TipoCarta.PERSONAGEM,
+						RaridadeCarta.R, List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-077", "Perona", TipoCarta.PERSONAGEM, RaridadeCarta.UC,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-078", "Boa Hancock", TipoCarta.PERSONAGEM, RaridadeCarta.SR,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-079", "Ms. All Sunday", TipoCarta.PERSONAGEM, RaridadeCarta.R,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-064", "Alvida", TipoCarta.PERSONAGEM, RaridadeCarta.UC,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-074", "Bartholomew Kuma", TipoCarta.PERSONAGEM, RaridadeCarta.R,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-075", "Pacifista", TipoCarta.PERSONAGEM, RaridadeCarta.C,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-086", "Overheat", TipoCarta.EVENTO, RaridadeCarta.R,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-088", "Desert Spada", TipoCarta.EVENTO, RaridadeCarta.UC,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-087", "Officer Agents", TipoCarta.EVENTO, RaridadeCarta.C,
+						List.of(CorCarta.AZUL), "OP-01", 4),
+				itemComCarta(cartaRepositorio, "OP01-090", "Baroque Works", TipoCarta.EVENTO, RaridadeCarta.C,
+						List.of(CorCarta.AZUL), "OP-01", 2));
+		return deckRepositorio.incluir(new Deck(Optional.empty(), nome, Optional.of(lider), composicao,
+				Deck.TOTAL_CARTAS_DON)).getIdentificador().orElseThrow().toString();
+	}
+
+	private static String garantirDeckYamatoInativo(ICartaRepositorio cartaRepositorio,
+			IDeckRepositorio deckRepositorio) {
+		var nome = "Yamato Wano (Inativo) (ST-09)";
+		var existente = deckRepositorio.buscarPorNome(nome);
+		if (existente.isPresent()) {
+			return existente.orElseThrow().getIdentificador().orElseThrow().toString();
+		}
+		var lider = garantirCarta(cartaRepositorio, "ST09-001", "Yamato", TipoCarta.LIDER, RaridadeCarta.L,
+				List.of(CorCarta.AMARELO), "ST-09");
+		var personagens = List.of("Uzuki Tempura", "Oden", "Kikunojo", "Kozuki Momonosuke", "Shinobu", "Shimotsuki",
+				"Portgas.D.Ace", "Marco", "Monkey.D.Luffy", "Yamato", "Fugetsu Omusubi", "Narikabura Arrow",
+				"Thunder Bagua");
+		var composicao = new ArrayList<ItemComposicaoDeck>();
+		for (int i = 0; i < personagens.size(); i++) {
+			var codigo = garantirCarta(cartaRepositorio, "ST09-%03d".formatted(i + 2), personagens.get(i),
+					i >= 11 ? TipoCarta.EVENTO : TipoCarta.PERSONAGEM, RaridadeCarta.C, List.of(CorCarta.AMARELO),
+					"ST-09");
+			composicao.add(new ItemComposicaoDeck(codigo, i == personagens.size() - 1 ? 2 : 4));
+		}
+		return deckRepositorio.incluir(new Deck(Optional.empty(), nome, Optional.of(lider), composicao,
+				Deck.TOTAL_CARTAS_DON)).getIdentificador().orElseThrow().toString();
+	}
+
+	private static void garantirProdutoDeckOculto(IProdutoRepositorio produtoRepositorio, String deckId) {
+		var sku = new Sku("PRD-DECK-ST09-INATIVO");
+		if (produtoRepositorio.buscarPorSku(sku).isPresent()) {
+			return;
+		}
+		produtoRepositorio.incluir(Produto.cadastrar(sku, "Starter Deck Yamato (ST-09)", Optional.empty(),
+				CategoriaProduto.DECK, Optional.empty(), new ColecaoIdentificador("ST-09"), Optional.empty(),
+				Optional.of(new com.cesar.tgchub.tcghub.dominio.adm.deck.DeckIdentificador(deckId)),
+				new BigDecimal("120.00"), new BigDecimal("80.00"), 0, Visibilidade.OCULTO,
+				new UsuarioIdentificador("a"), Instant.now()));
+	}
+
+	private static ItemComposicaoDeck itemComCarta(ICartaRepositorio cartaRepositorio, String codigo, String nome,
+			TipoCarta tipo, RaridadeCarta raridade, List<CorCarta> cores, String colecao, int quantidade) {
+		return new ItemComposicaoDeck(garantirCarta(cartaRepositorio, codigo, nome, tipo, raridade, cores, colecao),
+				quantidade);
+	}
+
+	private static CodigoCarta garantirCarta(ICartaRepositorio cartaRepositorio, String codigo, String nome,
+			TipoCarta tipo, RaridadeCarta raridade, List<CorCarta> cores, String colecao) {
+		var codigoCarta = new CodigoCarta(codigo);
+		if (!cartaRepositorio.existePorIdentificador(codigoCarta)) {
+			cartaRepositorio.incluir(new Carta(codigoCarta, nome, tipo, raridade, cores,
+					new ColecaoIdentificador(colecao), Optional.empty()));
+		}
+		return codigoCarta;
+	}
+
+	private static void migrarESemearDecksFavoritos(IDeckFavoritoRepositorio deckFavoritoRepositorio, String usuario,
+			Map<String, String> mapaLegado, List<String> decksIniciais) {
 		var usuarioId = new UsuarioIdentificador(usuario);
-		if (deckFavoritoRepositorio.contarPorUsuario(usuarioId) == 0) {
-			for (int i = 0; i < decks.size(); i++) {
+		var existentes = deckFavoritoRepositorio.listarPorUsuario(usuarioId);
+		if (existentes.isEmpty()) {
+			for (int i = 0; i < decksIniciais.size(); i++) {
 				deckFavoritoRepositorio.incluir(new DeckFavorito(Optional.empty(), usuarioId,
-						new DeckIdentificador(decks.get(i)), i + 1, Instant.now()));
+						new DeckIdentificador(decksIniciais.get(i)), i + 1, Instant.now()));
+			}
+			return;
+		}
+		for (var favorito : existentes) {
+			var novoId = mapaLegado.get(favorito.getDeck().toString());
+			if (novoId != null) {
+				deckFavoritoRepositorio.excluir(favorito.getIdentificador().orElseThrow());
+				var alvo = new DeckIdentificador(novoId);
+				if (!deckFavoritoRepositorio.existePorUsuarioEDeck(usuarioId, alvo)) {
+					deckFavoritoRepositorio.incluir(new DeckFavorito(Optional.empty(), usuarioId, alvo,
+							favorito.getOrdem(), favorito.getAdicionadoEm()));
+				}
 			}
 		}
 	}

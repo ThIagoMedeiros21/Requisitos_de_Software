@@ -82,12 +82,38 @@ public class DeckFavoritoControlador {
 				.map(fav -> fav.getDeck().toString()).collect(Collectors.toSet());
 
 		return deckFavoritoServico.pesquisarDecksDisponiveis(filtroTermo).stream()
-				.filter(deck -> filtroCor.isEmpty() || deck.getCor().toLowerCase(Locale.ROOT).contains(filtroCor))
+				.filter(deck -> correspondeCor(deck.getCor(), filtroCor))
 				.map(deck -> new DeckCatalogoResumoRecurso(deck.getDeck().toString(), deck.getNomeDeck(),
 						deck.getLider(), deck.getLiderCodigo(), deck.getLiderImagem(), deck.getCor(), deck.isAtivo(),
 						deck.contarCartasMainDeck(), deck.calcularCustoEstimadoMercado(),
 						favoritosUsuario.contains(deck.getDeck().toString())))
 				.toList();
+	}
+
+	private static final Map<String, List<String>> ALIASES_COR = Map.ofEntries(
+			Map.entry("vermelho", List.of("vermelho", "red")),
+			Map.entry("red", List.of("vermelho", "red")),
+			Map.entry("verde", List.of("verde", "green")),
+			Map.entry("green", List.of("verde", "green")),
+			Map.entry("azul", List.of("azul", "blue")),
+			Map.entry("blue", List.of("azul", "blue")),
+			Map.entry("roxo", List.of("roxo", "purple")),
+			Map.entry("purple", List.of("roxo", "purple")),
+			Map.entry("preto", List.of("preto", "black")),
+			Map.entry("black", List.of("preto", "black")),
+			Map.entry("amarelo", List.of("amarelo", "yellow")),
+			Map.entry("yellow", List.of("amarelo", "yellow")));
+
+	private static boolean correspondeCor(String corDeck, String filtroCor) {
+		if (filtroCor.isEmpty()) {
+			return true;
+		}
+		var corNormalizada = corDeck.toLowerCase(Locale.ROOT);
+		if (corNormalizada.contains(filtroCor)) {
+			return true;
+		}
+		var aliases = ALIASES_COR.get(filtroCor);
+		return aliases != null && aliases.stream().anyMatch(corNormalizada::contains);
 	}
 
 	@GetMapping("{deckId}/composicao")

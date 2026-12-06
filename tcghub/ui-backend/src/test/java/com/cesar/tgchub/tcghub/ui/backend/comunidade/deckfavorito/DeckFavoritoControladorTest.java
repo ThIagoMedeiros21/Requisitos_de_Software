@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
+import com.cesar.tgchub.tcghub.dominio.adm.deck.spi.IDeckRepositorio;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.spi.IPerfilComunitarioRepositorio;
 
 @SpringBootTest
@@ -28,11 +29,18 @@ class DeckFavoritoControladorTest {
 	@Autowired
 	private IPerfilComunitarioRepositorio perfilRepositorio;
 
+	@Autowired
+	private IDeckRepositorio deckRepositorio;
+
 	private MockMvc mockMvc;
 
 	@BeforeEach
 	void configurar() {
 		mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+	}
+
+	private String idDeckPorNome(String nome) {
+		return deckRepositorio.buscarPorNome(nome).orElseThrow().getIdentificador().orElseThrow().toString();
 	}
 
 	@Test
@@ -49,34 +57,41 @@ class DeckFavoritoControladorTest {
 
 	@Test
 	void listaCatalogoEComposicaoBandaiDosDecksFavoritos() throws Exception {
+		var idSt01 = idDeckPorNome("Starter Deck Straw Hat Crew (ST-01)");
+		var idZoro = idDeckPorNome("Red Zoro Rush (OP-01)");
+
 		mockMvc.perform(get("/backend/comunidade/deck-favorito/pesquisa").with(httpBasic("lucas", "lucas")))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.total").value(2))
 				.andExpect(jsonPath("$.limite").value(4))
 				.andExpect(jsonPath("$.decksFavoritosVisiveis").value(true))
 				.andExpect(jsonPath("$.ehProprietario").value(true))
-				.andExpect(jsonPath("$.decks[0].deckId").value("ST01"))
+				.andExpect(jsonPath("$.decks[0].deckId").value(idSt01))
 				.andExpect(jsonPath("$.decks[0].liderCodigo").value("ST01-001"))
 				.andExpect(jsonPath("$.decks[0].totalCartasMainDeck").value(50))
-				.andExpect(jsonPath("$.decks[1].deckId").value("OP01-ZORO"));
+				.andExpect(jsonPath("$.decks[1].deckId").value(idZoro));
 
+		// Filtro por cor aceita tanto inglês quanto português
 		mockMvc.perform(get("/backend/comunidade/deck-favorito/catalogo?cor=Purple").with(httpBasic("lucas", "lucas")))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$.length()").value(3))
 				.andExpect(jsonPath("$[0].jaFavoritado").value(false));
 
-		mockMvc.perform(get("/backend/comunidade/deck-favorito/ST01/composicao").with(httpBasic("lucas", "lucas")))
+		mockMvc.perform(get("/backend/comunidade/deck-favorito/catalogo?cor=Roxo").with(httpBasic("lucas", "lucas")))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.deckId").value("ST01"))
+				.andExpect(jsonPath("$.length()").value(3));
+
+		mockMvc.perform(get("/backend/comunidade/deck-favorito/{deckId}/composicao", idSt01)
+						.with(httpBasic("lucas", "lucas")))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.deckId").value(idSt01))
 				.andExpect(jsonPath("$.liderCodigo").value("ST01-001"))
 				.andExpect(jsonPath("$.liderImagem").value("https://optcgapi.com/media/static/Card_Images/ST01-001.jpg"))
 				.andExpect(jsonPath("$.totalCartasMainDeck").value(50))
 				.andExpect(jsonPath("$.totalCartasComLider").value(51))
 				.andExpect(jsonPath("$.conformidadeBandai").value(true))
 				.andExpect(jsonPath("$.totaisPorTipo.Leader").value(1))
-				.andExpect(jsonPath("$.totaisPorTipo.Character").value(40))
-				.andExpect(jsonPath("$.totaisPorTipo.Event").value(8))
-				.andExpect(jsonPath("$.totaisPorTipo.Stage").value(2))
+				.andExpect(jsonPath("$.totaisPorTipo.Character").value(50))
 				.andExpect(jsonPath("$.decklistBandai").isNotEmpty())
 				.andExpect(jsonPath("$.itens[0].card_set_id").value("ST01-001"))
 				.andExpect(jsonPath("$.itens[0].card_image")
@@ -85,11 +100,18 @@ class DeckFavoritoControladorTest {
 
 	@Test
 	void aplicaRegrasDeLimiteDuplicidadeInativoEVisibilidadeNoPerfilPublico() throws Exception {
+		var idSt01 = idDeckPorNome("Starter Deck Straw Hat Crew (ST-01)");
+		var idSt10 = idDeckPorNome("The Three Captains (ST-10)");
+		var idSt04 = idDeckPorNome("Animal Kingdom Pirates (ST-04)");
+		var idZoro = idDeckPorNome("Red Zoro Rush (OP-01)");
+		var idCroc = idDeckPorNome("Blue Crocodile Control (OP-01)");
+		var idInativo = idDeckPorNome("Yamato Wano (Inativo) (ST-09)");
+
 		var perfilRicardoId = perfilRepositorio.buscarPorUsuario(new UsuarioIdentificador("ricardo"))
 				.getIdentificador().orElseThrow().toString();
 
 		// Adicionar 4 decks para ricardo
-		for (var deckId : new String[] { "ST01", "ST10", "ST04", "OP01-ZORO" }) {
+		for (var deckId : new String[] { idSt01, idSt10, idSt04, idZoro }) {
 			mockMvc.perform(post("/backend/comunidade/deck-favorito/incluir")
 							.with(httpBasic("ricardo", "ricardo")).with(csrf())
 							.contentType(MediaType.APPLICATION_JSON)
@@ -102,33 +124,33 @@ class DeckFavoritoControladorTest {
 		mockMvc.perform(post("/backend/comunidade/deck-favorito/incluir")
 						.with(httpBasic("ricardo", "ricardo")).with(csrf())
 						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"deckId\":\"ST01\"}"))
+						.content("{\"deckId\":\"" + idSt01 + "\"}"))
 				.andExpect(status().isConflict());
 
 		// 5o deck excede limite -> 422 / 400 (IllegalStateException)
 		mockMvc.perform(post("/backend/comunidade/deck-favorito/incluir")
 						.with(httpBasic("ricardo", "ricardo")).with(csrf())
 						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"deckId\":\"OP01-CROC\"}"))
+						.content("{\"deckId\":\"" + idCroc + "\"}"))
 				.andExpect(status().is4xxClientError());
 
 		// Remover um deck para testar inativo e inexistente
-		mockMvc.perform(post("/backend/comunidade/deck-favorito/OP01-ZORO/excluir")
+		mockMvc.perform(post("/backend/comunidade/deck-favorito/{deckId}/excluir", idZoro)
 						.with(httpBasic("ricardo", "ricardo")).with(csrf()))
 				.andExpect(status().isOk());
 
-		// Deck inativo -> 4xx
+		// Deck inativo (Produto Visibilidade.OCULTO no catálogo adm) -> 4xx
 		mockMvc.perform(post("/backend/comunidade/deck-favorito/incluir")
 						.with(httpBasic("ricardo", "ricardo")).with(csrf())
 						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"deckId\":\"ST09-INATIVO\"}"))
+						.content("{\"deckId\":\"" + idInativo + "\"}"))
 				.andExpect(status().is4xxClientError());
 
 		// Deck inexistente -> 404
 		mockMvc.perform(post("/backend/comunidade/deck-favorito/incluir")
 						.with(httpBasic("ricardo", "ricardo")).with(csrf())
 						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"deckId\":\"DECK-NAO-EXISTE\"}"))
+						.content("{\"deckId\":\"999999\"}"))
 				.andExpect(status().isNotFound());
 
 		// Ocultar no perfil público
@@ -146,7 +168,7 @@ class DeckFavoritoControladorTest {
 				.andExpect(jsonPath("$.decks").isEmpty());
 
 		// Visitante tentando abrir composição do perfil oculto -> 403
-		mockMvc.perform(get("/backend/comunidade/deck-favorito/ST01/composicao?perfilId={id}", perfilRicardoId)
+		mockMvc.perform(get("/backend/comunidade/deck-favorito/{deckId}/composicao?perfilId={id}", idSt01, perfilRicardoId)
 						.with(httpBasic("lucas", "lucas")))
 				.andExpect(status().isForbidden());
 
