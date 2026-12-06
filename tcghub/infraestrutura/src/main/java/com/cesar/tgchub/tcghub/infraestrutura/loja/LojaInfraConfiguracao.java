@@ -2,10 +2,12 @@ package com.cesar.tgchub.tcghub.infraestrutura.loja;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.ConversaoAvisoServico;
 import com.cesar.tgchub.tcghub.dominio.adm.pedido.EncerramentoFinanceiroPedidoServico;
 import com.cesar.tgchub.tcghub.dominio.adm.pedido.PedidoAdmServico;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.MovimentacaoEstoqueServico;
@@ -99,11 +101,13 @@ public class LojaInfraConfiguracao {
 		return new EstoqueCatalogoPedidoObserver(pedidoRepositorio, movimentacaoEstoqueServico);
 	}
 
-	/** Ponte da Gestão de pedidos (T2, Thiago): espelha o pedido da loja no ambiente administrativo. */
+	/** Ponte da Gestão de pedidos (T2, Thiago): espelha o pedido da loja no ambiente administrativo e avisa a conversão do Avise-me (T4). */
 	@Bean
 	PedidoAdmPedidoObserver pedidoAdmPedidoObserver(IPedidoRepositorio pedidoRepositorio,
-			PedidoAdmServico pedidoAdmServico, EncerramentoFinanceiroPedidoServico encerramentoServico) {
-		return new PedidoAdmPedidoObserver(pedidoRepositorio, pedidoAdmServico, encerramentoServico);
+			PedidoAdmServico pedidoAdmServico, EncerramentoFinanceiroPedidoServico encerramentoServico,
+			ConversaoAvisoServico conversaoAvisoServico) {
+		return new PedidoAdmPedidoObserver(pedidoRepositorio, pedidoAdmServico, encerramentoServico,
+				Optional.of(conversaoAvisoServico));
 	}
 
 	/**

@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.ToIntFunction;
 
 import com.cesar.tgchub.tcghub.dominio.adm.carta.Carta;
 import com.cesar.tgchub.tcghub.dominio.adm.carta.CodigoCarta;
@@ -29,6 +30,7 @@ import com.cesar.tgchub.tcghub.dominio.loja.estoque.spi.IDisponibilidadeProdutoR
  * estoque e visibilidade, e esta classe leva esse estado para a vitrine da loja
  * (PRD_PRODUTO e EST_DISPONIBILIDADE_PRODUTO) pelos repositórios da loja. O
  * vínculo entre os dois catálogos é o SKU, que é o código do produto na loja.
+ * As unidades presas em reservas do Avise-me (F005 RN003) não vão para a loja.
  */
 public class VitrineLojaSincronizacaoInfra implements IVitrineLojaSincronizacao {
 	private static final Map<CategoriaProduto, Integer> PESO_PADRAO_GRAMAS = Map.of(CategoriaProduto.CARTA_AVULSA, 10,
@@ -41,10 +43,19 @@ public class VitrineLojaSincronizacaoInfra implements IVitrineLojaSincronizacao 
 	private final IDisponibilidadeProdutoRepositorio disponibilidadeRepositorio;
 	private final ICartaRepositorio cartaRepositorio;
 	private final IDeckRepositorio deckRepositorio;
+	private final ToIntFunction<Sku> reservasAviseMe;
 
 	public VitrineLojaSincronizacaoInfra(IProdutoLojaRepositorio produtoLojaRepositorio,
 			IDisponibilidadeProdutoRepositorio disponibilidadeRepositorio, ICartaRepositorio cartaRepositorio,
 			IDeckRepositorio deckRepositorio) {
+		this(produtoLojaRepositorio, disponibilidadeRepositorio, cartaRepositorio, deckRepositorio, sku -> 0);
+	}
+
+	/** {@code reservasAviseMe}: unidades do SKU reservadas agora para clientes avisados (Avise-me). */
+	public VitrineLojaSincronizacaoInfra(IProdutoLojaRepositorio produtoLojaRepositorio,
+			IDisponibilidadeProdutoRepositorio disponibilidadeRepositorio, ICartaRepositorio cartaRepositorio,
+			IDeckRepositorio deckRepositorio, ToIntFunction<Sku> reservasAviseMe) {
+		this.reservasAviseMe = Objects.requireNonNull(reservasAviseMe);
 		this.produtoLojaRepositorio = Objects.requireNonNull(produtoLojaRepositorio);
 		this.disponibilidadeRepositorio = Objects.requireNonNull(disponibilidadeRepositorio);
 		this.cartaRepositorio = Objects.requireNonNull(cartaRepositorio);
@@ -79,12 +90,14 @@ public class VitrineLojaSincronizacaoInfra implements IVitrineLojaSincronizacao 
 		} else {
 			produtoLojaRepositorio.incluir(vitrine);
 		}
-		sincronizarEstoque(identificador, produto.getEstoque());
+		var livre = Math.max(0, produto.getEstoque() - reservasAviseMe.applyAsInt(produto.getSku()));
+		sincronizarEstoque(identificador, livre);
 	}
 
 	/**
-	 * O total da loja passa a ser o estoque do catálogo. Reservas ativas de
-	 * checkout continuam valendo; o total nunca fica abaixo delas.
+	 * O total da loja passa a ser o estoque livre do catálogo (sem as reservas do
+	 * Avise-me). Reservas ativas de checkout continuam valendo; o total nunca fica
+	 * abaixo delas.
 	 */
 	private void sincronizarEstoque(ProdutoIdentificador identificador, int estoque) {
 		if (!disponibilidadeRepositorio.existePorProduto(identificador)) {

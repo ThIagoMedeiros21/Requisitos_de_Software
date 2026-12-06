@@ -1,8 +1,11 @@
 package com.cesar.tgchub.tcghub.infraestrutura.adm.catalogo;
 
+import java.time.Clock;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.INotificacaoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.carta.spi.ICartaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.deck.spi.IDeckRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IEventoCatalogoRegistro;
@@ -27,8 +30,8 @@ public class CatalogoInfraConfiguracao {
 	@Bean
 	IVitrineLojaSincronizacao vitrineLojaSincronizacao(IProdutoLojaRepositorio produtoLojaRepositorio,
 			IDisponibilidadeProdutoRepositorio disponibilidadeRepositorio, ICartaRepositorio cartaRepositorio,
-			IDeckRepositorio deckRepositorio) {
+			IDeckRepositorio deckRepositorio, INotificacaoRepositorio notificacaoRepositorio, Clock relogio) {
 		return new VitrineLojaSincronizacaoInfra(produtoLojaRepositorio, disponibilidadeRepositorio, cartaRepositorio,
-				deckRepositorio);
+				deckRepositorio, sku -> notificacaoRepositorio.contarReservasVigentes(sku, relogio.instant()));
 	}
 }
