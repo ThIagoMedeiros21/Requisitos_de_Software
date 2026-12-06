@@ -55,6 +55,44 @@ export const rotas = [
             path: 'abertura/pesquisa',
             element: <Navigate to="/adm/aberturas" replace />,
           },
+          {
+            path: 'catalogo',
+            lazy: async () => ({
+              Component: (await import('../features/adm/catalog/pages/AdminCatalogPage'))
+                .AdminCatalogPage,
+            }),
+          },
+          {
+            path: 'pedidos',
+            lazy: async () => ({
+              Component: (await import('../features/adm/orders/pages/AdminOrdersPage')).AdminOrdersPage,
+            }),
+          },
+          {
+            path: 'pedidos/:numero',
+            lazy: async () => ({
+              Component: (await import('../features/adm/orders/pages/AdminOrderDetailPage'))
+                .AdminOrderDetailPage,
+            }),
+          },
+          {
+            path: 'dashboard',
+            lazy: async () => ({
+              Component: (await import('../features/adm/dashboard/pages/AdminDashboardPage')).AdminDashboardPage,
+            }),
+          },
+          {
+            path: 'dashboard/snapshots',
+            lazy: async () => ({
+              Component: (await import('../features/adm/dashboard/pages/AdminSnapshotsPage')).AdminSnapshotsPage,
+            }),
+          },
+          {
+            path: 'avise-me',
+            lazy: async () => ({
+              Component: (await import('../features/adm/aviseme/pages/AdminAviseMePage')).AdminAviseMePage,
+            }),
+          },
         ],
       },
     ],
@@ -209,6 +247,12 @@ export const rotas = [
               ]);
               return { Component: MyWishlistPage, loader: carregarMinhaWishlist };
             },
+          },
+          {
+            path: 'notificacoes',
+            lazy: async () => ({
+              Component: (await import('../features/aviseme/pages/NotificationsPage')).NotificationsPage,
+            }),
           },
 
           {

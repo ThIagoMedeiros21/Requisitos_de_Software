@@ -19,6 +19,11 @@ import com.cesar.tgchub.tcghub.dominio.IUsuarioContaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.UsuarioConta;
 import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaServico;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.AviseMeServico;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.ReposicaoAvisoServico;
+import com.cesar.tgchub.tcghub.dominio.adm.dashboard.DashboardVendasServico;
+import com.cesar.tgchub.tcghub.dominio.adm.pedido.PedidoAdmServico;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.ProdutoServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.amizade.AmizadeServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoServico;
@@ -65,6 +70,11 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final PreferenciasUsuarioServico preferenciasUsuarioServico;
 	private final RecomendacaoServico recomendacaoServico;
 	private final WishlistServico wishlistServico;
+	private final ProdutoServico produtoServico;
+	private final PedidoAdmServico pedidoAdmServico;
+	private final DashboardVendasServico dashboardVendasServico;
+	private final AviseMeServico aviseMeServico;
+	private final ReposicaoAvisoServico reposicaoAvisoServico;
 	private final IUsuarioContaRepositorio contaRepositorio;
 	private final IPerfilComunitarioRepositorio perfilRepositorio;
 	private final PasswordEncoder codificadorSenha;
@@ -78,7 +88,10 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			EnderecoClienteServico enderecoClienteServico, CompraServico compraServico,
 			PreferenciasUsuarioServico preferenciasUsuarioServico, RecomendacaoServico recomendacaoServico,
 			WishlistServico wishlistServico, IUsuarioContaRepositorio contaRepositorio,
-			IPerfilComunitarioRepositorio perfilRepositorio, PasswordEncoder codificadorSenha) {
+			IPerfilComunitarioRepositorio perfilRepositorio, PasswordEncoder codificadorSenha,
+			ProdutoServico produtoServico, PedidoAdmServico pedidoAdmServico,
+			DashboardVendasServico dashboardVendasServico, AviseMeServico aviseMeServico,
+			ReposicaoAvisoServico reposicaoAvisoServico) {
 		super(segurancaServico);
 		this.perfilComunitarioServico = Objects.requireNonNull(perfilComunitarioServico);
 		this.amizadeServico = Objects.requireNonNull(amizadeServico);
@@ -98,6 +111,11 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.contaRepositorio = Objects.requireNonNull(contaRepositorio);
 		this.perfilRepositorio = Objects.requireNonNull(perfilRepositorio);
 		this.codificadorSenha = Objects.requireNonNull(codificadorSenha);
+		this.produtoServico = Objects.requireNonNull(produtoServico);
+		this.pedidoAdmServico = Objects.requireNonNull(pedidoAdmServico);
+		this.dashboardVendasServico = Objects.requireNonNull(dashboardVendasServico);
+		this.aviseMeServico = Objects.requireNonNull(aviseMeServico);
+		this.reposicaoAvisoServico = Objects.requireNonNull(reposicaoAvisoServico);
 	}
 
 	@Override
@@ -117,9 +135,13 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		var preferenciasUsuario = preferenciasUsuarioServico.criarAutorizacoes(Optional.empty());
 		var recomendacao = recomendacaoServico.criarAutorizacoes();
 		var wishlist = wishlistServico.criarAutorizacoes(Optional.empty());
+		var catalogoAdm = produtoServico.criarAutorizacoes(Optional.empty());
+		var pedidoAdm = pedidoAdmServico.criarAutorizacoes(Optional.empty());
 		return new AutenticacaoRecurso(segurancaServico.getUsuario(), perfilComunitario, amizade, deckFavorito,
 				abertura, aberturaPreferida, avaliacaoProduto, colecaoPessoal, produtoLoja, disponibilidadeProduto,
-				carrinho, enderecoCliente, pedido, preferenciasUsuario, recomendacao, wishlist);
+				carrinho, enderecoCliente, pedido, preferenciasUsuario, recomendacao, wishlist, catalogoAdm,
+				pedidoAdm, dashboardVendasServico.criarAutorizacoes(), aviseMeServico.criarAutorizacoes(),
+				reposicaoAvisoServico.criarAutorizacoes());
 	}
 
 	@PostMapping("cadastro")

@@ -2,10 +2,15 @@ package com.cesar.tgchub.tcghub.infraestrutura.loja;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.ConversaoAvisoServico;
+import com.cesar.tgchub.tcghub.dominio.adm.pedido.EncerramentoFinanceiroPedidoServico;
+import com.cesar.tgchub.tcghub.dominio.adm.pedido.PedidoAdmServico;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.MovimentacaoEstoqueServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.CompraVerificadaServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.spi.ICompraVerificadaRepositorio;
@@ -27,6 +32,8 @@ import com.cesar.tgchub.tcghub.dominio.loja.wishlist.PresenteServico;
 import com.cesar.tgchub.tcghub.dominio.loja.wishlist.WishlistAlertaObserver;
 import com.cesar.tgchub.tcghub.dominio.loja.wishlist.spi.IWishlistRepositorio;
 import com.cesar.tgchub.tcghub.infraestrutura.loja.compra.CompraVerificadaPedidoObserver;
+import com.cesar.tgchub.tcghub.infraestrutura.loja.compra.EstoqueCatalogoPedidoObserver;
+import com.cesar.tgchub.tcghub.infraestrutura.loja.compra.PedidoAdmPedidoObserver;
 
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
@@ -89,10 +96,33 @@ public class LojaInfraConfiguracao {
 	}
 
 	@Bean
+	EstoqueCatalogoPedidoObserver estoqueCatalogoPedidoObserver(IPedidoRepositorio pedidoRepositorio,
+			MovimentacaoEstoqueServico movimentacaoEstoqueServico) {
+		return new EstoqueCatalogoPedidoObserver(pedidoRepositorio, movimentacaoEstoqueServico);
+	}
+
+	/** Ponte da Gestão de pedidos (T2, Thiago): espelha o pedido da loja no ambiente administrativo e avisa a conversão do Avise-me (T4). */
+	@Bean
+	PedidoAdmPedidoObserver pedidoAdmPedidoObserver(IPedidoRepositorio pedidoRepositorio,
+			PedidoAdmServico pedidoAdmServico, EncerramentoFinanceiroPedidoServico encerramentoServico,
+			ConversaoAvisoServico conversaoAvisoServico) {
+		return new PedidoAdmPedidoObserver(pedidoRepositorio, pedidoAdmServico, encerramentoServico,
+				Optional.of(conversaoAvisoServico));
+	}
+
+	/**
+	 * As pontes do adm (T1 e T2) ficam por último: dependem da reserva já
+	 * efetivada. A do catálogo vem antes da de pedidos para que a venda já tenha
+	 * baixado o estoque quando o pedido administrativo for atualizado.
+	 */
+	@Bean
 	PedidoEventoObserver pedidoEventoObserver(DisponibilidadeEstoqueObserver disponibilidadeEstoqueObserver,
 			CompraVerificadaPedidoObserver compraVerificadaPedidoObserver,
-			RecomendacaoPerfilObserver recomendacaoPerfilObserver, WishlistAlertaObserver wishlistAlertaObserver) {
+			RecomendacaoPerfilObserver recomendacaoPerfilObserver, WishlistAlertaObserver wishlistAlertaObserver,
+			EstoqueCatalogoPedidoObserver estoqueCatalogoPedidoObserver,
+			PedidoAdmPedidoObserver pedidoAdmPedidoObserver) {
 		return new PedidoEventoObserver(List.of(disponibilidadeEstoqueObserver, compraVerificadaPedidoObserver,
-				recomendacaoPerfilObserver, wishlistAlertaObserver));
+				recomendacaoPerfilObserver, wishlistAlertaObserver, estoqueCatalogoPedidoObserver,
+				pedidoAdmPedidoObserver));
 	}
 }

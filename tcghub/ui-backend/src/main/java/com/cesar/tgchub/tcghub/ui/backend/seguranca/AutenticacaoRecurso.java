@@ -3,6 +3,11 @@ package com.cesar.tgchub.tcghub.ui.backend.seguranca;
 import java.util.Objects;
 
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.AviseMeAdmAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.AviseMeAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.adm.dashboard.DashboardAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.adm.pedido.PedidoAdmAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.ProdutoAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.aberturapreferida.AberturaPreferidaAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.amizade.AmizadeAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProdutoAutorizacoes;
@@ -36,6 +41,11 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final PreferenciasUsuarioAutorizacoes preferenciasUsuario;
 	private final RecomendacaoAutorizacoes recomendacao;
 	private final WishlistAutorizacoes wishlist;
+	private final ProdutoAutorizacoes catalogoAdm;
+	private final PedidoAdmAutorizacoes pedidoAdm;
+	private final DashboardAutorizacoes dashboardAdm;
+	private final AviseMeAutorizacoes aviseMe;
+	private final AviseMeAdmAutorizacoes aviseMeAdm;
 
 	public AutenticacaoRecurso(String usuario, PerfilComunitarioAutorizacoes perfilComunitario,
 			AmizadeAutorizacoes amizade, DeckFavoritoAutorizacoes deckFavorito, AberturaAutorizacoes abertura,
@@ -44,7 +54,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			DisponibilidadeProdutoAutorizacoes disponibilidadeProduto, CarrinhoAutorizacoes carrinho,
 			EnderecoClienteAutorizacoes enderecoCliente, PedidoAutorizacoes pedido,
 			PreferenciasUsuarioAutorizacoes preferenciasUsuario, RecomendacaoAutorizacoes recomendacao,
-			WishlistAutorizacoes wishlist) {
+			WishlistAutorizacoes wishlist, ProdutoAutorizacoes catalogoAdm, PedidoAdmAutorizacoes pedidoAdm,
+			DashboardAutorizacoes dashboardAdm, AviseMeAutorizacoes aviseMe, AviseMeAdmAutorizacoes aviseMeAdm) {
 		super(usuario);
 		this.perfilComunitario = Objects.requireNonNull(perfilComunitario);
 		this.amizade = Objects.requireNonNull(amizade);
@@ -61,6 +72,11 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.preferenciasUsuario = Objects.requireNonNull(preferenciasUsuario);
 		this.recomendacao = Objects.requireNonNull(recomendacao);
 		this.wishlist = Objects.requireNonNull(wishlist);
+		this.catalogoAdm = Objects.requireNonNull(catalogoAdm);
+		this.pedidoAdm = Objects.requireNonNull(pedidoAdm);
+		this.dashboardAdm = Objects.requireNonNull(dashboardAdm);
+		this.aviseMe = Objects.requireNonNull(aviseMe);
+		this.aviseMeAdm = Objects.requireNonNull(aviseMeAdm);
 	}
 
 	public PerfilComunitarioAutorizacoes getPerfilComunitario() {
@@ -121,5 +137,29 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public WishlistAutorizacoes getWishlist() {
 		return wishlist;
+	}
+
+	/** Gestão do Catálogo (T1): flags incluir, buscar, alterar, excluir, esgotar e repor. */
+	public ProdutoAutorizacoes getCatalogoAdm() {
+		return catalogoAdm;
+	}
+
+	/** Gestão de pedidos (T2): flags buscar, alterar, despachar, entregar e encerrar. */
+	public PedidoAdmAutorizacoes getPedidoAdm() {
+		return pedidoAdm;
+	}
+
+	public DashboardAutorizacoes getDashboardAdm() {
+		return dashboardAdm;
+	}
+
+	/** Avise-me (T4), cliente: flag inscrever. */
+	public AviseMeAutorizacoes getAviseMe() {
+		return aviseMe;
+	}
+
+	/** Avise-me (T4), administrador: flag buscar. */
+	public AviseMeAdmAutorizacoes getAviseMeAdm() {
+		return aviseMeAdm;
 	}
 }

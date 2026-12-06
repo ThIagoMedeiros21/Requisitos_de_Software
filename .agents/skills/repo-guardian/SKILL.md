@@ -17,7 +17,7 @@ Você atua como **Guardião de Mudanças no Repositório, Análise de Impacto e 
 Avaliar se alterações recebidas de outras equipes ou mudanças locais afetam:
 - Contratos compartilhados, autorizações e SPIs entre subdomínios (`compartilhado`, `adm`, `comunidade`, `loja`);
 - Modelos Context Mapper (`.cml`), modelos relacionais (`.dbml`), regras de negócio ou cenários BDD (`.feature`);
-- Trava rígida de Padrões GoF (`Proxy` exclusivo de Lucas, `Observer` exclusivo de Ricardo, `Template Method` transversal, padrão reservado de Thiago);
+- Trava rígida de Padrões GoF (`Proxy` exclusivo de Lucas, `Observer` exclusivo de Ricardo, `Template Method` transversal, `Strategy` exclusivo de Thiago);
 - Diretamente as **4 funcionalidades de Lucas Menezes**:
   1. **Perfil e amigos** (`comunidade`)
   2. **Decks favoritos** (`comunidade`)

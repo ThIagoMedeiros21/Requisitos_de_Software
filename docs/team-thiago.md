@@ -13,7 +13,7 @@ Todas as funcionalidades devem ser **completas** (escrita, validações, regras 
 
 | Ordem Sugerida | Etapa | Funcionalidade | Subdomínio | Agregados `.cml` já Modelados ([adm/projeto.cml](../tcghub/docs/adm/projeto.cml)) | Arquivo `.feature` & StepDefinitions | Cenários BDD |
 | :---: | :---: | :--- | :---: | :--- | :--- | :---: |
-| **1** | **T1** | **Gestão do catálogo** | `adm` | `Admin`, `Colecao`, `Carta`, `Deck`, `Produto` | [gestao-do-catalogo.feature](../tcghub/dominio-adm/src/test/resources/features/gestao-do-catalogo.feature) / `GestaoDoCatalogoStepDefinitions.java` | **30** |
+| **1** | **T1** | **Gestão do catálogo** | `adm` | `Admin`, `Colecao`, `Carta`, `Deck`, `Produto` | [gestao-do-catalogo.feature](../tcghub/dominio-adm/src/test/resources/features/gestao-do-catalogo.feature) / `GestaoDoCatalogoStepDefinitions.java` | **32** |
 | **2** | **T2** | **Gestão de pedidos** | `adm` | `PedidoAdm`, `GestaoPedidoServico`, `PagamentoAdmServico`, `ConsultaVendaServico` | [gestao-de-pedidos.feature](../tcghub/dominio-adm/src/test/resources/features/gestao-de-pedidos.feature) / `GestaoDePedidosStepDefinitions.java` | **24** |
 | **3** | **T3** | **Dashboard de vendas** | `adm` | `EventoNegocio`, `ProjecaoPedido`, `ProjecaoProduto`, `ProjecaoColecao`, `SnapshotDashboard` | [dashboard-de-vendas.feature](../tcghub/dominio-adm/src/test/resources/features/dashboard-de-vendas.feature) / `DashboardDeVendasStepDefinitions.java` | **19** |
 | **4** | **T4** | **Avise-me** | `adm` | `ProdutoDisponibilidade`, `AvisoReposicao`, `LoteDisparo`, `Notificacao` | [avise-me.feature](../tcghub/dominio-adm/src/test/resources/features/avise-me.feature) / `AviseMeStepDefinitions.java` | **18** |
@@ -26,13 +26,16 @@ Todas as funcionalidades devem ser **completas** (escrita, validações, regras 
 
 ---
 
-## 2. Trava Rígida de Padrões de Projeto GoF (Decisão Obrigatória Antes da T1)
+## 2. Trava Rígida de Padrões de Projeto GoF — **`Strategy` TRAVADO (Onda 1, 02/12/2026)**
 
-1. **Escolha Única de Thiago Medeiros:** escolher **EXATAMENTE 1 padrão GoF exclusivo** dentre os 3 livres:
-   - **`Strategy`** *(recomendado: encaixa-se naturalmente em estratégias de precificação/validação de catálogo, regras de transição de pedido, estratégias de agregação/período do dashboard e políticas de disparo em lote do Avise-me)*; **OU**
-   - **`Decorator`**; **OU**
-   - **`Iterator`**.
-2. Uma vez escolhido na **Etapa 1 da `T1`**, o padrão deve ser **registrado na tabela de trava GoF** (em `tcghub/AGENTS.md` e `docs/team-thiago.md`) e utilizado de forma consistente **em todas as 4 funcionalidades de Thiago** (1 único padrão para o integrante).
+1. **Padrão exclusivo de Thiago Medeiros: `Strategy`**, alocado pelo `Architect` na Onda 1 e registrado no [AGENTS.md da raiz](../AGENTS.md) e em [tcghub/AGENTS.md](../tcghub/AGENTS.md). A troca por `Decorator` ou `Iterator` só é possível até o início da Etapa 3 da `T1`, com aprovação do `Supervisor` e atualização das duas tabelas.
+2. Estratégias previstas (1 família por funcionalidade, mesmo padrão em todas):
+   | Funcionalidade | Família `Strategy` | Implementações concretas |
+   | :--- | :--- | :--- |
+   | Gestão do catálogo | `ValidacaoCategoriaProdutoStrategy` | `CartaAvulsa`, `BoosterBox`, `Deck` |
+   | Gestão de pedidos | `EncerramentoFinanceiroPedidoStrategy` | `Cancelamento`, `Reembolso`, `Estorno` |
+   | Dashboard de vendas | `GranularidadeTemporalStrategy` | `PorDia`, `PorSemana` |
+   | Avise-me | `CanalNotificacaoStrategy` | `Plataforma`, `Email`, `Push` |
 3. **Padrões ESTRITAMENTE BLOQUEADOS para Thiago Medeiros:**
    - **`Observer`** (exclusivo de **Ricardo Freitas** — **PROIBIDO** inclusive em `Dashboard de vendas` e `Avise-me`! Usar serviços/projeções diretas ou filas explícitas sem padrão Observer).
    - **`Proxy`** (exclusivo de **Lucas Menezes** — **PROIBIDO**).
@@ -104,14 +107,14 @@ Antes de propor ou alterar qualquer arquivo, leiam obrigatoriamente:
 - `.agents/skills/*/SKILL.md` (os 7 papéis: `architect`, `designer`, `backend-developer`, `frontend-developer`, `qa-engineer`, `supervisor` e `repo-guardian`)
 - `tcghub/docs/adm/projeto.cml` (meus agregados já modelados em `adm`)
 - Meus 4 arquivos `.feature` e esqueletos `*StepDefinitions.java` já existentes em `tcghub/dominio-adm`:
-  1. `gestao-do-catalogo.feature` (30 cenários) — `GestaoDoCatalogoStepDefinitions.java`
+  1. `gestao-do-catalogo.feature` (32 cenários) — `GestaoDoCatalogoStepDefinitions.java`
   2. `gestao-de-pedidos.feature` (24 cenários) — `GestaoDePedidosStepDefinitions.java`
   3. `dashboard-de-vendas.feature` (19 cenários) — `DashboardDeVendasStepDefinitions.java`
   4. `avise-me.feature` (18 cenários) — `AviseMeStepDefinitions.java`
 
 ## Regras Inflexíveis
 1. **Escopo estrito**: atuar **APENAS nas 4 funcionalidades de Thiago Medeiros** em `adm`, preservando 100% de `adm / F001 — Aberturas` e dos `92/92` cenários BDD reais de Lucas Menezes, bem como o espaço de Ricardo Freitas.
-2. **Trava Rígida de Padrões GoF**: antes de iniciar o código, o `Architect` deve recomendar e confirmar comigo **EXATAMENTE 1 padrão GoF exclusivo** dentre **`Strategy`**, **`Decorator`** ou **`Iterator`** para ser travado em todas as minhas 4 funcionalidades (atualizando `tcghub/AGENTS.md` e `docs/team-thiago.md`). **`Observer`** (Ricardo), **`Proxy`** (Lucas) e **`Template Method` individual** (transversal D5) estão **TERMINANTEMENTE PROIBIDOS** (inclusive em `Dashboard de vendas` e `Avise-me`).
+2. **Trava Rígida de Padrões GoF**: meu padrão GoF exclusivo é **`Strategy`** (travado na Onda 1 no `AGENTS.md` da raiz e em `tcghub/AGENTS.md`), usado em todas as minhas 4 funcionalidades. **`Observer`** (Ricardo), **`Proxy`** (Lucas) e **`Template Method` individual** (transversal D5) estão **TERMINANTEMENTE PROIBIDOS** (inclusive em `Dashboard de vendas` e `Avise-me`).
 3. **Grafo Acíclico & Stack**: `dominio-adm` é Upstream (`adm -> compartilhado`) e **NUNCA** pode depender de `dominio-comunidade` ou `dominio-loja` (usar SPIs em `dominio-adm` implementadas em `infraestrutura`). Seguir Clean Architecture + DDD (4 níveis), Java 25, Spring Boot 4.1.1, D5, `@NullMarked` em todos os pacotes, zero Spring em `dominio-adm`, PostgreSQL via `tcghub/compose.yaml` e frontend standalone em `/frontend/` (React 19 + Vite `:5173` + Tailwind CSS v4 Stitch `tokens.css` — projeto Stitch `https://stitch.google.com/projects/18247718655827442438`, ZERO Bootstrap/Angular) + contratos `https://optcgapi.com`.
 4. **Evolução para MVP Total (`repo-guardian`)**: conforme eu concluir cada funcionalidade, conectar os módulos reais (`Gestão do catálogo`, `Gestão de pedidos`) para eliminar mocks/fallbacks demonstrativos do app (ex.: catálogo real de cartas/decks para o `CatalogoDeckProxy` de Lucas) rumo a um MVP real completo.
 5. **Commits e Segurança**: commits pequenos e incrementais em **inglês (Conventional Commits)** via `repo-guardian`; nunca commitar `.env`/`target/`/`node_modules/`; **nunca executar `git push` ou `docker compose down`** sem minha ordem explícita.
@@ -125,7 +128,7 @@ Antes de propor ou alterar qualquer arquivo, leiam obrigatoriamente:
 
 ## Ação Inicial Agora
 1. `Repo-Guardian`: inspecione `git status`, `git log -n 10 --oneline` e confirme o estado atual de `dominio-adm` e `adm/projeto.cml`.
-2. `Architect` + `Designer`: proponham a escolha do meu padrão GoF exclusivo (`Strategy`, `Decorator` ou `Iterator`) e iniciem a **Etapa 1 (Planejar)** e **Etapa 2 (Validar Planejamento)** da **Funcionalidade 1 — `Gestão do catálogo` (`adm / F002`)**, **sem escrever código Java/React ainda**, parando após o parecer do `Supervisor` para minha confirmação.
+2. `Architect` + `Designer`: confirmem o desenho das estratégias do padrão `Strategy` já travado e iniciem a **Etapa 1 (Planejar)** e **Etapa 2 (Validar Planejamento)** da **Funcionalidade 1 — `Gestão do catálogo` (`adm / F002`)**, **sem escrever código Java/React ainda**, parando após o parecer do `Supervisor` para minha confirmação.
 ```
 
 ### Prompt Extra para Configurar o Agente `Repo Guardian` Recorrente (Opcional — Automação Diária)

@@ -1,4 +1,6 @@
 # language: pt
+# Integrante: Thiago Medeiros | Subdomínio: adm | Padrão GoF travado: Strategy
+@adm @thiago
 Funcionalidade: Ambiente de pedidos do administrador
   Para garantir que cada venda da loja TCGHub seja despachada, entregue e liquidada corretamente
   Como administrador do TCGHub

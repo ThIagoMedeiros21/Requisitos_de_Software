@@ -1,4 +1,6 @@
 # language: pt
+# Integrante: Thiago Medeiros | Subdomínio: adm | Padrão GoF travado: Strategy
+@adm @thiago
 Funcionalidade: Dashboard interativo de análise
   Para acompanhar a saúde comercial da loja TCGHub e tomar decisões baseadas em dados
   Como administrador do TCGHub
@@ -31,13 +33,18 @@ Funcionalidade: Dashboard interativo de análise
     E a receita líquida por dia exibe "1000.00" em "2026-11-16" e "-500.00" em "2026-11-18"
     E a receita líquida por semana exibe "1200.00" na semana iniciada em "2026-11-16"
 
-  Cenário: Comparar a receita líquida com o período anterior de mesma duração
+  Esquema do Cenário: Comparar a receita líquida com o período anterior de mesma duração
     Dado que sou um usuário administrador
-    E que a receita líquida entre "2026-11-09" e "2026-11-15" foi "1000.00"
-    E que a receita líquida entre "2026-11-16" e "2026-11-22" foi "1200.00"
-    Quando eu consulto o dashboard no período de "2026-11-16" a "2026-11-22"
-    Então a receita líquida é comparada ao período de "2026-11-09" a "2026-11-15"
-    E a variação da receita líquida em relação ao período anterior é "20.00" por cento
+    E que a receita líquida entre "<inicioAnterior>" e "<fimAnterior>" foi "<receitaAnterior>"
+    E que a receita líquida entre "<inicio>" e "<fim>" foi "<receitaAtual>"
+    Quando eu consulto o dashboard no período de "<inicio>" a "<fim>"
+    Então a receita líquida é comparada ao período de "<inicioAnterior>" a "<fimAnterior>"
+    E a variação da receita líquida em relação ao período anterior é "<variacao>" por cento
+
+    Exemplos:
+      | inicio     | fim        | receitaAtual | inicioAnterior | fimAnterior | receitaAnterior | variacao |
+      | 2026-11-16 | 2026-11-22 | 1200.00      | 2026-11-09     | 2026-11-15  | 1000.00         | 20.00    |
+      | 2026-11-01 | 2026-11-30 | 1500.00      | 2026-10-02     | 2026-10-31  | 2000.00         | -25.00   |
 
   # RN2: Taxa de falha e reembolso
 

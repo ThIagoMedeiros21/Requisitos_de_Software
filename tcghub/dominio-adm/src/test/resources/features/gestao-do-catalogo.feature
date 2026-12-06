@@ -1,4 +1,7 @@
 # language: pt
+# Integrante: Thiago Medeiros | Subdomínio: adm | Padrão GoF travado: Strategy
+# Implementada na Etapa T1 (Step Definitions reais com Mockito nas SPIs).
+@adm @thiago @catalogo
 Funcionalidade: Gestão do catálogo One Piece TCG
   Para manter a vitrine da loja TCGHub correta, disponível e auditável
   Como administrador do TCGHub
@@ -141,6 +144,20 @@ Funcionalidade: Gestão do catálogo One Piece TCG
     Dado que sou um usuário administrador
     Quando eu tento cadastrar o produto "Carta Negativa" da categoria "CARTA_AVULSA" com preço "10.00", preço mínimo de segurança "5.00" e estoque "-1"
     Então a gravação do produto é rejeitada porque o estoque não pode ser negativo
+
+  Cenário: Editar a quantidade em estoque gera ajuste de estoque auditado
+    Dado que sou um usuário administrador
+    E que existe o produto "Zoro Líder NM" com preço "25.00", preço mínimo de segurança "15.00", estoque "8" e visibilidade "ATIVO"
+    Quando eu edito a quantidade em estoque do produto "Zoro Líder NM" para "14"
+    Então o produto "Zoro Líder NM" passa a ter estoque "14"
+    E é gerado um ajuste de estoque do tipo "EDICAO" de "6" unidades
+
+  Cenário: Não é possível editar a quantidade em estoque para um valor negativo
+    Dado que sou um usuário administrador
+    E que existe o produto "Zoro Líder NM" com preço "25.00", preço mínimo de segurança "15.00", estoque "8" e visibilidade "ATIVO"
+    Quando eu tento editar a quantidade em estoque do produto "Zoro Líder NM" para "-2"
+    Então a gravação do produto é rejeitada porque o estoque não pode ser negativo
+    E o produto "Zoro Líder NM" continua com estoque "8" e visibilidade "ATIVO"
 
   Cenário: Produto cadastrado como ativo com estoque zero passa a esgotado
     Dado que sou um usuário administrador

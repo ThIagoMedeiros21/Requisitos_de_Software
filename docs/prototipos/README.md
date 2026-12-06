@@ -919,6 +919,89 @@ Fonte oficial: Stitch (`projects/18247718655827442438/screens/908471363216766298
 
 ---
 
+## 6.9 Protótipos de Alta Fidelidade — `adm / F002`: Gestão do Catálogo (`T1` — Thiago Medeiros)
+
+> [!NOTE]
+> Fonte: [TCGHub_Funcionalidades_Thiago.pdf](../requisitos/TCGHub_Funcionalidades_Thiago.pdf), páginas 3 a 5. Todas as telas usam a mesma barra superior do painel administrativo do Lucas (`AdminNavbar`), com o link "Catálogo" ao lado de "Aberturas" (decisão D3 do [plano T1](../plans/etapa-thiago-1-gestao-do-catalogo.md)); a barra lateral do PDF não é reproduzida e somente os tokens de `frontend/src/styles/tokens.css`. Itens das telas sem RN correspondente (margem estimada, índice de giro, cotação recente, exportar lista, relatórios fiscais) ficam fora da T1 para não exibir dados inventados.
+
+| Id | Tela do PDF | Rota / componente (`frontend/src/features/adm/catalog/`) | Elementos obrigatórios | RNs |
+| :--- | :--- | :--- | :--- | :--- |
+| **T-P01** | Gestão do Catálogo One Piece TCG | `/adm/catalogo` · `pages/AdminCatalogPage.tsx` | Título e subtítulo; cartões "Total cadastrado" e "Valor em estoque"; botão "+ Cadastrar Novo Produto"; faixa "Integridade Transacional Ativa"; busca por código ou nome; filtros Coleção, Tipo e Status; tabela (Código & Produto, Coleção/Categoria, Estoque vigente com selo Normal/Baixo estoque/Sem estoque, Preço vigente com "N ajustes registrados", Status marketplace, Ações rápidas); paginação "Exibindo X de N" | RN005, RN008 |
+| **T-P02** | Produto atualizado com sucesso | Mesma página + `CatalogResultBanner.tsx` | Faixa com produto, novo estoque (+ diferença) e novo preço; selo "Sincronizado"; cartão "Alerta de estoque baixo" (estoque de 1 a 4) | RN003, RN004 |
+| **T-P03** | Editar Produto & Quantidade | `components/EditProductDrawer.tsx` | Cabeçalho com código, coleção e tipo; quantidade com −/+, incrementos +1/+5/+10 e "Zerar"; preço de venda unitário; preço mínimo travado; visibilidade Ativo/Esgotado/Oculto; "Cancelar" e "Salvar Alterações" | RN003, RN004, RN005 |
+| **T-P04** | Esgotar Estoque do Produto | `components/SoldOutProductModal.tsx` | Rótulo "Ação crítica de estoque"; aviso de impacto na loja; resumo (SKU, coleção, preço, saldo atual); 3 motivos obrigatórios; caixa "Habilitar botão Avise-me"; "Cancelar e Manter Estoque" e "Confirmar e Zerar Estoque (Esgotar)" | RN006 |
+| **T-P05** | Carta esgotada com sucesso | `CatalogResultBanner.tsx` + `components/StockAuditLogModal.tsx` | Faixa "Estoque de … zerado com sucesso" com o código de auditoria; botão "Auditar Log" listando os ajustes de estoque | RN006 |
+| **T-P06** | Cadastrar Novo Produto (etapa 1 de 2) | `components/NewProductDrawer.tsx` | "Identificador Oficial (Código da Carta)" com estado "Encontrado"; prévia da carta (código, raridade, tipo, coleção, categoria); quantidade inicial (+1/+5/+10); preço unitário; preço mínimo de segurança; visibilidade inicial; "Avançar para Confirmação" | RN001, RN002, RN004 |
+| **T-P07** | Confirmar Cadastro no Catálogo (etapa 2 de 2) | `components/ConfirmNewProductModal.tsx` | Resumo (item, edição e raridade, quantidade, preço, status inicial); "Valor total em inventário" = quantidade × preço; "Voltar e Editar" e "Confirmar e Publicar Produto" | RN004 |
+| **T-P08** | Produto adicionado ao catálogo | `CatalogResultBanner.tsx` | Faixa de sucesso com o novo produto destacado na tabela | — |
+
+## 6.10 Protótipos de Alta Fidelidade — `adm / F003`: Gestão de Pedidos (`T2` — Thiago Medeiros)
+
+> [!NOTE]
+> O [PDF de Thiago](../requisitos/TCGHub_Funcionalidades_Thiago.pdf) não traz telas desta funcionalidade, só o item "Gestão de Pedidos — Status, Envios e Reembolsos" na barra lateral (página 5). As telas abaixo foram desenhadas na Etapa T2 seguindo o padrão visual da T1:
+> - barra superior `AdminNavbar` com o link "Pedidos";
+> - cartões brancos com borda `outline-variant`, selos de status e faixas de resultado;
+> - modais com rótulo de ação crítica;
+> - somente os tokens de `frontend/src/styles/tokens.css`.
+>
+> Plano: [etapa-thiago-2-gestao-de-pedidos.md](../plans/etapa-thiago-2-gestao-de-pedidos.md).
+
+| Id | Tela | Rota / componente (`frontend/src/features/adm/orders/`) | Elementos obrigatórios | RNs |
+| :--- | :--- | :--- | :--- | :--- |
+| **T-P09** | Gestão de Pedidos | `/adm/pedidos` · `pages/AdminOrdersPage.tsx` | Título "Gestão de Pedidos" e subtítulo "Status, envios e reembolsos"; cartão "Carteira do vendedor" (saldo e últimos lançamentos); abas Pagos, Enviados, Entregues, Reembolsados e Outros, cada uma com contador; período (de/até) e busca por número, nome ou e-mail; tabela (Pedido, Cliente e e-mail, Criado em, Total, Pagamento, Custódia, Prioridade com selo vermelho "ALTA · despacho vencido", Ações); paginação | RN002, RN007, RN008 |
+| **T-P10** | Detalhes do Pedido | `/adm/pedidos/:numero` · `pages/AdminOrderDetailPage.tsx` | Cabeçalho com número, status e selo de prioridade; cartão Cliente (nome, e-mail); tabela de itens (produto, quantidade, preço unitário, subtotal); valores (subtotal, frete, total); endereço de entrega; cartão Pagamento (método e status); cartão Custódia (status e valor, com a explicação "retida até a entrega"); cartão Envio (transportadora, rastreio, envio, previsão); linha do tempo de rastreio; comprovante de entrega; botões de ação por status | RN001, RN003, RN004, RN007, RN008 |
+| **T-P11** | Despachar Pedido | `components/DispatchOrderModal.tsx` | Transportadora (Correios, Jadlog, Loggi, Total Express); código de rastreio; data de envio; previsão de entrega (não anterior ao envio); "Cancelar" e "Confirmar despacho"; botão desabilitado até os 4 campos estarem preenchidos | RN003 |
+| **T-P12** | Registrar Evento de Rastreio | `components/TrackingEventModal.tsx` | Descrição (com sugestões "Objeto postado", "Objeto em trânsito", "Saiu para entrega"); data e hora; cidade e UF; "Registrar evento" | RN003 |
+| **T-P13** | Confirmar Entrega | `components/ConfirmDeliveryModal.tsx` + `SignaturePad.tsx` | Rótulo "Ação crítica"; aviso "a custódia de R$ X será liberada para a carteira do vendedor"; nome do recebedor; data e hora da entrega; quadro de assinatura com "Limpar"; "Confirmar entrega" desabilitado sem os 3 dados | RN004, RN007 |
+| **T-P14** | Encerrar Pedido (Cancelar ou Reembolsar) | `components/CloseOrderModal.tsx` | Título conforme a ação; resumo do impacto: custódia devolvida ao comprador, unidades que voltam ao estoque e, no pedido entregue, débito na carteira do vendedor; motivo (obrigatório no reembolso); aviso de RN006 no pedido entregue ("só pode ser reembolsado"); "Voltar" e "Confirmar" | RN005, RN006, RN007 |
+| **T-P15** | Aviso do Meio de Pagamento | `components/RevokeTransactionModal.tsx` | Faixa "Simulação do gateway: transação revogada"; referência da transação; explicação do efeito (pedido `ESTORNADO`, pagamento `REVOGADO`, custódia e estoque devolvidos); "Registrar estorno" | RN005 |
+
+**Faixas de resultado:** reaproveitam o componente de faixa da T1, com selo de status. Exemplos de texto: "Pedido PED-1003 despachado pela Correios (BR123456789BR)", "Entrega confirmada: R$ 68,00 liberados para a carteira" e "Pedido reembolsado: R$ 68,00 devolvidos ao comprador e 2 unidades ao estoque".
+
+## 6.11 Protótipos de Alta Fidelidade — `adm / F004`: Dashboard de Vendas (`T3` — Thiago Medeiros)
+
+> [!NOTE]
+> O [PDF de Thiago](../requisitos/TCGHub_Funcionalidades_Thiago.pdf) traz só a tabela de regras desta funcionalidade (páginas 7 e 8), sem telas. As telas abaixo foram desenhadas na Etapa T3 seguindo o padrão visual da T1 e da T2:
+> - barra superior `AdminNavbar` com o link "Dashboard";
+> - cartões brancos com borda `outline-variant`;
+> - indicadores com variação em selo `status-positive` (alta) ou `status-critical` (queda);
+> - gráficos em SVG próprio, sem biblioteca nova, com paleta validada pela skill `dataviz`;
+> - somente os tokens de `frontend/src/styles/tokens.css`.
+>
+> Plano: [etapa-thiago-3-dashboard-de-vendas.md](../plans/etapa-thiago-3-dashboard-de-vendas.md).
+
+| Id | Tela | Rota / componente (`frontend/src/features/adm/dashboard/`) | Elementos obrigatórios | RNs |
+| :--- | :--- | :--- | :--- | :--- |
+| **T-P16** | Dashboard de Vendas | `/adm/dashboard` · `pages/AdminDashboardPage.tsx` | Título "Dashboard de Vendas" e subtítulo com o período e o período anterior comparado; barra de filtros (de/até, coleção, tipo de evento, categoria, "Limpar filtros") com a mensagem de período inválido; alternador "Dia / Semana"; indicadores Receita líquida (com variação), Ticket médio, Taxa de falha e Taxa de reembolso; gráfico da receita líquida por grupo com a série do período anterior em traço mais claro; tabela de ranking (posição, produto, coleção, unidades, crescimento ou "—"); barras de receita por coleção; distribuição por categoria somando 100%; botão "Exportar snapshot" | RN001, RN002, RN003, RN005, RN006, RN009 |
+| **T-P17** | Histórico de Preço | Cartão na mesma página · `components/PriceHistoryChart.tsx` | Seletor de produto; linha em degrau com um ponto por alteração; rótulo do último preço e da data; mensagem "Sem alterações de preço no período" quando vazio | RN004 |
+| **T-P18** | Exportar Snapshot | `components/ExportSnapshotModal.tsx` | Tipo de dashboard (Vendas e receita / Catálogo e estoque); resumo dos filtros aplicados; tabela de destino com o prefixo fixo `analitico.`; prévia das métricas; aviso "o snapshot não poderá ser alterado depois de exportado"; "Cancelar" e "Exportar"; erro de hash duplicado em faixa | RN007 |
+| **T-P19** | Snapshots Exportados | `/adm/dashboard/snapshots` · `pages/AdminSnapshotsPage.tsx` | Filtro por tipo; tabela (código, tipo, período, destino, registros, exportado em, por, hash abreviado com botão de copiar, versão do esquema); seleção por caixa de marcação limitada a 2; botão "Comparar" ativo só com 2 do mesmo tipo; detalhe com todas as métricas e o hash completo, sem nenhum campo editável | RN007, RN008 |
+| **T-P20** | Comparação de Snapshots | Painel na página T-P19 · `components/SnapshotComparison.tsx` | Cabeçalho "SNAP-001 → SNAP-002"; tabela por métrica (valor no primeiro, valor no segundo, variação com seta e cor, ou "—" quando o primeiro é zero); mensagens de RN008 para tipos diferentes ou quantidade diferente de dois | RN008 |
+
+**Faixas de resultado:** reaproveitam o componente de faixa da T1. Exemplos de texto: "Snapshot SNAP-003 exportado para analitico.vendas_receita (9 métricas)" e "Já existe um snapshot com o mesmo hash de integridade".
+
+## 6.12 Protótipos de Alta Fidelidade — `adm / F005`: Avise-me (`T4` — Thiago Medeiros)
+
+> [!NOTE]
+> O [PDF de Thiago](../requisitos/TCGHub_Funcionalidades_Thiago.pdf) traz só a tabela de regras desta funcionalidade (páginas 9 e 10), sem telas. As telas abaixo foram desenhadas na Etapa T4 seguindo o padrão visual das etapas anteriores:
+> - o botão e o sino são componentes autocontidos da T4, inseridos na página de produto da loja e no menu compartilhado (decisão D4 do plano);
+> - cartões brancos com borda `ice-border`;
+> - estados com ícone e texto, nunca só cor;
+> - somente os tokens de `frontend/src/styles/tokens.css`.
+>
+> Plano: [etapa-thiago-4-avise-me.md](../plans/etapa-thiago-4-avise-me.md).
+
+| Id | Tela | Rota / componente (`frontend/src/features/`) | Elementos obrigatórios | RNs |
+| :--- | :--- | :--- | :--- | :--- |
+| **T-P21** | Botão Avise-me | Área "Esgotado" da página `/catalogo/:produtoId` · `aviseme/components/AviseMeButton.tsx` | Quatro estados: "Avise-me quando chegar" (produto esgotado com aviso habilitado); "Você está na fila · posição N" com "Cancelar aviso"; "Reservado para você até HH:MM" com "Usar minha reserva"; "Entre para ser avisado" para visitante. Oculto quando o produto não é elegível. Erros de RN001 e RN002 em faixa | RN001, RN002, RN003 |
+| **T-P22** | Sino de notificações | `HeaderNavbar` · `aviseme/components/NotificationBell.tsx` | Ícone de sino com selo numérico de não lidas (oculto quando zero, "9+" acima de 9); painel com as 5 mais recentes (produto, data, prazo da reserva, "Marcar como lida", "Dispensar") e "Ver todas" | RN004 |
+| **T-P23** | Minhas notificações | `/notificacoes` · `aviseme/pages/NotificationsPage.tsx` | Lista com produto, mensagem, data, link "Ver produto", situação da reserva (ativa com contagem regressiva, usada, expirada, encerrada), "Usar minha reserva", "Marcar como lida" e "Dispensar"; estado vazio | RN003, RN004 |
+| **T-P24** | Avise-me (administrador) | `/adm/avise-me` · `adm/aviseme/pages/AdminAviseMePage.tsx` | Indicadores: aguardando na fila, produtos com fila, notificações enviadas, convertidas e taxa de conversão (com período); tabela de produtos com fila (estoque, visibilidade, inscritos) que expande a fila em ordem; tabela de lotes de disparo (produto, quantidade reposta, atendidos, restantes, data) com detalhe das notificações e dos envios por canal | RN003, RN005, RN006, RN007 |
+| **T-P25** | Prévia da reposição | Bloco no `EditProductDrawer` do catálogo · `adm/catalog/components/RestockAlertPreview.tsx` | Ao digitar a quantidade a repor: "N clientes na fila; X serão avisados (nomes em ordem), Y continuam na fila, Z unidades ficam livres" | RN003 |
+
+**Faixas de resultado:** reaproveitam o componente de faixa da T1. Exemplos de texto: "Você entrou na fila do Avise-me de Booster Box OP-01 (posição 3)", "O cliente já possui aviso para este produto" e "Reposição de 2 unidades: 2 clientes avisados, 2 continuam na fila".
+
+
 ## 7. Matriz de Rastreabilidade (Protótipos ↔ Especificações `RN00X` ↔ Cenários BDD)
 
 | Protótipo | Funcionalidade / Subdomínio | Rota Frontend (`/frontend`) | Regras de Negócio (`tcghub/docs/.../funcionalidades/`) | Cenários BDD (`.feature`) Relacionados |

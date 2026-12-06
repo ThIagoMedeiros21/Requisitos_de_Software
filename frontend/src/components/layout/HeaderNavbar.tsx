@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { sair, useAutenticacao } from '../../features/auth/api/authApi';
+import { NotificationBell } from '../../features/aviseme/components/NotificationBell';
 import { useUnifiedCart } from '../../features/store/checkout/hooks/useUnifiedCart';
 import { Icon } from '../ui/Icon';
 
@@ -188,6 +189,7 @@ export function HeaderNavbar() {
           </form>
 
           <div className="flex flex-shrink-0 items-center gap-space-sm">
+            <NotificationBell />
             <Link
               to="/carrinho"
               aria-label="Carrinho de Compras"

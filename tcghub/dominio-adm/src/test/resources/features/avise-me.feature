@@ -1,4 +1,6 @@
 # language: pt
+# Integrante: Thiago Medeiros | Subdomínio: adm | Padrão GoF travado: Strategy
+@adm @thiago
 Funcionalidade: Aviso de reposição de estoque
   Para não perder a chance de comprar produtos esgotados assim que voltarem ao estoque
   Como cliente da loja TCGHub

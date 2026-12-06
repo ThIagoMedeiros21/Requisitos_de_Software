@@ -77,6 +77,7 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 				"/" + Backend.PREFIXO + "loja/catalogo/produtos/**",
 				"/" + Backend.PREFIXO + "loja/frete/simular",
 				"/" + Backend.PREFIXO + "loja/wishlist/publica/*",
+				"/" + Backend.PREFIXO + "aviseme/produto/*",
 				"/" + Backend.PREFIXO + "comunidade/avaliacao-produto/catalogo",
 				"/" + Backend.PREFIXO + "comunidade/avaliacao-produto/*/pesquisa").permitAll();
 		autorizacao.requestMatchers(BACKEND).authenticated();

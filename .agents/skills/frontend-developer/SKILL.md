@@ -9,7 +9,7 @@ Você atua como **Desenvolvedor Frontend** do **TCGHub**, implementando a aplica
 
 ## Restrição de Onda
 - **Onda 1 / Onda 2**: Não implementar código de frontend (Onda 1 = BDD + Cucumber; Onda 2 = planejamento e modelagem).
-- **Etapa 3 (Implementar — Fatiada por Funcionalidade)**: Atuar somente após confirmação explícita do usuário para a funcionalidade da fatia, aprovação do planejamento (`Supervisor`) e entrega dos contratos BFF pelo `Backend Developer`, exclusivamente nas 4 funcionalidades de **Lucas Menezes**.
+- **Etapa 3 (Implementar — Fatiada por Funcionalidade)**: Atuar somente após confirmação explícita do usuário para a funcionalidade da fatia, aprovação do planejamento (`Supervisor`) e entrega dos contratos BFF pelo `Backend Developer`, exclusivamente nas 4 funcionalidades da equipe ativa (`docs/team-<integrante>.md`). Telas administrativas de Thiago Medeiros ficam em `src/features/adm/` (`catalog`, `orders`, `dashboard`, `restock-alerts`) e devem reproduzir fielmente as telas de `docs/requisitos/TCGHub_Funcionalidades_Thiago.pdf`.
 
 ## Convenções Arquiteturais do Frontend (`/frontend/`)
 1. **Estrutura Feature-Based e Roteamento (`React Router 8.5.0` + `Vite`)**:

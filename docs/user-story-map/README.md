@@ -280,6 +280,142 @@ flowchart LR
 
 ---
 
+### 3.8 `adm / F002` — Gestão do Catálogo (Detalhamento Etapa `T1` — Thiago Medeiros)
+
+> [!NOTE]
+> Planejamento da **Etapa `T1`**. Telas de referência: [TCGHub_Funcionalidades_Thiago.pdf](../requisitos/TCGHub_Funcionalidades_Thiago.pdf), páginas 3 a 5 (protótipos `T-P01` a `T-P08`). Plano técnico: [etapa-thiago-1-gestao-do-catalogo.md](../plans/etapa-thiago-1-gestao-do-catalogo.md).
+
+```mermaid
+flowchart LR
+    T1_1["1. Manter colecoes, cartas e decks (RN001, RN002, RN008)"] --> T1_2["2. Cadastrar produto pela categoria - Strategy (RN004)"]
+    T1_2 --> T1_3["3. Ajustar preco e estoque com historico (RN003, RN004)"]
+    T1_3 --> T1_4["4. Esgotar, repor, ocultar e excluir com auditoria (RN005, RN006, RN007)"]
+    T1_4 --> T1_5["5. Estoque movido sozinho pelos pedidos da loja (RN007)"]
+```
+
+| Atividade | Fatia 1 — Base do catálogo | Fatia 2 — Produtos e preços | Fatia 3 — Estoque auditado e integração |
+| :--- | :--- | :--- | :--- |
+| **Coleções, cartas e decks** | **US-66**: Como administrador, quero cadastrar, editar, listar e excluir coleções, sem poder excluir coleção com cartas ou produtos vinculados.<br>**US-67**: Como administrador, quero cadastrar cartas com código oficial único e buscá-las por código ou nome.<br>**US-68**: Como administrador, quero cadastrar decks e ter a composição validada (1 líder, 50 cartas, até 4 cópias, 10 DON!!). | — | — |
+| **Produtos** | — | **US-69**: Como administrador, quero cadastrar um produto de carta avulsa, booster box ou deck em duas etapas (dados e confirmação), com estoque, preço e preço mínimo de segurança (`T-P06`, `T-P07`, `T-P08`).<br>**US-70**: Como administrador, quero listar os produtos filtrando por busca, coleção, categoria e status, com indicadores do catálogo (`T-P01`).<br>**US-71**: Como administrador, quero alterar o preço e ver o histórico de preços, sem aceitar preço abaixo do mínimo de segurança (`T-P03`). | — |
+| **Estoque e visibilidade** | — | — | **US-72**: Como administrador, quero editar a quantidade em estoque e ter cada mudança registrada em um ajuste auditado (`T-P03`, `T-P02`).<br>**US-73**: Como administrador, quero esgotar um produto informando o motivo e escolhendo se o Avise-me fica habilitado, recebendo o código de auditoria (`T-P04`, `T-P05`).<br>**US-74**: Como administrador, quero repor, ocultar, reexibir e excluir produtos, sendo que um produto já vendido é ocultado em vez de apagado.<br>**US-75**: Como administrador, quero que pedidos pagos baixem o estoque e que cancelamentos, reembolsos e estornos o devolvam automaticamente. |
+
+#### Rastreabilidade da Etapa `T1` ↔ Regras (`RN001`–`RN009`) ↔ Cenários BDD (32 cenários)
+
+| História | Regras (`adm / F002`) | Cenários de `gestao-do-catalogo.feature` | Protótipos |
+| :--- | :--- | :--- | :--- |
+| **US-66** | `RN008`, `RN009` | Cadastrar, editar e listar coleções · Excluir coleção sem vínculos · Bloquear exclusão com vínculos · Sem autorização de administrador | Filtro "Coleção" de `T-P01` |
+| **US-67** | `RN001` | Cadastrar carta com código inédito · Código duplicado · Buscar por código ou nome | Busca "Identificador Oficial" de `T-P06` |
+| **US-68** | `RN002` | Deck válido · Sem líder · Diferente de 50 cartas · Mais de 4 cópias · DON!! diferente de 10 | Seleção de deck em `T-P06` |
+| **US-69** | `RN004` + Strategy | Cadastrar carta avulsa, booster box e deck · Preço zero · Estoque negativo · Ativo com estoque zero vira Esgotado | `T-P06`, `T-P07`, `T-P08` |
+| **US-70** | — | Listar produtos filtrando por categoria, coleção e visibilidade · Editar dados do produto | `T-P01` |
+| **US-71** | `RN003`, `RN004` | Alterar preço gera histórico e `PrecoAlterado` · Consultar histórico · Preço abaixo do mínimo | `T-P03` |
+| **US-72** | `RN004`, `RN007` | Editar quantidade gera ajuste · Editar quantidade negativa | `T-P03`, `T-P02` |
+| **US-73** | `RN006` | Esquema de esgotamento com 3 motivos · Esgotar sem motivo | `T-P04`, `T-P05` |
+| **US-74** | `RN005`, `RN007` | Excluir produto nunca vendido · Vendido vira Oculto · Ocultar e reexibir · Repor gera `EstoqueReposto` | Ações rápidas de `T-P01` |
+| **US-75** | `RN007` | Pedido pago baixa estoque · Esquema de devolução (cancelamento, reembolso, estorno) · Venda que zera vira Esgotado | — (automático) |
+
+### 3.9 `adm / F003` — Gestão de Pedidos (Detalhamento Etapa `T2` — Thiago Medeiros)
+
+> [!NOTE]
+> Planejamento da **Etapa `T2`**. O PDF não tem telas da Gestão de pedidos; os protótipos `T-P09` a `T-P15` foram desenhados no estilo da T1 (§6.10 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-2-gestao-de-pedidos.md](../plans/etapa-thiago-2-gestao-de-pedidos.md).
+
+```mermaid
+flowchart LR
+    T2_1["1. Encontrar o pedido por aba, periodo ou busca (RN002, RN008)"] --> T2_2["2. Consultar detalhes, pagamento e custodia (RN001)"]
+    T2_2 --> T2_3["3. Despachar e acompanhar o rastreio (RN003)"]
+    T2_3 --> T2_4["4. Confirmar entrega e liberar custodia (RN004, RN007)"]
+    T2_2 --> T2_5["5. Cancelar, reembolsar ou estornar - Strategy (RN005, RN006, RN007)"]
+```
+
+| Atividade | Fatia 1 — Consulta | Fatia 2 — Expedição | Fatia 3 — Encerramento financeiro |
+| :--- | :--- | :--- | :--- |
+| **Encontrar e consultar pedidos** | **US-76**: Como administrador, quero ver os pedidos em abas por status, com a quantidade em cada aba, filtro por período e busca por número, nome ou e-mail do cliente (`T-P09`).<br>**US-77**: Como administrador, quero ver os detalhes completos do pedido: cliente, itens, valores, endereço, pagamento, custódia, envio e rastreio (`T-P10`).<br>**US-78**: Como administrador, quero que pedidos pagos há mais de 24 horas sem despacho apareçam com prioridade alta (`T-P09`, `T-P10`). | — | — |
+| **Expedir pedidos** | — | **US-79**: Como administrador, quero despachar um pedido pago informando transportadora, código de rastreio, data de envio e previsão de entrega (`T-P11`).<br>**US-80**: Como administrador, quero registrar os eventos de rastreio do pedido em trânsito (`T-P12`).<br>**US-81**: Como administrador, quero confirmar a entrega com recebedor, data e hora e assinatura digital, liberando a custódia para a carteira do vendedor (`T-P13`). | — |
+| **Encerrar financeiramente** | — | — | **US-82**: Como administrador, quero cancelar um pedido pago, devolvendo custódia e estoque na mesma transação (`T-P14`).<br>**US-83**: Como administrador, quero reembolsar um pedido pago, enviado ou entregue informando o motivo, devolvendo custódia e estoque (`T-P14`).<br>**US-84**: Como sistema, quero estornar o pedido quando o meio de pagamento revogar a transação (`T-P15`).<br>**US-85**: Como sistema, quero criar o pedido administrativo e reter a custódia quando o pagamento for aprovado na loja. |
+
+#### Rastreabilidade da Etapa `T2` ↔ Regras (`RN001`–`RN009`) ↔ Cenários BDD (24 cenários, 34 execuções)
+
+| História | Regras (`adm / F003`) | Cenários de `gestao-de-pedidos.feature` | Protótipos |
+| :--- | :--- | :--- | :--- |
+| **US-76** | `RN002`, `RN009` | Listar por aba com contagem · Filtrar por período · Buscar por número, nome ou e-mail (3 exemplos) | `T-P09` |
+| **US-77** | `RN001`, `RN009` | Consultar detalhes completos · Pedido inexistente · Sem autorização de administrador | `T-P10` |
+| **US-78** | `RN008` | Pago há mais de 24 horas aparece com prioridade alta | `T-P09`, `T-P10` |
+| **US-79** | `RN003` | Despachar pedido pago · Despachar fora de `PAGO` (4 exemplos) · Dados de envio incompletos (4 exemplos) | `T-P11` |
+| **US-80** | `RN003` | Registrar evento de rastreio | `T-P12` |
+| **US-81** | `RN003`, `RN004`, `RN007` | Confirmar entrega com comprovante · Comprovante incompleto (3 exemplos) · Entregar pedido não enviado · Pular etapas · Cliente não marca entrega · Entrega libera custódia para a carteira | `T-P13` |
+| **US-82** | `RN006`, `RN007` + Strategy | Cancelar pedido pago devolve custódia na mesma transação · Não cancelar pedido entregue | `T-P14` |
+| **US-83** | `RN005`, `RN006` + Strategy | Reembolsar repõe estoque e dispara `PedidoReembolsado` · Não reembolsar duas vezes · Reembolsar pedido entregue | `T-P14` |
+| **US-84** | `RN005` + Strategy | Transação revogada estorna e dispara `TransacaoRevogada` | `T-P15` |
+| **US-85** | `RN007` | Valor fica retido em custódia a partir do pagamento | — (automático) |
+
+### 3.10 `adm / F004` — Dashboard de Vendas (Detalhamento Etapa `T3` — Thiago Medeiros)
+
+> [!NOTE]
+> Planejamento da **Etapa `T3`**. O PDF não tem telas do Dashboard de vendas; os protótipos `T-P16` a `T-P20` foram desenhados no estilo da T1 e da T2 (§6.11 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-3-dashboard-de-vendas.md](../plans/etapa-thiago-3-dashboard-de-vendas.md).
+
+```mermaid
+flowchart LR
+    T3_1["1. Filtrar periodo, colecao, tipo de evento e categoria (RN005)"] --> T3_2["2. Ler receita, ticket e taxas com o periodo anterior (RN001, RN002, RN006)"]
+    T3_2 --> T3_3["3. Alternar dia e semana - Strategy (RN001, RN003, RN004)"]
+    T3_3 --> T3_4["4. Analisar ranking, colecoes, categorias e preco (RN003, RN004)"]
+    T3_2 --> T3_5["5. Exportar snapshot imutavel (RN007)"]
+    T3_5 --> T3_6["6. Comparar dois snapshots (RN008)"]
+```
+
+| Atividade | Fatia 1 — Indicadores | Fatia 2 — Análise de produtos | Fatia 3 — Snapshots |
+| :--- | :--- | :--- | :--- |
+| **Acompanhar a receita** | **US-86**: Como administrador, quero filtrar o painel por período, coleção, tipo de evento e categoria, combinando os filtros (`T-P16`).<br>**US-87**: Como administrador, quero ver a receita líquida do período, já descontados reembolsos e estornos, por dia ou por semana, comparada ao período anterior de mesma duração (`T-P16`).<br>**US-88**: Como administrador, quero ver as taxas de falha de pagamento e de reembolso e o ticket médio do período (`T-P16`). | — | — |
+| **Analisar produtos** | — | **US-89**: Como administrador, quero ver o ranking de produtos por unidades vendidas com o crescimento em relação ao período anterior (`T-P16`).<br>**US-90**: Como administrador, quero ver a receita por coleção e a distribuição da receita por categoria (`T-P16`).<br>**US-91**: Como administrador, quero ver o gráfico de oscilação de preço de um produto (`T-P17`). | — |
+| **Guardar e comparar resultados** | — | — | **US-92**: Como administrador, quero exportar o painel como snapshot imutável, com hash de integridade, para o banco analítico (`T-P18`, `T-P19`).<br>**US-93**: Como administrador, quero comparar dois snapshots do mesmo tipo métrica a métrica (`T-P20`).<br>**US-94**: Como sistema, quero converter vendas, reembolsos, estornos, falhas de pagamento e alterações de preço em eventos de negócio, sem duplicar nenhum. |
+
+#### Rastreabilidade da Etapa `T3` ↔ Regras (`RN001`–`RN009`) ↔ Cenários BDD (19 cenários, 20 execuções)
+
+| História | Regras (`adm / F004`) | Cenários de `dashboard-de-vendas.feature` | Protótipos |
+| :--- | :--- | :--- | :--- |
+| **US-86** | `RN005`, `RN009` | Aplicar filtros combinados · Filtros opcionais não informados não restringem · Período inválido · Sem autorização de administrador | `T-P16` |
+| **US-87** | `RN001` + Strategy | Calcular receita líquida descontando reembolsos e estornos · Comparar com o período anterior de mesma duração (2 exemplos) | `T-P16` |
+| **US-88** | `RN002`, `RN006` | Calcular taxas de falha e de reembolso · Taxas zeradas sem pedidos · Calcular ticket médio · Ticket médio zero sem pedidos pagos | `T-P16` |
+| **US-89** | `RN003` + Strategy | Exibir ranking de produtos com crescimento | `T-P16` |
+| **US-90** | `RN003` | Exibir vendas por coleção e distribuição da receita por categoria | `T-P16` |
+| **US-91** | `RN004` + Strategy | Exibir gráfico de oscilação de preço de um produto | `T-P17` |
+| **US-92** | `RN007` | Exportar como snapshot imutável · Não alterar snapshot exportado · Não exportar hash já existente | `T-P18`, `T-P19` |
+| **US-93** | `RN008` | Comparar dois snapshots do mesmo tipo · Tipos diferentes · Quantidade diferente de dois | `T-P20` |
+| **US-94** | `RN001`–`RN004` | Pré-condição de todos os cenários (eventos de negócio) | — (automático) |
+
+### 3.11 `adm / F005` — Avise-me (Detalhamento Etapa `T4` — Thiago Medeiros)
+
+> [!NOTE]
+> Planejamento da **Etapa `T4`**. O PDF não tem telas do Avise-me; os protótipos `T-P21` a `T-P25` foram desenhados no estilo das etapas anteriores (§6.12 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-4-avise-me.md](../plans/etapa-thiago-4-avise-me.md).
+
+```mermaid
+flowchart LR
+    T4_1["1. Ver o botao Avise-me no produto esgotado (RN001)"] --> T4_2["2. Entrar na fila ou cancelar (RN002)"]
+    T4_2 --> T4_3["3. Admin repoe o estoque - Strategy de canais (RN003)"]
+    T4_3 --> T4_4["4. Ler a notificacao e usar a reserva de 30 min (RN003, RN004)"]
+    T4_4 --> T4_5["5. Pagar em ate 24 h - conversao (RN006)"]
+    T4_2 --> T4_6["6. Admin oculta o produto - avisos apagados sem envio (RN005)"]
+```
+
+| Atividade | Fatia 1 — Fila de aviso | Fatia 2 — Reposição e notificação | Fatia 3 — Acompanhamento |
+| :--- | :--- | :--- | :--- |
+| **Pedir aviso** | **US-95**: Como cliente, quero ver o botão "Avise-me" só nos produtos esgotados com o aviso habilitado (`T-P21`).<br>**US-96**: Como cliente, quero entrar na fila de aviso de um produto esgotado uma única vez e poder cancelar minha inscrição (`T-P21`). | — | — |
+| **Ser avisado** | — | **US-97**: Como sistema, quero atender a fila por ordem de inscrição até a quantidade reposta, notificando cada cliente na plataforma, por e-mail e por push e reservando 1 unidade por 30 minutos (`T-P25`).<br>**US-98**: Como cliente, quero ver no menu quantas notificações não li, marcá-las como lidas ou dispensá-las (`T-P22`, `T-P23`).<br>**US-99**: Como cliente, quero usar a minha reserva antes que ela expire (`T-P21`, `T-P23`). | — |
+| **Administrar avisos** | **US-100**: Como administrador, quero que ocultar um produto apague os avisos pendentes sem enviar nada aos clientes. | — | **US-101**: Como administrador, quero ver as filas, os lotes de disparo com os envios por canal e a prévia do atendimento ao repor (`T-P24`, `T-P25`).<br>**US-102**: Como administrador, quero ver a taxa de conversão das notificações em pedidos pagos em até 24 horas (`T-P24`). |
+
+#### Rastreabilidade da Etapa `T4` ↔ Regras (`RN001`–`RN007`) ↔ Cenários BDD (18 cenários, 20 execuções)
+
+| História | Regras (`adm / F005`) | Cenários de `avise-me.feature` | Protótipos |
+| :--- | :--- | :--- | :--- |
+| **US-95** | `RN001` | Exibir o botão Avise-me para produto esgotado · Não exibir fora das condições (3 exemplos) | `T-P21` |
+| **US-96** | `RN001`, `RN002`, `RN007` | Não entrar na fila de produto com estoque · Entrar na fila · Não criar dois avisos · Cancelar a própria inscrição | `T-P21` |
+| **US-97** | `RN003` + Strategy | Reposição atende a fila por ordem · Cada reposição grava um registro de disparo · Reposição maior que a fila · Reserva expira após 30 minutos | `T-P25` |
+| **US-98** | `RN004`, `RN007` | Exibir a quantidade de não lidas · Marcar como lida · Dispensar notificação | `T-P22`, `T-P23` |
+| **US-99** | `RN003` | Reserva expira após 30 minutos (caminho oposto: uso dentro do prazo) | `T-P21`, `T-P23` |
+| **US-100** | `RN005` | Ocultar produto apaga os avisos sem enviar e-mail · Não entrar na fila de produto oculto | — (ação do catálogo) |
+| **US-101** | `RN003`, `RN007` | Cada reposição grava um registro de disparo | `T-P24`, `T-P25` |
+| **US-102** | `RN006`, `RN007` | Convertida em até 24 horas · Não convertida depois de 24 horas · Calcular a taxa de conversão | `T-P24` |
+
+
 ## 4. Resumo de Cobertura Escrita vs. Leitura (Sem Funcionalidades Read-Only)
 
 | Funcionalidade | Operações de Escrita / Mutação | Operações de Leitura / Consulta |
