@@ -12,7 +12,7 @@ Toda funcionalidade do sistema deve ser **completa** (operações de escrita, va
 | :--- | :--- | :--- | :--- | :--- |
 | **Lucas Menezes** | Comunidade e interação | 1. Perfil e amigos<br>2. Decks favoritos<br>3. Avaliação de cartas<br>4. Abertura preferida do anime One Piece | `comunidade` (+ gestão admin em `adm`) | Em implementação fatiada |
 | **Ricardo Freitas** | Compras e organização de cartas | 1. Comprar produto<br>2. Recomendação de cartas<br>3. Wishlist<br>4. Minha coleção | `loja` (1–3) e `comunidade` (4) | BDD + `.cml` incorporados; implementação em equipe paralela |
-| **Thiago Medeiros** | Operação comercial e notificações | 1. Gestão do catálogo<br>2. Gestão de pedidos<br>3. Dashboard de vendas<br>4. Avise-me | `adm` (ver [../docs/thiago-pendente/README.md](../docs/thiago-pendente/README.md)) | T1 (Gestão do catálogo) implementada; T2 a T4 com BDD `@esqueleto` e `.cml` provisório; GoF `Strategy` travado |
+| **Thiago Medeiros** | Operação comercial e notificações | 1. Gestão do catálogo<br>2. Gestão de pedidos<br>3. Dashboard de vendas<br>4. Avise-me | `adm` (ver [../docs/thiago-pendente/README.md](../docs/thiago-pendente/README.md)) | T1 a T4 implementadas (catálogo, pedidos, dashboard e Avise-me), sem `@esqueleto`; `.cml` provisório; GoF `Strategy` travado |
 
 ## Engenharia de Software e Arquitetura (Clean Architecture + 4 Níveis DDD)
 - **MDE** (Model-Driven Engineering) com **Context Mapper** (`.cml`) e **DBML** (`.dbml`)

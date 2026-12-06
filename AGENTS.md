@@ -59,7 +59,7 @@ Cada integrante entrega **4 funcionalidades de complexidade baixa**, conforme o 
 | Thiago Medeiros | Gestão do catálogo | `adm` | `gestao-do-catalogo.feature` | Implementado |
 | Thiago Medeiros | Gestão de pedidos | `adm` | `gestao-de-pedidos.feature` | Implementado |
 | Thiago Medeiros | Dashboard de vendas | `adm` | `dashboard-de-vendas.feature` | Implementado |
-| Thiago Medeiros | Avise-me | `adm` | `avise-me.feature` | Esqueleto (`@esqueleto`) |
+| Thiago Medeiros | Avise-me | `adm` | `avise-me.feature` | Implementado |
 
 Um agente só altera as funcionalidades da **sua** equipe. Para mudar um contrato compartilhado (SPI, autorização, tabela, `.feature` de outra equipe), registre o impacto e peça validação ao `Supervisor` da equipe dona.
 

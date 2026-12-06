@@ -274,6 +274,8 @@ Table SNM_SNAPSHOT_METRICA {
 // Prefixos novos, sem colisão com os existentes: AVR_, LDS_, NTF_, ECN_.
 // Sem Observer: o catálogo (F002) chama o Avise-me por contrato explícito ao repor ou ocultar um produto.
 // A reserva de 30 minutos fica em NTF_; a vitrine da loja publica PCT_ESTOQUE menos as reservas ativas.
+// LDS_ e NTF_ guardam cópia histórica do SKU e do nome (sem FK para PCT_): o produto pode ser excluído
+// depois do disparo sem apagar o histórico de lotes, notificações e conversão (Etapa 3).
 
 Table AVR_AVISO_REPOSICAO {
   AVR_ID bigint [pk, increment]
@@ -283,26 +285,31 @@ Table AVR_AVISO_REPOSICAO {
 
   indexes {
     (AVR_CLIENTE, PCT_ID) [unique, note: 'Um aviso por cliente e produto (RN002)']
-    (PCT_ID, AVR_INSCRITO_EM, AVR_ID) [note: 'Fila ordenada com limite (RN003)']
+    (PCT_ID, AVR_INSCRITO_EM, AVR_ID) [name: 'IX_AVR_FILA', note: 'Fila ordenada com limite (RN003)']
   }
   Note: 'Excluído quando atendido (RN003), cancelado pelo cliente (RN002) ou quando o produto é ocultado (RN005)'
 }
 
 Table LDS_LOTE_DISPARO {
   LDS_ID bigint [pk, increment]
-  PCT_ID bigint [not null, ref: > PCT_PRODUTO_CATALOGO.PCT_ID]
+  LDS_PRODUTO_SKU varchar(100) [not null, note: 'Cópia do PCT_SKU no disparo, sem FK']
+  LDS_PRODUTO_NOME varchar(150) [not null, note: 'Cópia do nome do produto no disparo']
   LDS_ORIGEM varchar(20) [not null, note: 'REPOSICAO, EDICAO_ESTOQUE, DEVOLUCAO (ajuste do catálogo que disparou o EstoqueReposto)']
   LDS_QUANTIDADE_REPOSTA int [not null]
   LDS_ATENDIDOS int [not null]
   LDS_RESTANTES_NA_FILA int [not null]
   LDS_DISPARADO_EM timestamp [not null]
+
+  indexes {
+    (LDS_PRODUTO_SKU, LDS_DISPARADO_EM) [name: 'IX_LDS_PRODUTO', note: 'Lotes por produto, mais recentes primeiro']
+  }
   Note: 'Imutável: um registro por reposição que encontrou fila (RN003)'
 }
 
 Table NTF_NOTIFICACAO {
   NTF_ID bigint [pk, increment]
   NTF_CLIENTE varchar(100) [not null, note: 'USR_ID do cliente atendido']
-  PCT_ID bigint [not null, ref: > PCT_PRODUTO_CATALOGO.PCT_ID]
+  NTF_PRODUTO_SKU varchar(100) [not null, note: 'Cópia do PCT_SKU, sem FK; também é o ID do produto na loja']
   LDS_ID bigint [not null, ref: > LDS_LOTE_DISPARO.LDS_ID]
   NTF_PRODUTO_NOME varchar(150) [not null]
   NTF_LINK varchar(200) [not null, note: '/catalogo/<SKU>']
@@ -313,10 +320,10 @@ Table NTF_NOTIFICACAO {
   NTF_CONVERTIDA_EM timestamp [note: 'Pagamento do produto em até 24 horas (RN006); nulo enquanto não convertida']
 
   indexes {
-    (NTF_CLIENTE, NTF_LEITURA) [note: 'Contador de não lidas (RN004)']
-    (PCT_ID, NTF_RESERVA_STATUS, NTF_RESERVA_EXPIRA_EM) [note: 'Reservas ativas por produto e expiração']
-    (NTF_CLIENTE, PCT_ID, NTF_CRIADA_EM) [note: 'Conversão (RN006)']
-    (NTF_CRIADA_EM) [note: 'Taxa de conversão por período']
+    (NTF_CLIENTE, NTF_LEITURA) [name: 'IX_NTF_LEITURA', note: 'Contador de não lidas (RN004)']
+    (NTF_PRODUTO_SKU, NTF_RESERVA_STATUS, NTF_RESERVA_EXPIRA_EM) [name: 'IX_NTF_RESERVA', note: 'Reservas ativas por produto e expiração']
+    (NTF_CLIENTE, NTF_PRODUTO_SKU, NTF_CRIADA_EM) [name: 'IX_NTF_CONVERSAO', note: 'Conversão (RN006)']
+    (NTF_CRIADA_EM) [name: 'IX_NTF_CRIADA', note: 'Taxa de conversão por período']
   }
 }
 
