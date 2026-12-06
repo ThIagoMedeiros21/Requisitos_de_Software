@@ -1,5 +1,6 @@
 package com.cesar.tgchub.tcghub.infraestrutura.loja;
 
+import java.time.Clock;
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
@@ -12,16 +13,22 @@ import com.cesar.tgchub.tcghub.dominio.comunidade.avaliacaoproduto.AvaliacaoProd
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.CompraVerificadaServico;
 import com.cesar.tgchub.tcghub.dominio.comunidade.compraverificada.spi.ICompraVerificadaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.loja.catalogo.spi.IProdutoLojaRepositorio;
+import com.cesar.tgchub.tcghub.dominio.loja.compra.CompraServico;
 import com.cesar.tgchub.tcghub.dominio.loja.compra.PedidoEventoObserver;
 import com.cesar.tgchub.tcghub.dominio.loja.compra.spi.IPedidoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.loja.endereco.spi.IEnderecoClienteRepositorio;
 import com.cesar.tgchub.tcghub.dominio.loja.estoque.DisponibilidadeEstoqueObserver;
 import com.cesar.tgchub.tcghub.dominio.loja.estoque.spi.IDisponibilidadeProdutoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.loja.frete.FreteServico;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.RecomendacaoPerfilObserver;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.RecomendacaoServico;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.spi.ICartaPopularRepositorio;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.spi.IEventoPerfilRecomendacaoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.spi.IPerfilConsumoCartaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.spi.IPreferenciasUsuarioRepositorio;
+import com.cesar.tgchub.tcghub.dominio.loja.wishlist.PresenteServico;
+import com.cesar.tgchub.tcghub.dominio.loja.wishlist.WishlistAlertaObserver;
+import com.cesar.tgchub.tcghub.dominio.loja.wishlist.spi.IWishlistRepositorio;
 import com.cesar.tgchub.tcghub.infraestrutura.loja.compra.CompraVerificadaPedidoObserver;
 import com.cesar.tgchub.tcghub.infraestrutura.loja.compra.EstoqueCatalogoPedidoObserver;
 import com.cesar.tgchub.tcghub.infraestrutura.loja.compra.PedidoAdmPedidoObserver;
@@ -31,9 +38,19 @@ import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 @Configuration
 public class LojaInfraConfiguracao {
 	@Bean
+	WishlistAlertaObserver wishlistAlertaObserver(IWishlistRepositorio wishlistRepositorio,
+			IProdutoLojaRepositorio produtoLojaRepositorio,
+			IDisponibilidadeProdutoRepositorio disponibilidadeProdutoRepositorio, Clock relogioLoja) {
+		return new WishlistAlertaObserver(wishlistRepositorio, produtoLojaRepositorio,
+				disponibilidadeProdutoRepositorio, relogioLoja);
+	}
+
+	@Bean
 	DisponibilidadeEstoqueObserver disponibilidadeEstoqueObserver(IPedidoRepositorio pedidoRepositorio,
-			IDisponibilidadeProdutoRepositorio disponibilidadeRepositorio) {
-		return new DisponibilidadeEstoqueObserver(pedidoRepositorio, disponibilidadeRepositorio);
+			IDisponibilidadeProdutoRepositorio disponibilidadeRepositorio,
+			WishlistAlertaObserver wishlistAlertaObserver) {
+		return new DisponibilidadeEstoqueObserver(pedidoRepositorio, disponibilidadeRepositorio,
+				List.of(wishlistAlertaObserver));
 	}
 
 	@Bean
@@ -66,6 +83,17 @@ public class LojaInfraConfiguracao {
 	}
 
 	@Bean
+	PresenteServico presenteServico(ISegurancaServico segurancaServico, IWishlistRepositorio wishlistRepositorio,
+			IProdutoLojaRepositorio produtoLojaRepositorio,
+			IDisponibilidadeProdutoRepositorio disponibilidadeProdutoRepositorio,
+			IEnderecoClienteRepositorio enderecoClienteRepositorio, FreteServico freteServico,
+			CompraServico compraServico, Clock relogioLoja) {
+		return new PresenteServico(segurancaServico, wishlistRepositorio, produtoLojaRepositorio,
+				disponibilidadeProdutoRepositorio, enderecoClienteRepositorio, freteServico, compraServico,
+				relogioLoja);
+	}
+
+	@Bean
 	EstoqueCatalogoPedidoObserver estoqueCatalogoPedidoObserver(IPedidoRepositorio pedidoRepositorio,
 			MovimentacaoEstoqueServico movimentacaoEstoqueServico) {
 		return new EstoqueCatalogoPedidoObserver(pedidoRepositorio, movimentacaoEstoqueServico);
@@ -86,10 +114,11 @@ public class LojaInfraConfiguracao {
 	@Bean
 	PedidoEventoObserver pedidoEventoObserver(DisponibilidadeEstoqueObserver disponibilidadeEstoqueObserver,
 			CompraVerificadaPedidoObserver compraVerificadaPedidoObserver,
-			RecomendacaoPerfilObserver recomendacaoPerfilObserver,
+			RecomendacaoPerfilObserver recomendacaoPerfilObserver, WishlistAlertaObserver wishlistAlertaObserver,
 			EstoqueCatalogoPedidoObserver estoqueCatalogoPedidoObserver,
 			PedidoAdmPedidoObserver pedidoAdmPedidoObserver) {
 		return new PedidoEventoObserver(List.of(disponibilidadeEstoqueObserver, compraVerificadaPedidoObserver,
-				recomendacaoPerfilObserver, estoqueCatalogoPedidoObserver, pedidoAdmPedidoObserver));
+				recomendacaoPerfilObserver, wishlistAlertaObserver, estoqueCatalogoPedidoObserver,
+				pedidoAdmPedidoObserver));
 	}
 }

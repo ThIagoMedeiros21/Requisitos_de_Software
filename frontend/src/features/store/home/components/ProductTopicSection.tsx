@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
 import { ProductCard } from '../../checkout/components/ProductCard';
 import type { ProdutoLojaDto, SecaoTematicaVitrineDto } from '../../checkout/types/store.types';
+import { SauloEasterEggCard } from './SauloEasterEggCard';
 
 export function ProductTopicSection({
   secao,
@@ -14,9 +15,14 @@ export function ProductTopicSection({
   adicionandoProdutoId: string | null;
   aoAdicionar: (produto: ProdutoLojaDto) => void;
 }) {
-  if (secao.produtos.length === 0) {
+  const exibirEasterEggSaulo = secao.id === 'mais-famosas';
+
+  if (secao.produtos.length === 0 && !exibirEasterEggSaulo) {
     return null;
   }
+
+  const antesDoEasterEgg = exibirEasterEggSaulo ? secao.produtos.slice(0, 3) : secao.produtos;
+  const depoisDoEasterEgg = exibirEasterEggSaulo ? secao.produtos.slice(3) : [];
 
   return (
     <section aria-labelledby={`secao-${secao.id}`} className="space-y-space-md">
@@ -41,7 +47,17 @@ export function ProductTopicSection({
       </div>
 
       <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
-        {secao.produtos.map((produto) => (
+        {antesDoEasterEgg.map((produto) => (
+          <ProductCard
+            key={produto.produtoId}
+            produto={produto}
+            podeIncluirCarrinho={podeIncluirCarrinho}
+            adicionando={adicionandoProdutoId === produto.produtoId}
+            aoAdicionar={aoAdicionar}
+          />
+        ))}
+        {exibirEasterEggSaulo && <SauloEasterEggCard />}
+        {depoisDoEasterEgg.map((produto) => (
           <ProductCard
             key={produto.produtoId}
             produto={produto}

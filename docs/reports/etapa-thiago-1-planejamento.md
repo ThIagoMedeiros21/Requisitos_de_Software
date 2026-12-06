@@ -16,7 +16,7 @@
 | Modelo relacional | [tcghub/docs/adm/projeto.dbml](../../tcghub/docs/adm/projeto.dbml) | ✅ 9 tabelas novas, nomes maiúsculos, prefixos de 3 letras, IDs autoincrementados, colunas de índice nas listas |
 | Plano técnico | [docs/plans/etapa-thiago-1-gestao-do-catalogo.md](../plans/etapa-thiago-1-gestao-do-catalogo.md) | ✅ Escopo, Strategy, modelo tático, contrato REST, integração, frontend, inventário, testes, decisões, riscos e commits |
 | User Story Map | [docs/user-story-map/README.md §3.8](../user-story-map/README.md) | ✅ US-66 a US-75, sem colidir com US-1 a US-65 já existentes |
-| Protótipos | [docs/prototipos/README.md §6.8](../prototipos/README.md) | ✅ T-P01 a T-P08 mapeados às 8 telas das páginas 3 a 5 do PDF |
+| Protótipos | [docs/prototipos/README.md §6.9](../prototipos/README.md) | ✅ T-P01 a T-P08 mapeados às 8 telas das páginas 3 a 5 do PDF |
 | Linguagem onipresente | [docs/linguagem-onipresente/README.md §13](../linguagem-onipresente/README.md) | ⏳ Reservada para o integrante (decisão da Onda 1); termos provisórios coerentes com `F002.md` |
 | Modelo Context Mapper | [tcghub/docs/adm/projeto.cml](../../tcghub/docs/adm/projeto.cml) | ⏳ Provisório, aguardando o `.cml` do integrante; as diferenças estão listadas no plano, §3 |
 

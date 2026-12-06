@@ -30,7 +30,7 @@ Registro exigido pela disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho
    - o contrato REST;
    - as telas com gráficos em SVG próprio;
    - o inventário, os testes, os riscos e as decisões D1 a D6.
-5. **User Story Map** §3.10 (US-86 a US-94) e **protótipos** §6.10 (T-P16 a T-P20). As telas foram desenhadas porque o PDF não tem nenhuma tela do dashboard.
+5. **User Story Map** §3.10 (US-86 a US-94) e **protótipos** §6.11 (T-P16 a T-P20). As telas foram desenhadas porque o PDF não tem nenhuma tela do dashboard.
 6. **Supervisor:**
    - validou a sintaxe do `.cml`;
    - verificou a colisão de prefixos e a convenção de FKs;

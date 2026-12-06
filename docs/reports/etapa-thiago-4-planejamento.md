@@ -16,7 +16,7 @@
 | Modelo relacional | [tcghub/docs/adm/projeto.dbml](../../tcghub/docs/adm/projeto.dbml) | ✅ 4 tabelas novas (`AVR_`, `LDS_`, `NTF_`, `ECN_`), índice único de RN002 (`AVR_CLIENTE, PCT_ID`), índice de ordem da fila, índice único por canal em `ECN_` e lote imutável |
 | Plano técnico | [docs/plans/etapa-thiago-4-avise-me.md](../plans/etapa-thiago-4-avise-me.md) | ✅ Escopo, Strategy, modelo tático, contrato REST, integração com catálogo, vitrine, carrinho e pagamento, frontend, inventário, testes, decisões, riscos e commits |
 | User Story Map | [docs/user-story-map/README.md §3.11](../user-story-map/README.md) | ✅ US-95 a US-102, sem colidir com US-1 a US-94 |
-| Protótipos | [docs/prototipos/README.md §6.11](../prototipos/README.md) | ✅ T-P21 a T-P25. O PDF não tem telas desta funcionalidade, e isso está declarado na seção |
+| Protótipos | [docs/prototipos/README.md §6.12](../prototipos/README.md) | ✅ T-P21 a T-P25. O PDF não tem telas desta funcionalidade, e isso está declarado na seção |
 | Linguagem onipresente | [docs/linguagem-onipresente/README.md](../linguagem-onipresente/README.md) | ⏳ Reservada para o integrante ([AGENTS.md §8](../../AGENTS.md)) |
 | Modelo Context Mapper | [tcghub/docs/adm/projeto.cml](../../tcghub/docs/adm/projeto.cml) | ⏳ Provisório e inalterado; as diferenças estão listadas no plano, §3 |
 

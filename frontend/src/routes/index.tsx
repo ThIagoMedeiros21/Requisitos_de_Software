@@ -26,6 +26,11 @@ function RedirecionarPedidoParaPedidos() {
   return <Navigate to={`/pedidos/${encodeURIComponent(pedidoId ?? '')}`} replace />;
 }
 
+function RedirecionarWishlistPublica() {
+  const { token } = useParams();
+  return <Navigate to={`/loja/wishlist/publica/${encodeURIComponent(token ?? '')}`} replace />;
+}
+
 export const rotas = [
   {
     path: '/adm',
@@ -125,6 +130,13 @@ export const rotas = [
         },
       },
       {
+        path: 'carta-especial/saulo',
+        lazy: async () => ({
+          Component: (await import('../features/store/home/pages/SauloEasterEggDetailPage'))
+            .SauloEasterEggDetailPage,
+        }),
+      },
+      {
         path: 'carrinho',
         lazy: async () => {
           const [{ CartPage }, { carregarCarrinho }] = await Promise.all([
@@ -152,6 +164,18 @@ export const rotas = [
       { path: 'loja/catalogo', element: <RedirecionarComSearch destino="/catalogo" /> },
       { path: 'loja/produtos/:produtoId', Component: RedirecionarProdutoParaCatalogo },
       { path: 'loja/carrinho', element: <Navigate to="/carrinho" replace /> },
+      {
+        path: 'loja/wishlist/publica/:token',
+        lazy: async () => {
+          const [{ SharedWishlistPage }, { carregarWishlistPublica }] = await Promise.all([
+            import('../features/store/wishlist/pages/SharedWishlistPage'),
+            import('../features/store/wishlist/api/wishlistQueries'),
+          ]);
+          return { Component: SharedWishlistPage, loader: carregarWishlistPublica };
+        },
+      },
+      { path: 'wishlist/publica/:token', Component: RedirecionarWishlistPublica },
+      { path: 'wishlist', element: <Navigate to="/loja/wishlist" replace /> },
       { path: 'comunidade/avaliacoes', element: <RedirecionarComSearch destino="/catalogo" /> },
       { path: 'comunidade/avaliacoes/:produtoId', Component: RedirecionarProdutoParaCatalogo },
       {
@@ -206,6 +230,16 @@ export const rotas = [
                 import('../features/store/recommendations/api/recommendationsQueries'),
               ]);
               return { Component: RecommendationsPage, loader: carregarRecomendacoes };
+            },
+          },
+          {
+            path: 'loja/wishlist',
+            lazy: async () => {
+              const [{ MyWishlistPage }, { carregarMinhaWishlist }] = await Promise.all([
+                import('../features/store/wishlist/pages/MyWishlistPage'),
+                import('../features/store/wishlist/api/wishlistQueries'),
+              ]);
+              return { Component: MyWishlistPage, loader: carregarMinhaWishlist };
             },
           },
 

@@ -2,13 +2,11 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { sair, useAutenticacao } from '../../features/auth/api/authApi';
 import { useUnifiedCart } from '../../features/store/checkout/hooks/useUnifiedCart';
-import { useToastStore } from '../../stores/useToastStore';
 import { Icon } from '../ui/Icon';
 
 export function HeaderNavbar() {
   const { autenticado, usuario, autorizacoesDe } = useAutenticacao();
   const { quantidadeTotalItens } = useUnifiedCart();
-  const publicar = useToastStore((estado) => estado.publicar);
   const navegar = useNavigate();
   const { pathname } = useLocation();
   const [gavetaAberta, definirGavetaAberta] = useState(false);
@@ -23,9 +21,11 @@ export function HeaderNavbar() {
     pathname.startsWith('/loja/catalogo') ||
     pathname.startsWith('/loja/produtos');
   const emRecomendacoes = pathname.startsWith('/loja/recomendacoes');
+  const emWishlist = pathname.startsWith('/loja/wishlist') || pathname.startsWith('/wishlist');
   const emPedidos = pathname.startsWith('/pedidos') || pathname.startsWith('/loja/pedidos');
   const emComunidade = pathname.startsWith('/comunidade');
   const podeConsultarRecomendacoes = autorizacoesDe('recomendacao')?.buscar !== false;
+  const podeConsultarWishlist = autorizacoesDe('wishlist')?.buscar !== false;
 
   useEffect(() => {
     function aoPressionarTecla(evento: KeyboardEvent) {
@@ -138,13 +138,18 @@ export function HeaderNavbar() {
                   )}
                 </Link>
               )}
-              <button
-                type="button"
-                onClick={() => publicar('info', 'Wishlist disponível em breve.')}
-                className="rounded-lg px-3 py-1.5 font-label-md text-label-md text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface"
-              >
-                Wishlist
-              </button>
+              {autenticado && podeConsultarWishlist && (
+                <Link
+                  to="/loja/wishlist"
+                  aria-current={emWishlist ? 'page' : undefined}
+                  className={classeItemNav(emWishlist)}
+                >
+                  Wishlist
+                  {emWishlist && (
+                    <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-cobalt-accent" />
+                  )}
+                </Link>
+              )}
               {autenticado && podeAdministrarAberturas && (
                 <Link
                   to="/adm/aberturas"
@@ -308,6 +313,16 @@ export function HeaderNavbar() {
                     >
                       <Icon nome="auto_awesome" className="text-[18px]" />
                       Recomendações
+                    </Link>
+                  )}
+                  {podeConsultarWishlist && (
+                    <Link
+                      to="/loja/wishlist"
+                      onClick={() => definirGavetaAberta(false)}
+                      className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 font-label-md text-label-md font-semibold text-deep-navy no-underline hover:bg-surface-container-low"
+                    >
+                      <Icon nome="bookmark" className="text-[18px]" />
+                      Wishlist
                     </Link>
                   )}
                   <Link

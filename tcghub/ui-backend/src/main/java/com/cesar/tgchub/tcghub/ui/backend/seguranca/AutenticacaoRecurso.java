@@ -19,6 +19,7 @@ import com.cesar.tgchub.tcghub.dominio.loja.endereco.EnderecoClienteAutorizacoes
 import com.cesar.tgchub.tcghub.dominio.loja.estoque.DisponibilidadeProdutoAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.PreferenciasUsuarioAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.loja.recomendacao.RecomendacaoAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.loja.wishlist.WishlistAutorizacoes;
 
 import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoRecursoAbstrato;
 
@@ -37,6 +38,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final PedidoAutorizacoes pedido;
 	private final PreferenciasUsuarioAutorizacoes preferenciasUsuario;
 	private final RecomendacaoAutorizacoes recomendacao;
+	private final WishlistAutorizacoes wishlist;
 	private final ProdutoAutorizacoes catalogoAdm;
 	private final PedidoAdmAutorizacoes pedidoAdm;
 	private final DashboardAutorizacoes dashboardAdm;
@@ -48,7 +50,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			DisponibilidadeProdutoAutorizacoes disponibilidadeProduto, CarrinhoAutorizacoes carrinho,
 			EnderecoClienteAutorizacoes enderecoCliente, PedidoAutorizacoes pedido,
 			PreferenciasUsuarioAutorizacoes preferenciasUsuario, RecomendacaoAutorizacoes recomendacao,
-			ProdutoAutorizacoes catalogoAdm, PedidoAdmAutorizacoes pedidoAdm, DashboardAutorizacoes dashboardAdm) {
+			WishlistAutorizacoes wishlist, ProdutoAutorizacoes catalogoAdm, PedidoAdmAutorizacoes pedidoAdm,
+			DashboardAutorizacoes dashboardAdm) {
 		super(usuario);
 		this.perfilComunitario = Objects.requireNonNull(perfilComunitario);
 		this.amizade = Objects.requireNonNull(amizade);
@@ -64,6 +67,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.pedido = Objects.requireNonNull(pedido);
 		this.preferenciasUsuario = Objects.requireNonNull(preferenciasUsuario);
 		this.recomendacao = Objects.requireNonNull(recomendacao);
+		this.wishlist = Objects.requireNonNull(wishlist);
 		this.catalogoAdm = Objects.requireNonNull(catalogoAdm);
 		this.pedidoAdm = Objects.requireNonNull(pedidoAdm);
 		this.dashboardAdm = Objects.requireNonNull(dashboardAdm);
@@ -123,6 +127,10 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public RecomendacaoAutorizacoes getRecomendacao() {
 		return recomendacao;
+	}
+
+	public WishlistAutorizacoes getWishlist() {
+		return wishlist;
 	}
 
 	/** Gestão do Catálogo (T1): flags incluir, buscar, alterar, excluir, esgotar e repor. */

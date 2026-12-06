@@ -140,6 +140,35 @@ public final class Pedido implements IAgregado<PedidoIdentificador> {
 				metodoPagamento, subtotal, valorFrete, desconto, total, criadoEm, expiraEm, Optional.empty());
 	}
 
+	public static Pedido criarPresente(UsuarioIdentificador comprador, UsuarioIdentificador destinatario,
+			List<ItemPedido> itens, EnderecoEntrega enderecoEntrega, TarifaFrete frete,
+			MetodoPagamento metodoPagamento, Instant criadoEm) {
+		Objects.requireNonNull(comprador, "O comprador é obrigatório");
+		Objects.requireNonNull(destinatario, "O destinatário do presente é obrigatório");
+		Validate.isTrue(!comprador.equals(destinatario), "Não é permitido criar pedido de presente para si mesmo");
+		Objects.requireNonNull(itens, "Os itens são obrigatórios");
+		Objects.requireNonNull(enderecoEntrega, "O endereço de entrega é obrigatório");
+		Objects.requireNonNull(frete, "A tarifa de frete é obrigatória");
+		Objects.requireNonNull(metodoPagamento, "O método de pagamento é obrigatório");
+		Objects.requireNonNull(criadoEm, "A data de criação é obrigatória");
+
+		var subtotal = calcularSubtotal(itens);
+		var valorFrete = frete.getValor();
+		var desconto = calcularDesconto(metodoPagamento, subtotal);
+		var total = calcularTotal(subtotal, valorFrete, desconto);
+		var expiraEm = criadoEm.plus(PRAZO_EXPIRACAO_MINUTOS, ChronoUnit.MINUTES);
+		var tentativaId = new TentativaPagamentoIdentificador("TENT-1");
+		var tentativaInicial = new TentativaPagamento(tentativaId, metodoPagamento, total,
+				StatusTentativaPagamento.PENDENTE, Optional.empty(), criadoEm, Optional.empty());
+		var eventoCriacao = new EventoPedido("PEDIDO_CRIADO",
+				"Pedido de presente criado com reserva válida por 30 minutos.", criadoEm);
+
+		return new Pedido(Optional.empty(), comprador, Optional.of(destinatario), itens, enderecoEntrega, frete,
+				Envio.aguardandoPagamento(), List.of(tentativaInicial), Optional.of(tentativaId),
+				List.of(eventoCriacao), List.of(), TipoPedido.PRESENTE, StatusPedido.PENDENTE, metodoPagamento,
+				subtotal, valorFrete, desconto, total, criadoEm, expiraEm, Optional.empty());
+	}
+
 	public boolean estaExpirado(Instant agora) {
 		Objects.requireNonNull(agora, "O momento atual é obrigatório");
 		return status == StatusPedido.PENDENTE && agora.isAfter(expiraEm);

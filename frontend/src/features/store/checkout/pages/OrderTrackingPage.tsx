@@ -7,6 +7,7 @@ import { consultaDetalhePedido, useReembolsarPedido } from '../api/storeQueries'
 import { OrderTimelineCard } from '../components/OrderTimelineCard';
 import {
   classeBadgeStatusPedido,
+  ehEnderecoPresenteProtegido,
   formatarDataHoraPtBr,
   formatarMoedaBrl,
   rotuloMetodoPagamento,
@@ -15,13 +16,16 @@ import {
 
 export function OrderTrackingPage() {
   const { pedidoId } = useParams();
-  const { autorizacoesDe } = useAutenticacao();
+  const { usuario, autorizacoesDe } = useAutenticacao();
   const podeReembolsar = Boolean(autorizacoesDe<PedidoAutorizacoes>('pedido')?.reembolsar);
+  const ehAdmin = Boolean(autorizacoesDe('abertura')?.incluir);
 
   const { data: pedido } = useSuspenseQuery(consultaDetalhePedido(pedidoId!));
   const reembolsarPedido = useReembolsarPedido(pedido.pedidoId);
 
   const totalUnidades = pedido.itens.reduce((acc, item) => acc + item.quantidade, 0);
+  const ehPresente = pedido.tipo.toUpperCase() === 'PRESENTE';
+  const enderecoProtegido = ehEnderecoPresenteProtegido(pedido, usuario, ehAdmin);
 
   return (
     <div className="mx-auto max-w-7xl space-y-space-lg px-margin py-space-lg md:px-margin-lg">
@@ -59,6 +63,12 @@ export function OrderTrackingPage() {
             >
               {rotuloStatusPedido(pedido.status)}
             </span>
+            {ehPresente && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-tint px-3 py-1 font-label-sm text-xs font-bold text-ocean-blue">
+                <Icon nome="redeem" className="text-[15px]" />
+                <span>Presente para @{pedido.destinatario}</span>
+              </span>
+            )}
           </div>
           <p className="font-body-sm text-xs text-text-muted">
             Realizado em {formatarDataHoraPtBr(pedido.criadoEm)} • {totalUnidades}{' '}
@@ -160,18 +170,38 @@ export function OrderTrackingPage() {
               Informações de Entrega
             </h2>
             <p className="font-headline-sm text-sm font-bold text-deep-navy">
-              {pedido.destinatario}
+              {ehPresente ? `Destinatário: @${pedido.destinatario}` : pedido.destinatario}
             </p>
-            <p className="font-body-sm text-xs text-on-surface">
-              {pedido.enderecoEntrega.logradouro}, {pedido.enderecoEntrega.numero}
-              {pedido.enderecoEntrega.complemento
-                ? ` • ${pedido.enderecoEntrega.complemento}`
-                : ''}
-            </p>
-            <p className="font-body-sm text-xs text-text-muted">
-              {pedido.enderecoEntrega.bairro} • {pedido.enderecoEntrega.cidade} -{' '}
-              {pedido.enderecoEntrega.uf} • CEP {pedido.enderecoEntrega.cep}
-            </p>
+            {enderecoProtegido ? (
+              <div
+                data-testid="endereco-presente-protegido"
+                className="flex items-start gap-2 rounded-xl border border-ocean-blue/25 bg-sky-tint/50 p-3"
+              >
+                <Icon nome="lock" className="mt-0.5 flex-shrink-0 text-[18px] text-ocean-blue" />
+                <div className="space-y-0.5">
+                  <p className="font-headline-sm text-xs font-bold text-deep-navy">
+                    Endereço protegido do destinatário
+                  </p>
+                  <p className="font-body-sm text-[11px] leading-relaxed text-text-muted">
+                    Por privacidade (RN007), o endereço completo do proprietário da wishlist
+                    permanece oculto para o comprador durante toda a entrega.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="font-body-sm text-xs text-on-surface">
+                  {pedido.enderecoEntrega.logradouro}, {pedido.enderecoEntrega.numero}
+                  {pedido.enderecoEntrega.complemento
+                    ? ` • ${pedido.enderecoEntrega.complemento}`
+                    : ''}
+                </p>
+                <p className="font-body-sm text-xs text-text-muted">
+                  {pedido.enderecoEntrega.bairro} • {pedido.enderecoEntrega.cidade} -{' '}
+                  {pedido.enderecoEntrega.uf} • CEP {pedido.enderecoEntrega.cep}
+                </p>
+              </>
+            )}
             <div className="border-t border-ice-border pt-2 font-body-sm text-xs text-text-muted">
               <p>
                 Modalidade: <strong className="text-deep-navy">{pedido.frete.modalidade}</strong> (

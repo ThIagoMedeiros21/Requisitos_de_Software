@@ -193,6 +193,12 @@ export function MyOrdersPage() {
                   <span className="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label-sm text-[11px] font-semibold text-secondary">
                     {rotuloStatusEnvio(pedido.statusEnvio)}
                   </span>
+                  {pedido.tipo.toUpperCase() === 'PRESENTE' && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-tint px-2.5 py-0.5 font-label-sm text-[11px] font-bold text-ocean-blue">
+                      <Icon nome="redeem" className="text-[14px]" />
+                      <span>Presente para @{pedido.destinatario}</span>
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">

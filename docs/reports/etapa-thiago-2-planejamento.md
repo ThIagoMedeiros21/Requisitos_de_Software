@@ -16,7 +16,7 @@
 | Modelo relacional | [tcghub/docs/adm/projeto.dbml](../../tcghub/docs/adm/projeto.dbml) | ✅ 5 tabelas novas, nomes maiúsculos, prefixos de 3 letras, IDs autoincrementados, colunas de índice nas listas e índices únicos de idempotência |
 | Plano técnico | [docs/plans/etapa-thiago-2-gestao-de-pedidos.md](../plans/etapa-thiago-2-gestao-de-pedidos.md) | ✅ Escopo, Strategy, modelo tático, contrato REST, integração, frontend, inventário, testes, decisões, riscos e commits |
 | User Story Map | [docs/user-story-map/README.md §3.9](../user-story-map/README.md) | ✅ US-76 a US-85, sem colidir com US-1 a US-75 |
-| Protótipos | [docs/prototipos/README.md §6.9](../prototipos/README.md) | ✅ T-P09 a T-P15. O PDF não tem telas desta funcionalidade; as telas foram desenhadas no padrão visual da T1, e isso está declarado na seção |
+| Protótipos | [docs/prototipos/README.md §6.10](../prototipos/README.md) | ✅ T-P09 a T-P15. O PDF não tem telas desta funcionalidade; as telas foram desenhadas no padrão visual da T1, e isso está declarado na seção |
 | Linguagem onipresente | [docs/linguagem-onipresente/README.md §13](../linguagem-onipresente/README.md) | ⏳ Reservada para o integrante (decisão da Onda 1) |
 | Modelo Context Mapper | [tcghub/docs/adm/projeto.cml](../../tcghub/docs/adm/projeto.cml) | ⏳ Provisório e inalterado; as 6 diferenças estão listadas no plano, §3 |
 

@@ -35,6 +35,7 @@ export interface Usuario {
   pedido?: PedidoAutorizacoes;
   preferenciasUsuario?: IAgregadoAutorizacoes;
   recomendacao?: IAgregadoAutorizacoes;
+  wishlist?: IAgregadoAutorizacoes;
   [agregado: string]: unknown;
 }
 

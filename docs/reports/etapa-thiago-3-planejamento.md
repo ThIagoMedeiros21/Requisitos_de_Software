@@ -16,7 +16,7 @@
 | Modelo relacional | [tcghub/docs/adm/projeto.dbml](../../tcghub/docs/adm/projeto.dbml) | ✅ 4 tabelas novas, nomes maiúsculos, prefixos de 3 letras, IDs autoincrementados, coluna de índice na lista de métricas, índices únicos de idempotência (`EVN_ORIGEM`) e de integridade (`SNP_HASH`) |
 | Plano técnico | [docs/plans/etapa-thiago-3-dashboard-de-vendas.md](../plans/etapa-thiago-3-dashboard-de-vendas.md) | ✅ Escopo, Strategy, modelo tático, contrato REST, projeção analítica, frontend, inventário, testes, decisões, riscos e commits |
 | User Story Map | [docs/user-story-map/README.md §3.10](../user-story-map/README.md) | ✅ US-86 a US-94, sem colidir com US-1 a US-85 |
-| Protótipos | [docs/prototipos/README.md §6.10](../prototipos/README.md) | ✅ T-P16 a T-P20. O PDF não tem telas desta funcionalidade; as telas foram desenhadas no padrão visual da T1 e da T2, e isso está declarado na seção |
+| Protótipos | [docs/prototipos/README.md §6.11](../prototipos/README.md) | ✅ T-P16 a T-P20. O PDF não tem telas desta funcionalidade; as telas foram desenhadas no padrão visual da T1 e da T2, e isso está declarado na seção |
 | Linguagem onipresente | [docs/linguagem-onipresente/README.md](../linguagem-onipresente/README.md) | ⏳ Reservada para o integrante ([AGENTS.md §8](../../AGENTS.md)) |
 | Modelo Context Mapper | [tcghub/docs/adm/projeto.cml](../../tcghub/docs/adm/projeto.cml) | ⏳ Provisório e inalterado; as 5 diferenças estão listadas no plano, §3 |
 

@@ -30,7 +30,7 @@ Registro exigido pela disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho
    - o contrato REST;
    - a integração com a loja nos dois sentidos, sem alterar o domínio do Ricardo;
    - o inventário, os testes, os riscos e as decisões D1 a D6.
-5. **User Story Map** §3.9 (US-76 a US-85) e **protótipos** §6.9 (T-P09 a T-P15). As telas foram desenhadas porque o PDF não tem nenhuma tela de pedidos.
+5. **User Story Map** §3.9 (US-76 a US-85) e **protótipos** §6.10 (T-P09 a T-P15). As telas foram desenhadas porque o PDF não tem nenhuma tela de pedidos.
 6. **Supervisor:**
    - validou a sintaxe do `.cml`;
    - verificou a colisão de prefixos e a convenção de FKs;

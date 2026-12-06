@@ -1,7 +1,7 @@
 # Mapa da História do Usuário (User Story Map) — TCGHub
 
 > [!NOTE]
-> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e as entregas de **Ricardo Freitas** (`R1 — Minha coleção` em `comunidade / F005`, `R2 — Comprar produto` em `loja / F001` e **`R3 — Recomendação de cartas`** em `loja / F002`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
+> Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e as **4 entregas de Ricardo Freitas** (`R1 — Minha coleção` em `comunidade / F005`, `R2 — Comprar produto` em `loja / F001`, `R3 — Recomendação de cartas` em `loja / F002` e **`R4 — Wishlist`** em `loja / F003`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
 
 ---
 
@@ -17,8 +17,9 @@ Todas as funcionalidades mapeadas entregam ciclos completos de **escrita (criaç
   5. `comunidade / F005`: **Minha coleção (`R1` — Ricardo Freitas)** (`ColecaoPessoal`, `CotacaoReferencia`, `ColecaoPessoalObserver`)
   6. `loja / F001`: **Comprar produto (`R2` — Ricardo Freitas)** (`Carrinho`, `Pedido`, `DisponibilidadeProduto`, `FreteServico`, `CompraServico`, `PedidoEventoObserver`, `DisponibilidadeEstoqueObserver`)
   7. `loja / F002`: **Recomendação de cartas (`R3` — Ricardo Freitas)** (`PreferenciasUsuario`, `CartaPopular`, `PerfilConsumoCarta`, `EventoPerfilRecomendacao`, `RecomendacaoServico`, `RecomendacaoPerfilObserver`)
+  8. `loja / F003`: **Wishlist (`R4` — Ricardo Freitas)** (`Wishlist`, `ItemWishlist`, `ReservaPresente`, `NotificacaoWishlist`, `WishlistServico`, `PresenteServico`, `WishlistAlertaObserver`)
 - **Glossário base**: [docs/linguagem-onipresente/README.md](../linguagem-onipresente/README.md).
-- **Funcionalidades pendentes de incorporação futura**: [docs/thiago-pendente/README.md](../thiago-pendente/README.md) (4 funcionalidades de Thiago Medeiros) e entrega futura de Ricardo em `loja` (`R4 — Wishlist`).
+- **Funcionalidades pendentes de incorporação futura**: [docs/thiago-pendente/README.md](../thiago-pendente/README.md) (4 funcionalidades de Thiago Medeiros).
 
 ---
 
@@ -34,6 +35,7 @@ flowchart LR
     A6 --> A7["7. Gerenciar Colecao Pessoal e Acompanhar Valuation"]
     A7 --> A8["8. Explorar Catalogo, Gerenciar Carrinho e Comprar Produto (R2)"]
     A8 --> A9["9. Personalizar Preferencias e Descobrir Cartas Recomendadas (R3)"]
+    A9 --> A10["10. Gerenciar Wishlist, Alertas, Compartilhamento e Presentes (R4)"]
 ```
 
 | Coluna do Backbone | Atividade do Usuário / Administrador | Subdomínio / Funcionalidade | Operações de Escrita & Validação | Operações de Leitura & Privacidade |
@@ -47,6 +49,7 @@ flowchart LR
 | **A7** | Gerenciar acervo pessoal (*Binder*), progresso e valuation (`R1`) | `comunidade / F005` | Cadastrar/consolidar `(carta, idioma, condicao)`, editar/zerar (`0` remove), remover, alternar `resumoPublico` | Consultar binder, progresso por coleção (`COUNT DISTINCT`), valuation (com sinalização parcial), resumo público autorizado e aviso de posse na Wishlist |
 | **A8** | Explorar catálogo, gerenciar carrinho, pagar e acompanhar pedidos (`R2`) | `loja / F001` | Adicionar/consolidar/editar/remover item do carrinho (`RN001`), cadastrar/selecionar endereço (`RN005`), criar pedido `PENDENTE` com reserva de 30 min (`RN002`), iniciar/repetir pagamento (`PIX`/`CARTAO` — `RN004`, `RN007`), confirmar pagamento idempotente (`RN006`), expirar/cancelar pedido (`RN008`) e conciliar divergências (`RN010`) | Filtrar catálogo e variantes com estoque disponível (`RN001`), simular frete `PAC`/`SEDEX` (`RN003`), consultar resumo de valores e prazo, listar histórico próprio e rastreamento `Envio` com privacidade (`RN009`) |
 | **A9** | Personalizar preferências e descobrir cartas recomendadas (`R3`) | `loja / F002` | Cadastrar, consultar, alterar e remover `PreferenciasUsuario` (`colecoes`, `cores`, `tipos`, `raridades` múltiplos e `FaixaPreco` `0 <= min <= max` — `RF001`, `RN002`); atualizar/reverter `PerfilConsumoCarta` de forma idempotente via `RecomendacaoPerfilObserver` (`RF002`, `RN001`, `RN007`); adicionar carta recomendada ao carrinho com revalidação de estoque ao vivo (`RF005`, `RN005`) | Consultar recomendações `Para Você` (`40% H / 60% P`, pesos `30/25/15/15/15`, unicidade por `Carta`, penalização `-0,10` para já compradas, disponibilidade ativa — `RF003`, `RF004`, `RF005`, `RN003`, `RN004`, `RN005`), inspecionar breakdown `Por quê?`, e consultar fallback/aba `Populares` (`CartaPopular` — `RF006`, `RN006`) |
+| **A10** | Organizar wishlist, alertas reativos, compartilhamento por token e presentes (`R4`) | `loja / F003` | Cadastrar, editar e remover `ItemWishlist` com unicidade `(carta, condicao)` e `quantidadeDesejada > 0` (`RN001`, `RN002`); habilitar, rotacionar e desabilitar compartilhamento por token revogando acesso (`RN003`); disparar `NotificacaoWishlist` (`PRECO`/`ESTOQUE`) via `WishlistAlertaObserver` com histerese `false -> true` e marcar alertas como lidos (`RN005`, `RN006`, `RN011`); criar pedido de presente (`TipoPedido.PRESENTE`) validando endereço do destinatário e limite `SUM(RESERVADA)+SUM(ADQUIRIDA) <= quantidadeDesejada` (`RN007`–`RN009`); atualizar `ReservaPresente` (`RESERVADA`/`ADQUIRIDA`/`LIBERADA` — `RN010`) | Consultar própria wishlist com `quantidadeRestante`, menor preço compatível e disponibilidade ao vivo (`RN001`, `RN004`); exibir aviso não bloqueante de posse na coleção (`R1 RN007`); consultar alertas gerados (`PRECO`/`ESTOQUE`); visualizar wishlist pública via token em modo somente leitura ocultando integralmente o endereço do destinatário no público, checkout, detalhes e rastreamento (`RN003`, `RN007`) |
 
 ---
 
@@ -244,6 +247,37 @@ flowchart LR
 | **US-64** | `RF005`, `RF007`, `RN005` | `Revalidar disponibilidade ao tentar adicionar carta recomendada cujo estoque acabou` (linhas `69–74`) | `R-P10` (CTA `+ Adicionar` + erro `422` ao vivo) |
 | **US-65** | `RF002`, `RN001`, `RN007` | `Atualizar perfil de consumo apenas em pagamento aprovado e reverter em reembolso sem duplicar eventos` (linhas `95–107`) | `R-P10` (cards de insight atualizados via `RecomendacaoPerfilObserver`) |
 
+### 3.8 `loja / F003` — Wishlist (Detalhamento Etapa `R4` — Ricardo Freitas)
+
+> [!NOTE]
+> Detalhamento operacional da **Etapa `R4` (`loja / F003 — Wishlist`)** alinhado ao frontend standalone `/frontend/` (Design System Stitch *Nautical Blue & White Marketplace*, `projects/18247718655827442438`, `tokens.css`, zero Bootstrap/Angular), ao padrão GoF exclusivo **`Observer`** (`WishlistAlertaObserver` conectado a `PedidoEventoObserver` e aos eventos de alteração de preço/disponibilidade em `LojaInfraConfiguracao`, **zero `Proxy`**), ao grafo acíclico **`loja → comunidade → adm → compartilhado`**, à integração `R1 RN007` (`ColecaoPessoalServico` / `AvisoPosseColecao`), aos protótipos oficiais **`R-P11`–`R-P14`** (`image11.png`–`image14.png` de `TCGHub_Funcionalidades_Ricardo.docx`, com exclusão explícita de Escrow e Boleto) e aos **11 cenários BDD** de [wishlist.feature](../../tcghub/dominio-loja/src/test/resources/features/wishlist.feature).
+
+```mermaid
+flowchart LR
+    W1["1. Adicionar, Editar e Remover Itens + Aviso R1 RN007 (/loja/wishlist)"] --> W2["2. Controlar Privacidade Padrao, Token Publico e Revogacao (RN003)"]
+    W2 --> W3["3. Receber Alertas de Preco e Reposicao via Observer com Histerese (RN005, RN006, RN011)"]
+    W3 --> W4["4. Visitante Acessa Wishlist Compartilhada (/loja/wishlist/publica/:token)"]
+    W4 --> W5["5. Comprar Presente Validando Endereco, Limite e Sigilo (RN007, RN008, RN009)"]
+    W5 --> W6["6. Ciclo ReservaPresente: RESERVADA -> LIBERADA ou ADQUIRIDA (RN010)"]
+```
+
+| Atividade | Fatia 1 — CRUD, Posse `R1` e Token de Privacidade (`R-P11`, `R-P12`) | Fatia 2 — Disponibilidade e Alertas Reativos `Observer` (`R-P11`, `R-P13`) | Fatia 3 — Wishlist Pública, Presente e Reservas (`R-P14`) |
+| :--- | :--- | :--- | :--- |
+| **Gestão da Wishlist (`/loja/wishlist`)** | **US-66**: Como colecionador autenticado, quero adicionar, consultar, editar (`quantidadeDesejada`, `precoAlvo`, flags de alerta) e remover itens da minha wishlist definindo `condicaoDesejada` e `quantidadeDesejada > 0` (`RN001`, rejeitando `<= 0`).<br>**US-67**: Como sistema, quero impedir cadastro duplicado da mesma `(carta, condicaoDesejada)` na wishlist, permitindo condições distintas para a mesma carta (`RN002`), e exibir aviso informativo não bloqueante com o total de cópias já possuídas na `Coleção Pessoal` (`R1 RN007`). | **US-69**: Como colecionador, quero visualizar todos os meus itens (inclusive os atualmente sem variante compatível ou sem estoque, sinalizados como indisponíveis — `RN004`), além de acompanhar o menor preço compatível atual e o saldo `quantidadeRestante`.<br>**US-70**: Como sistema, quero gerar `NotificacaoWishlist` (`PRECO` quando `precoAlvo >= MIN(precoAtual compatível em estoque)` e `ESTOQUE` na reposição de item indisponível) via **`WishlistAlertaObserver`** somente na transição `falso -> verdadeiro` sem spam repetido, rearmando após retorno a `falso`, permitindo ao usuário marcar alertas como lidos (`RN005`, `RN006`, `RN011`). | — |
+| **Compartilhamento & Presentes (`/loja/wishlist/publica/:token`)** | **US-68**: Como colecionador, quero que minha wishlist seja **privada por padrão**, podendo habilitar compartilhamento com token único imprevisível, **rotacionar** o token ou **desabilitar** revogando imediatamente o acesso anterior — bloqueando leitura sem token e qualquer edição/remoção por visitantes (`RN003`). | — | **US-71**: Como visitante autorizado pelo token público, quero visualizar os itens desejados (inclusive indisponíveis, com botão de presente bloqueado — `RN004`), iniciar compra de presente (`TipoPedido.PRESENTE`) somente quando o dono possuir `EnderecoCliente` válido (`RN008`) e dentro do limite `SUM(RESERVADA)+SUM(ADQUIRIDA) <= quantidadeDesejada` ignorando compras pessoais do dono (`RN009`), mantendo o **endereço completo do destinatário oculto** na visualização pública, no checkout, nos detalhes do pedido e no rastreamento (`RN007`).<br>**US-72**: Como sistema, quero manter `ReservaPresente` como `RESERVADA` em falha isolada de pagamento dentro dos 30 minutos, mudar para `LIBERADA` em cancelamento/expiração (devolvendo a unidade à `quantidadeRestante`) e efetivar para `ADQUIRIDA` somente após aprovação do pagamento via `PedidoEventoObserver` → `WishlistAlertaObserver` (`RN010`). |
+
+#### Rastreabilidade Completa da Etapa `R4` ↔ Regras (`RN001`–`RN011`, `R1 RN007`) ↔ Cenários BDD (11/11)
+
+| História | Regras (`loja / F003` + `R1`) | Cenários de `wishlist.feature` (11/11) | Protótipos / Telas |
+| :--- | :--- | :--- | :--- |
+| **US-66** | `RN001` | `Adicionar, consultar, editar e remover item da wishlist` (linhas `13–23`); `Não é possível adicionar item à wishlist com quantidade desejada menor ou igual a zero` (linhas `33–36`) | `R-P11`, `R-P12`, `R-P13` (`/loja/wishlist` + modal) |
+| **US-67** | `RN002`, `R1 RN007` | `Impedir cadastro duplicado da mesma carta com a mesma condição mas permitir condições distintas` (linhas `25–31`) + integração `R1 RN007` (`minha-colecao.feature`: aviso não bloqueante) | `R-P12` (modal adicionar + banner de posse) |
+| **US-68** | `RN003` | `Controlar privacidade padrão, compartilhamento por token único e revogação de acesso` (linhas `40–53`) | `R-P11`, `R-P14` (toggle/rotação/revogação + visão pública) |
+| **US-69** | `RN004` | `Manter item indisponível visível na wishlist porém impedir sua compra como presente` (linhas `57–63`) | `R-P11`, `R-P14` (selo indisponível + CTA bloqueado) |
+| **US-70** | `RN005`, `RN006`, `RN011` | `Gerar alerta de preço considerando o menor preço compatível apenas na transição sem repetição` (linhas `67–78`); `Gerar alerta de reposição apenas na transição de indisponível para disponível sem repetição` (linhas `80–86`) | `R-P11`, `R-P13` (alertas + central `NotificacaoWishlist`) |
+| **US-71** | `RN007`, `RN008`, `RN009` | `Não é possível iniciar compra de presente quando o proprietário não possui endereço válido` (linhas `90–95`); `Comprar presente pela wishlist compartilhada mantendo endereço completo do destinatário oculto` (linhas `97–104`); `Limitar reservas e presentes adquiridos à quantidade desejada ignorando compras pessoais` (linhas `108–116`) | `R-P14` + `R-P08`/`R-P09` (`/loja/wishlist/publica/:token`, checkout de presente, `/pedidos/:pedidoId`) |
+| **US-72** | `RN010` | `Efetivar presente no pagamento e liberar reserva apenas no cancelamento ou expiração` (linhas `118–127`) | `R-P14` + `R-P06`/`R-P07` (checkout/status `ReservaPresente`) |
+
 ---
 
 ### 3.8 `adm / F002` — Gestão do Catálogo (Detalhamento Etapa `T1` — Thiago Medeiros)
@@ -283,7 +317,7 @@ flowchart LR
 ### 3.9 `adm / F003` — Gestão de Pedidos (Detalhamento Etapa `T2` — Thiago Medeiros)
 
 > [!NOTE]
-> Planejamento da **Etapa `T2`**. O PDF não tem telas da Gestão de pedidos; os protótipos `T-P09` a `T-P15` foram desenhados no estilo da T1 (§6.9 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-2-gestao-de-pedidos.md](../plans/etapa-thiago-2-gestao-de-pedidos.md).
+> Planejamento da **Etapa `T2`**. O PDF não tem telas da Gestão de pedidos; os protótipos `T-P09` a `T-P15` foram desenhados no estilo da T1 (§6.10 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-2-gestao-de-pedidos.md](../plans/etapa-thiago-2-gestao-de-pedidos.md).
 
 ```mermaid
 flowchart LR
@@ -317,7 +351,7 @@ flowchart LR
 ### 3.10 `adm / F004` — Dashboard de Vendas (Detalhamento Etapa `T3` — Thiago Medeiros)
 
 > [!NOTE]
-> Planejamento da **Etapa `T3`**. O PDF não tem telas do Dashboard de vendas; os protótipos `T-P16` a `T-P20` foram desenhados no estilo da T1 e da T2 (§6.10 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-3-dashboard-de-vendas.md](../plans/etapa-thiago-3-dashboard-de-vendas.md).
+> Planejamento da **Etapa `T3`**. O PDF não tem telas do Dashboard de vendas; os protótipos `T-P16` a `T-P20` foram desenhados no estilo da T1 e da T2 (§6.11 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-3-dashboard-de-vendas.md](../plans/etapa-thiago-3-dashboard-de-vendas.md).
 
 ```mermaid
 flowchart LR
@@ -351,7 +385,7 @@ flowchart LR
 ### 3.11 `adm / F005` — Avise-me (Detalhamento Etapa `T4` — Thiago Medeiros)
 
 > [!NOTE]
-> Planejamento da **Etapa `T4`**. O PDF não tem telas do Avise-me; os protótipos `T-P21` a `T-P25` foram desenhados no estilo das etapas anteriores (§6.11 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-4-avise-me.md](../plans/etapa-thiago-4-avise-me.md).
+> Planejamento da **Etapa `T4`**. O PDF não tem telas do Avise-me; os protótipos `T-P21` a `T-P25` foram desenhados no estilo das etapas anteriores (§6.12 de [protótipos](../prototipos/README.md)). Plano técnico: [etapa-thiago-4-avise-me.md](../plans/etapa-thiago-4-avise-me.md).
 
 ```mermaid
 flowchart LR
@@ -394,9 +428,10 @@ flowchart LR
 | `comunidade / F005` (Minha coleção — `R1`) | Cadastrar/consolidar item `(carta, idioma, condicao)`; editar quantidade/observações (`0` remove); remover item; registrar/atualizar cotação (`ColecaoPessoalObserver`); alternar `resumoPublico` | Consultar binder pessoal e catálogo `optcgapi.com`; calcular progresso por coleção (`COUNT DISTINCT`) e valuation (com sinalização parcial); consultar resumo público autorizado; consultar posse total para Wishlist (`RN007`) e destaques (`IColecaoCartaConsulta`) |
 | `loja / F001` (Comprar produto — `R2`) | Adicionar/consolidar/editar/remover item no carrinho (`RN001`); cadastrar/selecionar endereço de entrega (`RN005`); criar pedido `PENDENTE` com snapshot de endereço, preço congelado e reserva de 30 min (`RN002`); iniciar/trocar tentativa de pagamento `PIX`/`CARTAO` com recálculo (`RN004`, `RN007`, `RN010`); aprovar pagamento com baixa idempotente (`RN006`); expirar/cancelar pedidos liberando reservas (`RN008`); registrar conciliação para confirmações tardias/divergentes (`RN010`) | Consultar catálogo com filtros (`colecao`, `cor`, `raridade`, `tipo`, `preco`) e variantes/disponibilidade; simular frete `PAC`/`SEDEX` por CEP e peso (`RN003`); visualizar resumo financeiro e prazo restante; listar histórico próprio de pedidos e rastreamento `Envio` com isolamento por usuário (`RN009`) |
 | `loja / F002` (Recomendação de cartas — `R3`) | Cadastrar, atualizar e remover `PreferenciasUsuario` com múltiplos valores e `FaixaPreco` validada (`0 <= min <= max`) (`RF001`, `RN002`); atualizar e reverter `PerfilConsumoCarta` de forma idempotente via `RecomendacaoPerfilObserver` + `EventoPerfilRecomendacao` (`RF002`, `RN007`); adicionar carta recomendada ao carrinho com revalidação de estoque ao vivo (`RF005`, `RN005`) | Consultar recomendações `Para Você` (`40% H / 60% P`, pesos `30/25/15/15/15`, penalização `-0,10` para já compradas, unicidade por `Carta`, disponibilidade ativa — `RF003`, `RF004`, `RF005`), inspecionar justificativa `Por quê?`, e consultar fallback/aba `Populares` (`CartaPopular` — `RF006`, `RN006`) |
+| `loja / F003` (Wishlist — `R4`) | Adicionar, editar (`quantidadeDesejada > 0`, `precoAlvo`, alertas) e remover `ItemWishlist` com unicidade `(carta, condicao)` (`RN001`, `RN002`); habilitar, rotacionar e desabilitar compartilhamento por token (`RN003`); emitir `NotificacaoWishlist` (`PRECO`/`ESTOQUE`) com histerese `false -> true` via `WishlistAlertaObserver` e marcar alertas como lidos (`RN005`, `RN006`, `RN011`); criar pedido de presente (`TipoPedido.PRESENTE`) com `ReservaPresente(RESERVADA)`, efetivar para `ADQUIRIDA` no pagamento ou liberar para `LIBERADA` no cancelamento/expiração (`RN007`–`RN010`) | Consultar própria wishlist com `quantidadeRestante`, menor preço compatível e disponibilidade (`RN001`, `RN004`); consultar aviso não bloqueante de posse na coleção (`R1 RN007`); consultar alertas gerados; consultar wishlist pública via token em modo somente leitura ocultando endereço completo do destinatário no público, checkout, detalhes e rastreamento (`RN003`, `RN007`) |
 
 ---
 
 ## 5. Evolução Futura (Fora do Escopo Atual)
 
-A entrega subsequente de **Ricardo Freitas** em `loja` (`R4 — Wishlist`) e as 4 funcionalidades de **Thiago Medeiros** (`Gestão do catálogo`, `Gestão de pedidos`, `Dashboard de vendas` e `Avise-me`, registradas em [docs/thiago-pendente/README.md](../thiago-pendente/README.md)) serão incorporadas como novas seções e colunas do backbone etapa a etapa, após validação e confirmação explícita do usuário.
+As 4 funcionalidades de **Thiago Medeiros** (`Gestão do catálogo`, `Gestão de pedidos`, `Dashboard de vendas` e `Avise-me`, registradas em [docs/thiago-pendente/README.md](../thiago-pendente/README.md)) serão incorporadas como novas seções e colunas do backbone etapa a etapa, após validação e confirmação explícita do usuário.

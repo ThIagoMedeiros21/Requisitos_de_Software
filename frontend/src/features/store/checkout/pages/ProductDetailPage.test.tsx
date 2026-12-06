@@ -82,7 +82,7 @@ describe('ProductDetailPage (R-P02)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('alterna variantes, valida quantidade contra estoque, simula frete e trata 422 sem Wishlist R4', async () => {
+  it('alterna variantes, valida quantidade contra estoque, simula frete, trata 422 e oferece atalho Adicionar à Wishlist (R4)', async () => {
     let chamadasIncluir = 0;
 
     vi.stubGlobal(
@@ -94,6 +94,7 @@ describe('ProductDetailPage (R-P02)', () => {
             usuario: 'ricardo',
             produtoLoja: { incluir: false, buscar: true, alterar: false, excluir: false },
             carrinho: { incluir: true, buscar: true, alterar: true, excluir: true },
+            wishlist: { incluir: true, buscar: true, alterar: true, excluir: true },
           });
         }
         if (url === '/backend/loja/catalogo/produtos/PRD-OP01-003-NM') {
@@ -155,7 +156,9 @@ describe('ProductDetailPage (R-P02)', () => {
       await screen.findByRole('heading', { name: 'Monkey.D.Luffy (Near Mint)' }),
     ).toBeInTheDocument();
     expect(screen.getByText('3 unidades em estoque')).toBeInTheDocument();
-    expect(within(screen.getByRole('main')).queryByText(/Wishlist/i)).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('main')).getByRole('button', { name: /Adicionar à Wishlist/i }),
+    ).toBeInTheDocument();
 
     // Validação de quantidade acima do disponível (RN001)
     const campoQtd = screen.getByLabelText('Quantidade para compra');

@@ -1,4 +1,4 @@
-import type { MetodoPagamento } from '../types/store.types';
+import type { MetodoPagamento, PedidoDetalheDto } from '../types/store.types';
 
 export function formatarMoedaBrl(valor: number): string {
   return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -155,4 +155,30 @@ export function classeBadgeStatusPedido(status: string): string {
     default:
       return 'bg-surface-container text-secondary';
   }
+}
+
+/**
+ * Identifica pedidos do tipo PRESENTE cujo endereço completo do destinatário deve permanecer
+ * integralmente oculto (RN007 — R4 Wishlist), seja pelo mascaramento já enviado pelo backend
+ * ou quando o usuário autenticado não é o destinatário nem administrador.
+ */
+export function ehEnderecoPresenteProtegido(
+  pedido: Pick<PedidoDetalheDto, 'tipo' | 'destinatario' | 'enderecoEntrega'>,
+  usuarioAtual?: string | null,
+  ehAdmin = false,
+): boolean {
+  if (pedido.tipo.toUpperCase() !== 'PRESENTE') {
+    return false;
+  }
+  const mascaradoServidor =
+    pedido.enderecoEntrega.cep.includes('*') ||
+    pedido.enderecoEntrega.numero.includes('*') ||
+    pedido.enderecoEntrega.logradouro.toLowerCase().includes('endereço protegido');
+  if (mascaradoServidor) {
+    return true;
+  }
+  if (!ehAdmin && usuarioAtual && usuarioAtual !== pedido.destinatario) {
+    return true;
+  }
+  return false;
 }

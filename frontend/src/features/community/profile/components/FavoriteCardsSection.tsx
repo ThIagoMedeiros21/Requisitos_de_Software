@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
-import { useToastStore } from '../../../../stores/useToastStore';
+import { useAutenticacao } from '../../../auth/api/authApi';
+import { useMinhaWishlistOpcional } from '../../../store/wishlist/api/wishlistQueries';
+import { AddWishlistCardModal } from '../../../store/wishlist/components/AddWishlistCardModal';
 import { useRemoverCartaFavorita } from '../api/profileQueries';
 import { useProfileUiStore } from '../stores/useProfileUiStore';
 import type { CartaDestaqueDto, PerfilComunitarioVisaoDto } from '../types/profile.types';
@@ -56,9 +58,18 @@ function IlustracaoCartaNautica({ carta }: { carta: CartaDestaqueDto }) {
 
 export function FavoriteCardsSection({ perfil }: { perfil: PerfilComunitarioVisaoDto }) {
   const abrirModalSlot = useProfileUiStore((estado) => estado.abrirModalSlot);
-  const publicar = useToastStore((estado) => estado.publicar);
+  const { autenticado, autorizacoesDe } = useAutenticacao();
   const removerCarta = useRemoverCartaFavorita(perfil.id);
   const [imagensComFalha, definirImagensComFalha] = useState<Record<string, boolean>>({});
+  const [cartaWishlist, definirCartaWishlist] = useState<{
+    cartaId: string;
+    condicao: string;
+  } | null>(null);
+
+  const podeConsultarWishlist = Boolean(autorizacoesDe('wishlist')?.buscar);
+  const { data: minhaWishlist } = useMinhaWishlistOpcional(
+    cartaWishlist !== null && autenticado && podeConsultarWishlist,
+  );
 
   const preenchidos = perfil.cartasFavoritas.length;
   const slots = Array.from({ length: TOTAL_SLOTS }, (_, indice) => {
@@ -243,9 +254,14 @@ export function FavoriteCardsSection({ perfil }: { perfil: PerfilComunitarioVisa
                     </Link>
                     <button
                       type="button"
-                      title="Desejar Carta"
+                      title="Adicionar à Wishlist"
                       aria-label={`Salvar ${nome} na Wishlist`}
-                      onClick={() => publicar('sucesso', 'Carta salva na sua Wishlist!')}
+                      onClick={() =>
+                        definirCartaWishlist({
+                          cartaId: codigo,
+                          condicao: carta.edicaoCondicao || 'Near Mint',
+                        })
+                      }
                       className="rounded-lg bg-surface-container-low p-1.5 text-deep-navy transition-colors hover:bg-sky-tint"
                     >
                       <Icon nome="bookmark" className="text-[18px]" />
@@ -257,6 +273,14 @@ export function FavoriteCardsSection({ perfil }: { perfil: PerfilComunitarioVisa
           })}
         </div>
       )}
+
+      <AddWishlistCardModal
+        aberto={cartaWishlist !== null}
+        cartaInicial={cartaWishlist?.cartaId ?? null}
+        condicaoInicial={cartaWishlist?.condicao ?? null}
+        itensAtuais={minhaWishlist?.itens ?? []}
+        onFechar={() => definirCartaWishlist(null)}
+      />
     </section>
   );
 }
