@@ -5,6 +5,10 @@ import org.springframework.context.annotation.Configuration;
 
 import com.cesar.tgchub.tcghub.dominio.IUsuarioContaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.spi.IAnimeThemesConsulta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.spi.ICartaRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.colecao.spi.IColecaoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.deck.spi.IDeckRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IProdutoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.ColecaoPessoalObserver;
 import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.ICatalogoCartaConsulta;
 import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.IColecaoPessoalObserver;
@@ -37,8 +41,11 @@ public class ComunidadeInfraConfiguracao {
 	}
 
 	@Bean
-	ICatalogoDeckConsulta catalogoDeckConsulta() {
-		return new CatalogoDeckConsultaInfra();
+	ICatalogoDeckConsulta catalogoDeckConsulta(IDeckRepositorio deckRepositorio, ICartaRepositorio cartaRepositorio,
+			IColecaoRepositorio colecaoRepositorio, IProdutoRepositorio produtoRepositorio,
+			ICatalogoCartaConsulta catalogoCartaConsulta) {
+		return new CatalogoDeckConsultaInfra(deckRepositorio, cartaRepositorio, colecaoRepositorio, produtoRepositorio,
+				catalogoCartaConsulta);
 	}
 
 	@Bean

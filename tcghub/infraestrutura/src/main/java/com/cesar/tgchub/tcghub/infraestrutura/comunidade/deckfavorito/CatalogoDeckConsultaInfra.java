@@ -1,230 +1,236 @@
 package com.cesar.tgchub.tcghub.infraestrutura.comunidade.deckfavorito;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
-import org.jspecify.annotations.Nullable;
-
+import com.cesar.tgchub.tcghub.dominio.adm.carta.Carta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.CodigoCarta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.CorCarta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.TipoCarta;
+import com.cesar.tgchub.tcghub.dominio.adm.carta.spi.ICartaRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.colecao.ColecaoIdentificador;
+import com.cesar.tgchub.tcghub.dominio.adm.colecao.spi.IColecaoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.deck.Deck;
+import com.cesar.tgchub.tcghub.dominio.adm.deck.spi.IDeckRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.CategoriaProduto;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.FiltroProdutoCatalogo;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.Produto;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.Visibilidade;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IProdutoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.ICatalogoCartaConsulta;
 import com.cesar.tgchub.tcghub.dominio.comunidade.deckfavorito.ComposicaoDeck;
 import com.cesar.tgchub.tcghub.dominio.comunidade.deckfavorito.DeckIdentificador;
 import com.cesar.tgchub.tcghub.dominio.comunidade.deckfavorito.ItemComposicaoDeck;
 import com.cesar.tgchub.tcghub.dominio.comunidade.deckfavorito.spi.ICatalogoDeckConsulta;
+import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.CartaColecaoResumo;
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.CartaIdentificador;
 
+/**
+ * Implementação real do contrato {@link ICatalogoDeckConsulta} conectada
+ * exclusivamente aos repositórios do catálogo administrativo ({@code adm/catalogo})
+ * sem acoplamento ao banco da loja, mediada por {@code CatalogoDeckProxy}.
+ */
 public class CatalogoDeckConsultaInfra implements ICatalogoDeckConsulta {
 	private static final String BASE_IMG = "https://optcgapi.com/media/static/Card_Images/";
 
-	private static final List<ComposicaoDeck> CATALOGO = List.of(criarSt01StrawHatCrew(), criarSt10TheThreeCaptains(),
-			criarSt04AnimalKingdomPirates(), criarOp01RedZoroRush(), criarOp01BlueCrocodileControl(),
-			criarSt09YamatoInativo());
+	private static final Map<TipoCarta, String> TIPOS_OPTCG = Map.of(TipoCarta.LIDER, "Leader", TipoCarta.PERSONAGEM,
+			"Character", TipoCarta.EVENTO, "Event", TipoCarta.PALCO, "Stage", TipoCarta.DON, "DON!!");
+
+	private static final Map<CorCarta, String> CORES_PT = Map.of(CorCarta.VERMELHO, "Vermelho", CorCarta.VERDE,
+			"Verde", CorCarta.AZUL, "Azul", CorCarta.ROXO, "Roxo", CorCarta.PRETO, "Preto", CorCarta.AMARELO,
+			"Amarelo");
+
+	private static final Map<String, List<String>> ALIASES_COR = Map.ofEntries(
+			Map.entry("vermelho", List.of("vermelho", "red")),
+			Map.entry("red", List.of("vermelho", "red")),
+			Map.entry("verde", List.of("verde", "green")),
+			Map.entry("green", List.of("verde", "green")),
+			Map.entry("azul", List.of("azul", "blue")),
+			Map.entry("blue", List.of("azul", "blue")),
+			Map.entry("roxo", List.of("roxo", "purple")),
+			Map.entry("purple", List.of("roxo", "purple")),
+			Map.entry("preto", List.of("preto", "black")),
+			Map.entry("black", List.of("preto", "black")),
+			Map.entry("amarelo", List.of("amarelo", "yellow")),
+			Map.entry("yellow", List.of("amarelo", "yellow")));
+
+	private final IDeckRepositorio deckRepositorio;
+	private final ICartaRepositorio cartaRepositorio;
+	private final IColecaoRepositorio colecaoRepositorio;
+	private final IProdutoRepositorio produtoRepositorio;
+	private final ICatalogoCartaConsulta catalogoCartaConsulta;
+
+	public CatalogoDeckConsultaInfra(IDeckRepositorio deckRepositorio, ICartaRepositorio cartaRepositorio,
+			IColecaoRepositorio colecaoRepositorio, IProdutoRepositorio produtoRepositorio,
+			ICatalogoCartaConsulta catalogoCartaConsulta) {
+		this.deckRepositorio = Objects.requireNonNull(deckRepositorio, "O repositório de decks é obrigatório");
+		this.cartaRepositorio = Objects.requireNonNull(cartaRepositorio, "O repositório de cartas é obrigatório");
+		this.colecaoRepositorio = Objects.requireNonNull(colecaoRepositorio, "O repositório de coleções é obrigatório");
+		this.produtoRepositorio = Objects.requireNonNull(produtoRepositorio, "O repositório de produtos é obrigatório");
+		this.catalogoCartaConsulta = Objects.requireNonNull(catalogoCartaConsulta,
+				"O catálogo de cartas é obrigatório");
+	}
 
 	@Override
 	public List<ComposicaoDeck> pesquisarAtivos(String termo) {
 		Objects.requireNonNull(termo);
 		var filtro = termo.trim().toLowerCase(Locale.ROOT);
-		return CATALOGO.stream().filter(ComposicaoDeck::isAtivo)
-				.filter(deck -> filtro.isEmpty()
-						|| deck.getDeck().toString().toLowerCase(Locale.ROOT).contains(filtro)
-						|| deck.getNomeDeck().toLowerCase(Locale.ROOT).contains(filtro)
-						|| deck.getLider().toLowerCase(Locale.ROOT).contains(filtro)
-						|| deck.getCor().toLowerCase(Locale.ROOT).contains(filtro))
+		var contexto = carregarContextoCatalogo();
+
+		return deckRepositorio.listarTodos().stream()
+				.map(deck -> paraComposicao(deck, contexto))
+				.filter(ComposicaoDeck::isAtivo)
+				.filter(deck -> correspondeTermo(deck, filtro))
 				.toList();
 	}
 
 	@Override
 	public Optional<ComposicaoDeck> buscarPorIdentificador(DeckIdentificador deck) {
 		Objects.requireNonNull(deck);
-		return CATALOGO.stream().filter(item -> item.getDeck().equals(deck)).findFirst();
+		var admId = new com.cesar.tgchub.tcghub.dominio.adm.deck.DeckIdentificador(deck.toString());
+		if (!deckRepositorio.existePorIdentificador(admId)) {
+			return Optional.empty();
+		}
+		var encontrado = deckRepositorio.buscarPorIdentificador(admId);
+		return Optional.of(paraComposicao(encontrado, carregarContextoCatalogo()));
 	}
 
-	private static ItemComposicaoDeck item(String codigo, String nome, String setId, String setName, String rarity,
-			String color, String type, @Nullable String cost, @Nullable String power, @Nullable String subTypes,
-			@Nullable String counter, @Nullable String attribute, int quantidade, String marketPrice,
-			String inventoryPrice) {
-		return new ItemComposicaoDeck(new CartaIdentificador(codigo), nome, setId, setName, rarity, color, type,
-				Optional.ofNullable(cost), Optional.ofNullable(power), Optional.ofNullable(subTypes),
-				Optional.ofNullable(counter), Optional.ofNullable(attribute), quantidade, new BigDecimal(marketPrice),
-				new BigDecimal(inventoryPrice), codigo, BASE_IMG + codigo + ".jpg");
+	public static boolean correspondeCor(String corDeck, String filtroCor) {
+		var filtro = filtroCor.trim().toLowerCase(Locale.ROOT);
+		if (filtro.isEmpty()) {
+			return true;
+		}
+		var corNormalizada = corDeck.toLowerCase(Locale.ROOT);
+		if (corNormalizada.contains(filtro)) {
+			return true;
+		}
+		var aliases = ALIASES_COR.get(filtro);
+		return aliases != null && aliases.stream().anyMatch(corNormalizada::contains);
 	}
 
-	private static ComposicaoDeck criarSt01StrawHatCrew() {
-		return new ComposicaoDeck(new DeckIdentificador("ST01"), "Straw Hat Crew", "Monkey.D.Luffy (ST01-001)",
-				"ST01-001", BASE_IMG + "ST01-001.jpg", "Red", true,
-				List.of(item("ST01-001", "Monkey.D.Luffy", "ST-01", "Straw Hat Crew", "L", "Red", "Leader", null,
-						"5000", "Supernovas / Straw Hat Crew", null, "Strike", 1, "12.50", "10.00"),
-						item("ST01-007", "Nami", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "1", "1000",
-								"Straw Hat Crew", "1000", "Special", 4, "4.20", "3.50"),
-						item("ST01-006", "Tony Tony.Chopper", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "1",
-								"1000", "Animal / Straw Hat Crew", null, "Strike", 4, "3.90", "3.10"),
-						item("ST01-002", "Usopp", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "2", "2000",
-								"Straw Hat Crew", "1000", "Ranged", 4, "2.50", "2.00"),
-						item("ST01-004", "Sanji", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "2", "4000",
-								"Straw Hat Crew", null, "Strike", 4, "5.10", "4.40"),
-						item("ST01-011", "Brook", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "2", "3000",
-								"Straw Hat Crew", "2000", "Slash", 4, "8.90", "7.80"),
-						item("ST01-013", "Roronoa Zoro", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "3",
-								"5000", "Supernovas / Straw Hat Crew", null, "Slash", 4, "7.40", "6.20"),
-						item("ST01-008", "Nico Robin", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "3", "5000",
-								"Straw Hat Crew", "1000", "Wisdom", 4, "3.10", "2.50"),
-						item("ST01-010", "Franky", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "4", "6000",
-								"Straw Hat Crew", "1000", "Strike", 4, "2.80", "2.20"),
-						item("ST01-005", "Jinbe", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "3", "5000",
-								"Fish-Man / Straw Hat Crew", null, "Strike", 4, "2.40", "1.90"),
-						item("ST01-012", "Monkey.D.Luffy", "ST-01", "Straw Hat Crew", "SR", "Red", "Character", "5",
-								"6000", "Supernovas / Straw Hat Crew", null, "Strike", 4, "16.50", "14.20"),
-						item("ST01-014", "Guard Point", "ST-01", "Straw Hat Crew", "C", "Red", "Event", "1", null,
-								"Animal / Straw Hat Crew", null, null, 4, "4.50", "3.80"),
-						item("ST01-015", "Gum-Gum Jet Pistol", "ST-01", "Straw Hat Crew", "C", "Red", "Event", "4",
-								null, "Supernovas / Straw Hat Crew", null, null, 4, "9.80", "8.40"),
-						item("ST01-017", "Thousand Sunny", "ST-01", "Straw Hat Crew", "C", "Red", "Stage", "2", null,
-								"Straw Hat Crew", null, null, 2, "3.60", "3.00")));
+	private static boolean correspondeTermo(ComposicaoDeck deck, String filtro) {
+		if (filtro.isEmpty()) {
+			return true;
+		}
+		return deck.getDeck().toString().toLowerCase(Locale.ROOT).contains(filtro)
+				|| deck.getNomeDeck().toLowerCase(Locale.ROOT).contains(filtro)
+				|| deck.getLider().toLowerCase(Locale.ROOT).contains(filtro)
+				|| deck.getLiderCodigo().toLowerCase(Locale.ROOT).contains(filtro)
+				|| correspondeCor(deck.getCor(), filtro);
 	}
 
-	private static ComposicaoDeck criarSt10TheThreeCaptains() {
-		return new ComposicaoDeck(new DeckIdentificador("ST10"), "The Three Captains", "Trafalgar Law (ST10-001)",
-				"ST10-001", BASE_IMG + "ST10-001.jpg", "Red/Purple", true,
-				List.of(item("ST10-001", "Trafalgar Law", "ST-10", "The Three Captains", "L", "Red/Purple", "Leader",
-						null, "5000", "Heart Pirates", null, "Slash", 1, "19.90", "17.00"),
-						item("ST10-004", "Sanji", "ST-10", "The Three Captains", "C", "Red", "Character", "6", "6000",
-								"Straw Hat Crew", "1000", "Strike", 4, "3.20", "2.60"),
-						item("ST10-005", "Jinbe", "ST-10", "The Three Captains", "C", "Red", "Character", "2", "2000",
-								"Fish-Man / Straw Hat Crew", "2000", "Strike", 4, "4.50", "3.80"),
-						item("ST10-006", "Monkey.D.Luffy", "ST-10", "The Three Captains", "SR", "Red", "Character", "10",
-								"11000", "Straw Hat Crew", null, "Strike", 4, "14.80", "12.50"),
-						item("ST10-007", "Killer", "ST-10", "The Three Captains", "C", "Purple", "Character", "5",
-								"6000", "Kid Pirates", "1000", "Slash", 4, "2.90", "2.30"),
-						item("ST10-008", "Shachi & Penguin", "ST-10", "The Three Captains", "C", "Purple", "Character",
-								"4", "5000", "Heart Pirates", "2000", "Ranged", 4, "7.80", "6.50"),
-						item("ST10-009", "Jean Bart", "ST-10", "The Three Captains", "C", "Purple", "Character", "4",
-								"5000", "Heart Pirates", "1000", "Strike", 4, "3.40", "2.80"),
-						item("ST10-010", "Trafalgar Law", "ST-10", "The Three Captains", "SR", "Purple", "Character",
-								"4", "5000", "Heart Pirates", "1000", "Slash", 4, "18.50", "16.00"),
-						item("ST10-011", "Heat", "ST-10", "The Three Captains", "C", "Purple", "Character", "3", "4000",
-								"Kid Pirates", "1000", "Special", 4, "2.10", "1.70"),
-						item("ST10-012", "Bepo", "ST-10", "The Three Captains", "C", "Purple", "Character", "4", "5000",
-								"Minks / Heart Pirates", "1000", "Strike", 4, "4.90", "4.10"),
-						item("ST10-013", "Eustass\"Captain\"Kid", "ST-10", "The Three Captains", "SR", "Purple",
-								"Character", "7", "8000", "Kid Pirates", null, "Special", 4, "22.00", "19.00"),
-						item("ST10-014", "Wire", "ST-10", "The Three Captains", "C", "Purple", "Character", "3", "3000",
-								"Kid Pirates", "1000", "Slash", 4, "2.60", "2.10"),
-						item("ST10-015", "Gum-Gum Giant Sumo Slap", "ST-10", "The Three Captains", "C", "Red", "Event",
-								"1", null, "Straw Hat Crew", null, null, 4, "3.10", "2.50"),
-						item("ST10-016", "Gum-Gum Kong Gatling", "ST-10", "The Three Captains", "C", "Red", "Event",
-								"5", null, "Straw Hat Crew", null, null, 2, "3.80", "3.00")));
+	private ContextoCatalogo carregarContextoCatalogo() {
+		var produtos = produtoRepositorio.listar(FiltroProdutoCatalogo.semFiltros());
+		Map<String, List<Produto>> produtosPorDeck = new HashMap<>();
+		Map<String, BigDecimal> precoCartaPorCodigo = new HashMap<>();
+
+		for (var produto : produtos) {
+			if (produto.getCategoria() == CategoriaProduto.DECK && produto.getDeck().isPresent()) {
+				produtosPorDeck.computeIfAbsent(produto.getDeck().get().toString(), k -> new ArrayList<>()).add(produto);
+			}
+			if (produto.getCategoria() == CategoriaProduto.CARTA_AVULSA && produto.getCarta().isPresent()
+					&& produto.getVisibilidade() != Visibilidade.OCULTO) {
+				precoCartaPorCodigo.putIfAbsent(produto.getCarta().get().toString().toUpperCase(Locale.ROOT),
+						produto.getPreco());
+			}
+		}
+		return new ContextoCatalogo(produtosPorDeck, precoCartaPorCodigo);
 	}
 
-	private static ComposicaoDeck criarSt04AnimalKingdomPirates() {
-		return new ComposicaoDeck(new DeckIdentificador("ST04"), "Animal Kingdom Pirates", "Kaido (ST04-001)",
-				"ST04-001", BASE_IMG + "ST04-001.jpg", "Purple", true,
-				List.of(item("ST04-001", "Kaido", "ST-04", "Animal Kingdom Pirates", "L", "Purple", "Leader", null,
-						"5000", "The Four Emperors / Animal Kingdom Pirates", null, "Strike", 1, "11.00", "9.50"),
-						item("ST04-002", "Ulti", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Character", "4",
-								"5000", "Animal Kingdom Pirates", "2000", "Strike", 4, "6.40", "5.50"),
-						item("ST04-003", "Kaido", "ST-04", "Animal Kingdom Pirates", "SR", "Purple", "Character", "9",
-								"10000", "The Four Emperors / Animal Kingdom Pirates", null, "Strike", 4, "19.20",
-								"16.50"),
-						item("ST04-004", "King", "ST-04", "Animal Kingdom Pirates", "SR", "Purple", "Character", "6",
-								"7000", "Animal Kingdom Pirates", null, "Special", 4, "14.50", "12.00"),
-						item("ST04-005", "Queen", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Character", "5",
-								"6000", "Animal Kingdom Pirates", "1000", "Strike", 4, "38.00", "34.00"),
-						item("ST04-006", "Sasaki", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Character", "3",
-								"4000", "Animal Kingdom Pirates", "1000", "Strike", 4, "2.30", "1.90"),
-						item("ST04-008", "Jack", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Character", "3",
-								"4000", "Animal Kingdom Pirates", "1000", "Strike", 4, "4.10", "3.40"),
-						item("ST04-010", "Who's.Who", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Character",
-								"3", "3000", "Animal Kingdom Pirates", null, "Slash", 4, "3.60", "2.90"),
-						item("ST04-011", "Black Maria", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Character",
-								"2", "2000", "Animal Kingdom Pirates", "1000", "Special", 4, "2.80", "2.20"),
-						item("ST04-012", "Page One", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Character", "4",
-								"6000", "Animal Kingdom Pirates", "1000", "Strike", 4, "2.50", "2.00"),
-						item("ST04-014", "Lead Performer \"Disaster\"", "ST-04", "Animal Kingdom Pirates", "C",
-								"Purple", "Event", "4", null, "Animal Kingdom Pirates", null, null, 4, "3.00", "2.40"),
-						item("ST04-016", "Blast Breath", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Event", "1",
-								null, "The Four Emperors / Animal Kingdom Pirates", null, null, 4, "5.20", "4.40"),
-						item("ST04-015", "Brachio Bomber", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Event",
-								"6", null, "Animal Kingdom Pirates", null, null, 2, "2.40", "1.90"),
-						item("ST04-017", "Onigashima Island", "ST-04", "Animal Kingdom Pirates", "C", "Purple", "Stage",
-								"3", null, "Animal Kingdom Pirates", null, null, 4, "9.50", "8.10")));
+	private ComposicaoDeck paraComposicao(Deck deck, ContextoCatalogo contexto) {
+		var admDeckId = deck.getIdentificador().orElseThrow().toString();
+		var liderItem = montarItemCarta(deck.getLider(), 1, true, contexto);
+
+		var itens = new ArrayList<ItemComposicaoDeck>(1 + deck.getComposicao().size());
+		itens.add(liderItem);
+		for (var itemAdm : deck.getComposicao()) {
+			itens.add(montarItemCarta(itemAdm.carta(), itemAdm.quantidade(), false, contexto));
+		}
+
+		var liderRotulo = "%s (%s)".formatted(liderItem.getNomeCarta(), liderItem.getCarta().toString());
+		var produtosDoDeck = contexto.produtosPorDeck().getOrDefault(admDeckId, List.of());
+		boolean ativo = produtosDoDeck.isEmpty()
+				|| produtosDoDeck.stream().anyMatch(p -> p.getVisibilidade() != Visibilidade.OCULTO);
+
+		return new ComposicaoDeck(new DeckIdentificador(admDeckId), deck.getNome(), liderRotulo,
+				liderItem.getCarta().toString(), liderItem.getCardImage(), liderItem.getCardColor(), ativo, itens);
 	}
 
-	private static ComposicaoDeck criarOp01RedZoroRush() {
-		return new ComposicaoDeck(new DeckIdentificador("OP01-ZORO"), "Red Zoro Rush", "Roronoa Zoro (OP01-001)",
-				"OP01-001", BASE_IMG + "OP01-001.jpg", "Red", true,
-				List.of(item("OP01-001", "Roronoa Zoro", "OP-01", "Romance Dawn", "L", "Red", "Leader", null, "5000",
-						"Supernovas / Straw Hat Crew", null, "Slash", 1, "68.90", "62.00"),
-						item("OP01-016", "Nami", "OP-01", "Romance Dawn", "R", "Red", "Character", "1", "2000",
-								"Straw Hat Crew", "1000", "Special", 4, "18.50", "15.90"),
-						item("OP01-006", "Otama", "OP-01", "Romance Dawn", "UC", "Red", "Character", "1", "0",
-								"Land of Wano", "2000", "Special", 4, "9.90", "8.00"),
-						item("OP01-025", "Roronoa Zoro", "OP-01", "Romance Dawn", "SR", "Red", "Character", "3", "5000",
-								"Supernovas / Straw Hat Crew", null, "Slash", 4, "54.00", "48.50"),
-						item("OP01-013", "Sanji", "OP-01", "Romance Dawn", "R", "Red", "Character", "2", "3000",
-								"Straw Hat Crew", "2000", "Strike", 4, "12.00", "10.20"),
-						item("OP01-017", "Nico Robin", "OP-01", "Romance Dawn", "R", "Red", "Character", "3", "4000",
-								"Straw Hat Crew", "1000", "Strike", 4, "8.40", "7.10"),
-						item("OP01-015", "Tony Tony.Chopper", "OP-01", "Romance Dawn", "UC", "Red", "Character", "3",
-								"4000", "Animal / Straw Hat Crew", "1000", "Strike", 4, "4.20", "3.50"),
-						item("OP01-022", "Brook", "OP-01", "Romance Dawn", "UC", "Red", "Character", "4", "5000",
-								"Straw Hat Crew", "1000", "Slash", 4, "5.80", "4.90"),
-						item("OP01-024", "Monkey.D.Luffy", "OP-01", "Romance Dawn", "SR", "Red", "Character", "2",
-								"3000", "Supernovas / Straw Hat Crew", "1000", "Strike", 4, "19.50", "17.00"),
-						item("ST01-006", "Tony Tony.Chopper", "ST-01", "Straw Hat Crew", "C", "Red", "Character", "1",
-								"1000", "Animal / Straw Hat Crew", null, "Strike", 4, "3.90", "3.10"),
-						item("OP01-029", "Radical Beam!!", "OP-01", "Romance Dawn", "UC", "Red", "Event", "1", null,
-								"Straw Hat Crew", null, null, 4, "7.90", "6.80"),
-						item("ST01-015", "Gum-Gum Jet Pistol", "ST-01", "Straw Hat Crew", "C", "Red", "Event", "4",
-								null, "Supernovas / Straw Hat Crew", null, null, 4, "9.80", "8.40"),
-						item("OP01-026", "Gum-Gum Fire-Fist Pistol Red Hawk", "OP-01", "Romance Dawn", "R", "Red",
-								"Event", "2", null, "Supernovas / Straw Hat Crew", null, null, 4, "6.50", "5.50"),
-						item("OP01-120", "Shanks", "OP-01", "Romance Dawn", "SEC", "Red", "Character", "9", "10000",
-								"Four Emperors / Red-Haired Pirates", null, "Slash", 2, "320.00", "295.00")));
+	private ItemComposicaoDeck montarItemCarta(CodigoCarta codigoCarta, int quantidade, boolean forcarLider,
+			ContextoCatalogo contexto) {
+		var codigo = codigoCarta.toString();
+		Optional<Carta> cartaAdm = cartaRepositorio.existePorIdentificador(codigoCarta)
+				? Optional.of(cartaRepositorio.buscarPorIdentificador(codigoCarta))
+				: Optional.empty();
+		Optional<CartaColecaoResumo> resumoOptcg = catalogoCartaConsulta
+				.buscarCartaPorIdentificador(new CartaIdentificador(codigo));
+
+		var nomeCarta = cartaAdm.map(Carta::getNome)
+				.or(() -> resumoOptcg.map(CartaColecaoResumo::getNomeCarta))
+				.orElse(codigo);
+		var setId = cartaAdm.map(c -> c.getColecao().toString())
+				.or(() -> resumoOptcg.map(CartaColecaoResumo::getColecao))
+				.orElse(codigo.contains("-") ? codigo.substring(0, codigo.indexOf('-')) : "OP-01");
+		var setName = resolverNomeColecao(setId, resumoOptcg);
+		var raridade = cartaAdm.map(c -> c.getRaridade().name())
+				.or(() -> resumoOptcg.map(CartaColecaoResumo::getRaridade))
+				.orElse(forcarLider ? "L" : "C");
+		var cor = resolverCorCarta(cartaAdm, resumoOptcg);
+		var tipo = forcarLider
+				? "Leader"
+				: cartaAdm.map(c -> TIPOS_OPTCG.getOrDefault(c.getTipo(), "Character"))
+						.or(() -> resumoOptcg.map(CartaColecaoResumo::getTipoCarta))
+						.orElse("Character");
+
+		Optional<String> custo = forcarLider
+				? resumoOptcg.map(CartaColecaoResumo::getCustoCarta)
+				: Optional.of(resumoOptcg.map(CartaColecaoResumo::getCustoCarta).orElse("3"));
+		Optional<String> poder = resumoOptcg.map(CartaColecaoResumo::getPoderCarta)
+				.or(() -> forcarLider ? Optional.of("5000")
+						: ("Character".equals(tipo) ? Optional.of("4000") : Optional.empty()));
+		Optional<String> subTipos = resumoOptcg.map(CartaColecaoResumo::getSubTipos);
+		Optional<String> counter = resumoOptcg.filter(r -> r.getContraAtaque() > 0)
+				.map(r -> Integer.toString(r.getContraAtaque()));
+		Optional<String> atributo = resumoOptcg.map(CartaColecaoResumo::getAtributo);
+
+		var precoMercado = resumoOptcg.map(CartaColecaoResumo::getPrecoMercado)
+				.or(() -> Optional.ofNullable(contexto.precoCartaPorCodigo().get(codigo.toUpperCase(Locale.ROOT))))
+				.orElse(BigDecimal.ZERO);
+		var precoInventario = resumoOptcg.map(CartaColecaoResumo::getPrecoInventario).orElse(precoMercado);
+		var imagemId = resumoOptcg.map(CartaColecaoResumo::getImagemId).orElse(codigo);
+		var imagem = cartaAdm.flatMap(Carta::getImagem)
+				.or(() -> resumoOptcg.flatMap(CartaColecaoResumo::getImagem))
+				.orElse(BASE_IMG + codigo + ".jpg");
+
+		return new ItemComposicaoDeck(new CartaIdentificador(codigo), nomeCarta, setId, setName, raridade, cor, tipo,
+				custo, poder, subTipos, counter, atributo, quantidade, precoMercado, precoInventario, imagemId, imagem);
 	}
 
-	private static ComposicaoDeck criarOp01BlueCrocodileControl() {
-		return new ComposicaoDeck(new DeckIdentificador("OP01-CROC"), "Blue Crocodile Control", "Crocodile (OP01-062)",
-				"OP01-062", BASE_IMG + "OP01-062.jpg", "Blue", true,
-				List.of(item("OP01-062", "Crocodile", "OP-01", "Romance Dawn", "L", "Blue/Purple", "Leader", null,
-						"5000", "The Seven Warlords of the Sea / Baroque Works", null, "Special", 1, "15.00", "13.00"),
-						item("OP01-067", "Crocodile", "OP-01", "Romance Dawn", "SR", "Blue", "Character", "7", "7000",
-								"The Seven Warlords of the Sea / Baroque Works", "1000", "Special", 4, "24.00",
-								"20.50"),
-						item("OP01-070", "Dracule Mihawk", "OP-01", "Romance Dawn", "SR", "Blue", "Character", "9",
-								"9000", "The Seven Warlords of the Sea", null, "Slash", 4, "45.00", "40.00"),
-						item("OP01-073", "Donquixote Doflamingo", "OP-01", "Romance Dawn", "R", "Blue", "Character", "3",
-								"4000", "The Seven Warlords of the Sea / Donquixote Pirates", "1000", "Special", 4,
-								"14.00", "12.00"),
-						item("OP01-077", "Perona", "OP-01", "Romance Dawn", "UC", "Blue", "Character", "1", "2000",
-								"Thriller Bark Pirates", "1000", "Special", 4, "8.90", "7.50"),
-						item("OP01-078", "Boa Hancock", "OP-01", "Romance Dawn", "SR", "Blue", "Character", "4", "5000",
-								"The Seven Warlords of the Sea / Kuja Pirates", "1000", "Special", 4, "32.00", "28.00"),
-						item("OP01-079", "Ms. All Sunday", "OP-01", "Romance Dawn", "R", "Blue", "Character", "3",
-								"1000", "Baroque Works", "1000", "Wisdom", 4, "6.20", "5.10"),
-						item("OP01-064", "Alvida", "OP-01", "Romance Dawn", "UC", "Blue", "Character", "2", "3000",
-								"Buggy's Delivery", "2000", "Strike", 4, "5.50", "4.60"),
-						item("OP01-074", "Bartholomew Kuma", "OP-01", "Romance Dawn", "R", "Blue", "Character", "4",
-								"5000", "The Seven Warlords of the Sea / Revolutionary Army", null, "Strike", 4, "4.80",
-								"3.90"),
-						item("OP01-075", "Pacifista", "OP-01", "Romance Dawn", "C", "Blue", "Character", "4", "5000",
-								"Biological Weapon / Navy", "1000", "Special", 4, "2.10", "1.60"),
-						item("OP01-086", "Overheat", "OP-01", "Romance Dawn", "R", "Blue", "Event", "2", null,
-								"The Seven Warlords of the Sea / Donquixote Pirates", null, null, 4, "4.90", "4.10"),
-						item("OP01-088", "Desert Spada", "OP-01", "Romance Dawn", "UC", "Blue", "Event", "1", null,
-								"The Seven Warlords of the Sea / Baroque Works", null, null, 4, "3.70", "3.00"),
-						item("OP01-087", "Officer Agents", "OP-01", "Romance Dawn", "C", "Blue", "Event", "2", null,
-								"Baroque Works", null, null, 4, "2.40", "1.90"),
-						item("OP01-090", "Baroque Works", "OP-01", "Romance Dawn", "C", "Blue", "Event", "1", null,
-								"Baroque Works", null, null, 2, "3.10", "2.50")));
+	private String resolverNomeColecao(String setId, Optional<CartaColecaoResumo> resumoOptcg) {
+		var colecaoId = new ColecaoIdentificador(setId);
+		if (colecaoRepositorio.existePorIdentificador(colecaoId)) {
+			return colecaoRepositorio.buscarPorIdentificador(colecaoId).getNome();
+		}
+		return resumoOptcg.map(CartaColecaoResumo::getNomeColecao).orElse(setId);
 	}
 
-	private static ComposicaoDeck criarSt09YamatoInativo() {
-		return new ComposicaoDeck(new DeckIdentificador("ST09-INATIVO"), "Yamato Wano (Inativo)", "Yamato (ST09-001)",
-				"ST09-001", BASE_IMG + "ST09-001.jpg", "Yellow", false,
-				List.of(item("ST09-001", "Yamato", "ST-09", "Yamato", "L", "Yellow", "Leader", null, "5000",
-						"Land of Wano", null, "Strike", 1, "10.00", "8.50"),
-						item("ST09-005", "Kouzuki Oden", "ST-09", "Yamato", "SR", "Yellow", "Character", "7", "7000",
-								"Land of Wano / Kouzuki Clan", null, "Slash", 4, "12.00", "10.00")));
+	private static String resolverCorCarta(Optional<Carta> cartaAdm, Optional<CartaColecaoResumo> resumoOptcg) {
+		if (cartaAdm.isPresent() && !cartaAdm.get().getCores().isEmpty()) {
+			return cartaAdm.get().getCores().stream()
+					.map(c -> CORES_PT.getOrDefault(c, c.name()))
+					.collect(Collectors.joining("/"));
+		}
+		return resumoOptcg.map(CartaColecaoResumo::getCor).orElse("Vermelho");
+	}
+
+	private record ContextoCatalogo(Map<String, List<Produto>> produtosPorDeck,
+			Map<String, BigDecimal> precoCartaPorCodigo) {
 	}
 }
