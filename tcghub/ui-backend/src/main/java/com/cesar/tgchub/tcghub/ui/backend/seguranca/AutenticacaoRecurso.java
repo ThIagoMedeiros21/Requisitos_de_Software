@@ -3,6 +3,8 @@ package com.cesar.tgchub.tcghub.ui.backend.seguranca;
 import java.util.Objects;
 
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.AviseMeAdmAutorizacoes;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.AviseMeAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.adm.dashboard.DashboardAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.adm.pedido.PedidoAdmAutorizacoes;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.ProdutoAutorizacoes;
@@ -42,6 +44,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final ProdutoAutorizacoes catalogoAdm;
 	private final PedidoAdmAutorizacoes pedidoAdm;
 	private final DashboardAutorizacoes dashboardAdm;
+	private final AviseMeAutorizacoes aviseMe;
+	private final AviseMeAdmAutorizacoes aviseMeAdm;
 
 	public AutenticacaoRecurso(String usuario, PerfilComunitarioAutorizacoes perfilComunitario,
 			AmizadeAutorizacoes amizade, DeckFavoritoAutorizacoes deckFavorito, AberturaAutorizacoes abertura,
@@ -51,7 +55,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 			EnderecoClienteAutorizacoes enderecoCliente, PedidoAutorizacoes pedido,
 			PreferenciasUsuarioAutorizacoes preferenciasUsuario, RecomendacaoAutorizacoes recomendacao,
 			WishlistAutorizacoes wishlist, ProdutoAutorizacoes catalogoAdm, PedidoAdmAutorizacoes pedidoAdm,
-			DashboardAutorizacoes dashboardAdm) {
+			DashboardAutorizacoes dashboardAdm, AviseMeAutorizacoes aviseMe, AviseMeAdmAutorizacoes aviseMeAdm) {
 		super(usuario);
 		this.perfilComunitario = Objects.requireNonNull(perfilComunitario);
 		this.amizade = Objects.requireNonNull(amizade);
@@ -71,6 +75,8 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.catalogoAdm = Objects.requireNonNull(catalogoAdm);
 		this.pedidoAdm = Objects.requireNonNull(pedidoAdm);
 		this.dashboardAdm = Objects.requireNonNull(dashboardAdm);
+		this.aviseMe = Objects.requireNonNull(aviseMe);
+		this.aviseMeAdm = Objects.requireNonNull(aviseMeAdm);
 	}
 
 	public PerfilComunitarioAutorizacoes getPerfilComunitario() {
@@ -145,5 +151,15 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public DashboardAutorizacoes getDashboardAdm() {
 		return dashboardAdm;
+	}
+
+	/** Avise-me (T4), cliente: flag inscrever. */
+	public AviseMeAutorizacoes getAviseMe() {
+		return aviseMe;
+	}
+
+	/** Avise-me (T4), administrador: flag buscar. */
+	public AviseMeAdmAutorizacoes getAviseMeAdm() {
+		return aviseMeAdm;
 	}
 }

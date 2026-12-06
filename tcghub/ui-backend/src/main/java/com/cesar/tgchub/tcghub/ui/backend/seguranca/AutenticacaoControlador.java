@@ -19,6 +19,8 @@ import com.cesar.tgchub.tcghub.dominio.IUsuarioContaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.UsuarioConta;
 import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.adm.abertura.AberturaServico;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.AviseMeServico;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.ReposicaoAvisoServico;
 import com.cesar.tgchub.tcghub.dominio.adm.dashboard.DashboardVendasServico;
 import com.cesar.tgchub.tcghub.dominio.adm.pedido.PedidoAdmServico;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.ProdutoServico;
@@ -71,6 +73,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final ProdutoServico produtoServico;
 	private final PedidoAdmServico pedidoAdmServico;
 	private final DashboardVendasServico dashboardVendasServico;
+	private final AviseMeServico aviseMeServico;
+	private final ReposicaoAvisoServico reposicaoAvisoServico;
 	private final IUsuarioContaRepositorio contaRepositorio;
 	private final IPerfilComunitarioRepositorio perfilRepositorio;
 	private final PasswordEncoder codificadorSenha;
@@ -86,7 +90,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 			WishlistServico wishlistServico, IUsuarioContaRepositorio contaRepositorio,
 			IPerfilComunitarioRepositorio perfilRepositorio, PasswordEncoder codificadorSenha,
 			ProdutoServico produtoServico, PedidoAdmServico pedidoAdmServico,
-			DashboardVendasServico dashboardVendasServico) {
+			DashboardVendasServico dashboardVendasServico, AviseMeServico aviseMeServico,
+			ReposicaoAvisoServico reposicaoAvisoServico) {
 		super(segurancaServico);
 		this.perfilComunitarioServico = Objects.requireNonNull(perfilComunitarioServico);
 		this.amizadeServico = Objects.requireNonNull(amizadeServico);
@@ -109,6 +114,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.produtoServico = Objects.requireNonNull(produtoServico);
 		this.pedidoAdmServico = Objects.requireNonNull(pedidoAdmServico);
 		this.dashboardVendasServico = Objects.requireNonNull(dashboardVendasServico);
+		this.aviseMeServico = Objects.requireNonNull(aviseMeServico);
+		this.reposicaoAvisoServico = Objects.requireNonNull(reposicaoAvisoServico);
 	}
 
 	@Override
@@ -133,7 +140,8 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		return new AutenticacaoRecurso(segurancaServico.getUsuario(), perfilComunitario, amizade, deckFavorito,
 				abertura, aberturaPreferida, avaliacaoProduto, colecaoPessoal, produtoLoja, disponibilidadeProduto,
 				carrinho, enderecoCliente, pedido, preferenciasUsuario, recomendacao, wishlist, catalogoAdm,
-				pedidoAdm, dashboardVendasServico.criarAutorizacoes());
+				pedidoAdm, dashboardVendasServico.criarAutorizacoes(), aviseMeServico.criarAutorizacoes(),
+				reposicaoAvisoServico.criarAutorizacoes());
 	}
 
 	@PostMapping("cadastro")

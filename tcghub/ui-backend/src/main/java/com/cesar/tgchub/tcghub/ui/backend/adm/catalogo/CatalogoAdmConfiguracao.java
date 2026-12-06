@@ -38,6 +38,7 @@ import com.cesar.tgchub.tcghub.dominio.adm.produto.MovimentacaoEstoqueServico;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.Produto;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.Sku;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.Visibilidade;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IAvisoReposicaoGatilho;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IEventoCatalogoRegistro;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IProdutoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IVitrineLojaSincronizacao;
@@ -84,8 +85,9 @@ public class CatalogoAdmConfiguracao {
 
 	@Bean
 	MovimentacaoEstoqueServico movimentacaoEstoqueServico(IProdutoRepositorio produtoRepositorio,
-			IEventoCatalogoRegistro eventoRegistro, IVitrineLojaSincronizacao vitrine, Clock relogio) {
-		return new MovimentacaoEstoqueServico(produtoRepositorio, eventoRegistro, vitrine, relogio);
+			IEventoCatalogoRegistro eventoRegistro, IVitrineLojaSincronizacao vitrine, IAvisoReposicaoGatilho aviseMe,
+			Clock relogio) {
+		return new MovimentacaoEstoqueServico(produtoRepositorio, eventoRegistro, vitrine, aviseMe, relogio);
 	}
 
 	/**
