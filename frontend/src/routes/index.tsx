@@ -87,6 +87,12 @@ export const rotas = [
               Component: (await import('../features/adm/dashboard/pages/AdminSnapshotsPage')).AdminSnapshotsPage,
             }),
           },
+          {
+            path: 'avise-me',
+            lazy: async () => ({
+              Component: (await import('../features/adm/aviseme/pages/AdminAviseMePage')).AdminAviseMePage,
+            }),
+          },
         ],
       },
     ],
@@ -241,6 +247,12 @@ export const rotas = [
               ]);
               return { Component: MyWishlistPage, loader: carregarMinhaWishlist };
             },
+          },
+          {
+            path: 'notificacoes',
+            lazy: async () => ({
+              Component: (await import('../features/aviseme/pages/NotificationsPage')).NotificationsPage,
+            }),
           },
 
           {

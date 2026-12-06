@@ -13,6 +13,7 @@ import {
   ROTULO_CATEGORIA,
   ROTULO_VISIBILIDADE,
 } from '../types/adminCatalog.types';
+import { RestockAlertPreview } from './RestockAlertPreview';
 
 const INCREMENTOS = [1, 5, 10];
 
@@ -169,6 +170,7 @@ export function EditProductDrawer() {
               >
                 Salvar quantidade
               </button>
+              <RestockAlertPreview sku={produto.sku} acrescimo={estoque - produto.estoque} />
             </section>
 
             <section className="flex flex-wrap gap-2 border-t border-ice-border pt-space-md">

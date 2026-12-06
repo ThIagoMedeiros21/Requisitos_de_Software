@@ -11,6 +11,7 @@ export function AdminNavbar() {
   const emCatalogo = pathname.startsWith('/adm/catalogo');
   const emPedidos = pathname.startsWith('/adm/pedidos');
   const emDashboard = pathname.startsWith('/adm/dashboard');
+  const emAviseMe = pathname.startsWith('/adm/avise-me');
 
   async function aoSair() {
     await sair();
@@ -85,6 +86,18 @@ export function AdminNavbar() {
             >
               <Icon nome="monitoring" className="text-[18px]" />
               <span>Dashboard</span>
+            </Link>
+            <Link
+              to="/adm/avise-me"
+              aria-current={emAviseMe ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-label-md text-label-md no-underline transition-colors ${
+                emAviseMe
+                  ? 'bg-ocean-blue font-bold text-pure-white shadow-sm'
+                  : 'text-sky-tint/90 hover:bg-pure-white/10 hover:text-pure-white'
+              }`}
+            >
+              <Icon nome="notifications_active" className="text-[18px]" />
+              <span>Avise-me</span>
             </Link>
           </nav>
         </div>

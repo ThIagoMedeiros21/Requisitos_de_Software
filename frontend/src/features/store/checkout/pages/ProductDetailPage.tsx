@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { Icon } from '../../../../components/ui/Icon';
 import { useAutenticacao } from '../../../auth/api/authApi';
+import { AviseMeButton } from '../../../aviseme/components/AviseMeButton';
 import { CardFallbackIllustration } from '../../../community/collection/components/CardFallbackIllustration';
 import { CardReviewsSection } from '../../../community/reviews/components/CardReviewsSection';
 import { useMinhaWishlistOpcional } from '../../wishlist/api/wishlistQueries';
@@ -298,6 +299,8 @@ export function ProductDetailPage() {
                 </button>
               )}
             </div>
+
+            {esgotado && <AviseMeButton sku={produto.produtoId} nome={produto.nome} />}
 
             {erroQuantidade && (
               <p
