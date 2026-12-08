@@ -1,7 +1,7 @@
 # Plano Técnico de Implementação — Etapa 3.2: `F002 — Decks Favoritos`
 
 > [!IMPORTANT]
-> Este plano consolida a arquitetura, a rastreabilidade, os contratos de API e a estratégia de testes e entregas da **Etapa 3.2** (**exclusivamente `comunidade / F002 — Decks favoritos`** de Lucas Menezes), em conformidade com [.agents.md](../../.agents.md), [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [F002.md](../../tcghub/docs/comunidade/funcionalidades/F002.md), [comunidade/projeto.cml](../../tcghub/docs/comunidade/projeto.cml), [comunidade/projeto.dbml](../../tcghub/docs/comunidade/projeto.dbml), [decks-favoritos.feature](../../tcghub/dominio-comunidade/src/test/resources/features/decks-favoritos.feature) e [prototipos/README.md](../prototipos/README.md).
+> Este plano consolida a arquitetura, a rastreabilidade, os contratos de API e a estratégia de testes e entregas da **Etapa 3.2** (**exclusivamente `comunidade / F002 — Decks favoritos`** de Lucas Menezes), em conformidade com [AGENTS.md](../../AGENTS.md), [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [F002.md](../../tcghub/docs/comunidade/funcionalidades/F002.md), [comunidade/projeto.cml](../../tcghub/docs/comunidade/projeto.cml), [comunidade/projeto.dbml](../../tcghub/docs/comunidade/projeto.dbml), [decks-favoritos.feature](../../tcghub/dominio-comunidade/src/test/resources/features/decks-favoritos.feature) e [prototipos/README.md](../prototipos/README.md).
 > **Restrição desta etapa**: Nenhuma linha de código Java ou React deve ser implementada antes da validação e aprovação deste plano pelo `@supervisor` (Etapa 2).
 
 ---

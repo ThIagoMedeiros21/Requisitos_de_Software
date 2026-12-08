@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Etapa 3.3: Implementação `adm / F001` + `comunidade / F004` (Aberturas de One Piece)
 
-Este documento registra as interações com Inteligência Artificial realizadas durante a **implementação, validação e auditoria da Etapa 3.3** (**`adm / F001 — Gestão administrativa de aberturas de One Piece`** + **`comunidade / F004 — Abertura preferida do anime One Piece`** de Lucas Menezes), em conformidade com [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra as interações com Inteligência Artificial realizadas durante a **implementação, validação e auditoria da Etapa 3.3** (**`adm / F001 — Gestão administrativa de aberturas de One Piece`** + **`comunidade / F004 — Abertura preferida do anime One Piece`** de Lucas Menezes), em conformidade com [.agents.md](../../AGENTS.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -35,4 +35,4 @@ Este documento registra as interações com Inteligência Artificial realizadas 
   - Backend: `infraestrutura` **`17/17`**, `ui-backend` **`10/10`** (`BUILD SUCCESS`, `11.210 s`).
   - Frontend: `pnpm test` **`12` arquivos / `33/33`** (`2.14s`) e `pnpm build` (**`201` módulos**, `103ms`).
   - Live Docker (mantidos ativos): `tcghub-db-1` e `tcghub-backend-1` `Up (healthy)`, `HTTP 200` em `/backend/autenticacao` (`a:a`), `/backend/adm/abertura/pesquisa`, `/backend/comunidade/abertura-preferida/ranking` e proxy Vite `http://localhost:5173/backend/comunidade/abertura-preferida/pesquisa`.
-- **Relatórios gerados:** [docs/reports/etapa-3-3-aberturas.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/etapa-3-3-aberturas.md) e [docs/ai-interactions/etapa-3-3-aberturas-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/etapa-3-3-aberturas-ia.md).
+- **Relatórios gerados:** [docs/reports/etapa-3-3-aberturas.md](../reports/etapa-3-3-aberturas.md) e [docs/ai-interactions/etapa-3-3-aberturas-ia.md](etapa-3-3-aberturas-ia.md).

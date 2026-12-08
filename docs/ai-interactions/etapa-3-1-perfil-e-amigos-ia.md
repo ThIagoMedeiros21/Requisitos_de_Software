@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Etapa 3.1: Implementação `F001 — Perfil e amigos`
 
-Este documento registra as interações com Inteligência Artificial realizadas durante a **implementação e validação da Etapa 3.1** (**`comunidade / F001 — Perfil e amigos`** de Lucas Menezes), em conformidade com [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra as interações com Inteligência Artificial realizadas durante a **implementação e validação da Etapa 3.1** (**`comunidade / F001 — Perfil e amigos`** de Lucas Menezes), em conformidade com [.agents.md](../../AGENTS.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -36,4 +36,4 @@ Este documento registra as interações com Inteligência Artificial realizadas 
   - Testes backend (`infraestrutura` `8/8`, `ui-backend` `3/3`): **`BUILD SUCCESS`**.
   - Frontend: `pnpm test` **`19/19`** (`6` arquivos) e `pnpm build` (`483` módulos em `172ms`).
   - Docker Compose (`PostgreSQL 17` + `ui-backend`): `db` e `backend` `Healthy`, `/backend/autenticacao` e `/backend/comunidade/perfil-comunitario/visualizacao` respondendo `HTTP 200` para o usuário `lucas`.
-- **Relatórios gerados:** [docs/reports/etapa-3-1-perfil-e-amigos.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/etapa-3-1-perfil-e-amigos.md) e [docs/ai-interactions/etapa-3-1-perfil-e-amigos-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/etapa-3-1-perfil-e-amigos-ia.md).
+- **Relatórios gerados:** [docs/reports/etapa-3-1-perfil-e-amigos.md](../reports/etapa-3-1-perfil-e-amigos.md) e [docs/ai-interactions/etapa-3-1-perfil-e-amigos-ia.md](etapa-3-1-perfil-e-amigos-ia.md).

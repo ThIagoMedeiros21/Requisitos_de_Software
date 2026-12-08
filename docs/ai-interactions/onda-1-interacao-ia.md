@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Onda 1 (TCGHub)
 
-Este documento registra as interações com Inteligência Artificial realizadas durante a **Onda 1** do projeto **TCGHub** (governança, definição arquitetural, especificação BDD em Gherkin e criação dos esqueletos de Step Definitions com Cucumber), em atendimento ao requisito de governança e transparência de uso de IA da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra as interações com Inteligência Artificial realizadas durante a **Onda 1** do projeto **TCGHub** (governança, definição arquitetural, especificação BDD em Gherkin e criação dos esqueletos de Step Definitions com Cucumber), em atendimento ao requisito de governança e transparência de uso de IA da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -16,12 +16,12 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 ## 2. Materiais de Entrada e Artefatos de Referência Utilizados
 
 1. **Requisitos da Disciplina:**
-   - [Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf) — Regras gerais: aplicação web com banco relacional, funcionalidades completas (não apenas leitura), Java, Spring Boot, JPA, Linguagem Onipresente, Mapa da História do Usuário, Protótipos de Alta Fidelidade, Context Mapper (`.cml`), BDD + Cucumber, 4 níveis do DDD, Clean Architecture, mínimo de 4 padrões dentre `Iterator`, `Decorator`, `Observer`, `Proxy`, `Strategy` e `Template Method`, e entrega de declarações/registros de IA.
+   - [Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf) — Regras gerais: aplicação web com banco relacional, funcionalidades completas (não apenas leitura), Java, Spring Boot, JPA, Linguagem Onipresente, Mapa da História do Usuário, Protótipos de Alta Fidelidade, Context Mapper (`.cml`), BDD + Cucumber, 4 níveis do DDD, Clean Architecture, mínimo de 4 padrões dentre `Iterator`, `Decorator`, `Observer`, `Proxy`, `Strategy` e `Template Method`, e entrega de declarações/registros de IA.
 2. **Especificações Funcionais do Grupo (Google Drive / Scratch):**
-   - [TCGHub_Funcionalidades_Lucas.txt](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/TCGHub_Funcionalidades_Lucas.txt) — 4 funcionalidades de Lucas Menezes (*Perfil e amigos*, *Decks favoritos*, *Avaliação de cartas*, *Abertura preferida do anime One Piece*) e 18 fluxos de protótipos.
-   - [TCGHub_Funcionalidades_Ricardo.txt](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/TCGHub_Funcionalidades_Ricardo.txt) — 4 funcionalidades de Ricardo Freitas (*Comprar produto*, *Recomendação de cartas*, *Wishlist*, *Minha coleção*) e 16 fluxos de protótipos.
+   - [TCGHub_Funcionalidades_Lucas.txt](../requisitos/TCGHub_Funcionalidades_Lucas.docx) — 4 funcionalidades de Lucas Menezes (*Perfil e amigos*, *Decks favoritos*, *Avaliação de cartas*, *Abertura preferida do anime One Piece*) e 18 fluxos de protótipos.
+   - [TCGHub_Funcionalidades_Ricardo.txt](../requisitos/TCGHub_Funcionalidades_Ricardo.docx) — 4 funcionalidades de Ricardo Freitas (*Comprar produto*, *Recomendação de cartas*, *Wishlist*, *Minha coleção*) e 16 fluxos de protótipos.
 3. **Base Técnica do Repositório (`tcghub/`):**
-   - [tcghub/AGENTS.md](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/AGENTS.md), `tcghub/pom.xml`, módulos `dominio-compartilhado`, `dominio-adm`, `dominio-comunidade`, `dominio-loja`, `aplicacao`, `infraestrutura`, `ui-backend`, `ui-frontend`, skills do framework **D5** em `tcghub/.agents/skills/*` e exemplos D5 em `tcghub/.agents/d5/exemplo/*`.
+   - [tcghub/AGENTS.md](../../tcghub/AGENTS.md), `tcghub/pom.xml`, módulos `dominio-compartilhado`, `dominio-adm`, `dominio-comunidade`, `dominio-loja`, `aplicacao`, `infraestrutura`, `ui-backend`, `ui-frontend`, skills do framework **D5** em `tcghub/.agents/skills/*` e exemplos D5 em `tcghub/.agents/d5/exemplo/*`.
 
 ---
 
@@ -63,9 +63,9 @@ Durante a sessão, as diretivas iniciais do usuário foram refinadas e consolida
 ## 5. Artefatos Gerados e Atualizados
 
 - **Governança e Skills:**
-  - [AGENTS.md](file:///Users/menezes/faculdade/Requisitos_de_Software/AGENTS.md)
-  - [tcghub/AGENTS.md](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/AGENTS.md)
-  - [.gitignore](file:///Users/menezes/faculdade/Requisitos_de_Software/.gitignore)
+  - [AGENTS.md](../../AGENTS.md)
+  - [tcghub/AGENTS.md](../../tcghub/AGENTS.md)
+  - [.gitignore](../../.gitignore)
   - `.agents/skills/{architect,designer,backend-developer,frontend-developer,qa-engineer,repo-guardian,supervisor}/SKILL.md`
   - `docs/{linguagem-onipresente,user-story-map,context-mapper,prototipos,thiago-pendente}/README.md`
 - **Especificações BDD (`.feature`):**
@@ -77,8 +77,8 @@ Durante a sessão, as diretivas iniciais do usuário foram refinadas e consolida
   - `tcghub/dominio-comunidade/src/test/java/com/cesar/tgchub/tcghub/dominio/comunidade/{perfil/PerfilEAmigos,deckfavorito/DecksFavoritos,avaliacao/AvaliacaoDeCartas,aberturapreferida/AberturaPreferida,colecaopessoal/MinhaColecao}StepDefinitions.java` (236 métodos)
   - `tcghub/dominio-loja/src/test/java/com/cesar/tgchub/tcghub/dominio/loja/{compra/ComprarProduto,recomendacao/RecomendacaoDeCartas,wishlist/Wishlist}StepDefinitions.java` (232 métodos)
 - **Relatórios e Auditoria:**
-  - [docs/reports/onda-1-bdd-cucumber.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/onda-1-bdd-cucumber.md)
-  - [docs/ai-interactions/onda-1-interacao-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/onda-1-interacao-ia.md)
+  - [docs/reports/onda-1-bdd-cucumber.md](../reports/onda-1-bdd-cucumber.md)
+  - [docs/ai-interactions/onda-1-interacao-ia.md](onda-1-interacao-ia.md)
 
 ---
 

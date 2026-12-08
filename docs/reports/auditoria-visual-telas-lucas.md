@@ -1,7 +1,7 @@
 # Relatório de Auditoria — Fidelidade Visual das 19 Telas Oficiais de Lucas Menezes (`F001`, `F002`, `F003`, `F004 + adm/F001`)
 
 **Parecer Final:** **APROVADO**  
-**Escopo Auditado:** Auditoria tela a tela das **19 telas oficiais** de [docs/requisitos/TCGHub_Funcionalidades_Lucas.docx](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/requisitos/TCGHub_Funcionalidades_Lucas.docx) + Design System Stitch (`projects/18247718655827442438`), adaptações aplicadas em `/frontend/src/`, atualização de [docs/prototipos/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/prototipos/README.md), presença dos documentos oficiais em `docs/requisitos/` e regras de fidelidade visual em `docs/team-*.md`.  
+**Escopo Auditado:** Auditoria tela a tela das **19 telas oficiais** de [docs/requisitos/TCGHub_Funcionalidades_Lucas.docx](../requisitos/TCGHub_Funcionalidades_Lucas.docx) + Design System Stitch (`projects/18247718655827442438`), adaptações aplicadas em `/frontend/src/`, atualização de [docs/prototipos/README.md](../prototipos/README.md), presença dos documentos oficiais em `docs/requisitos/` e regras de fidelidade visual em `docs/team-*.md`.  
 **Responsável pela Auditoria:** `Supervisor`
 
 ---

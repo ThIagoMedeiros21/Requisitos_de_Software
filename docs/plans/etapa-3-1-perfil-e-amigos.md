@@ -1,7 +1,7 @@
 # Plano Técnico de Implementação — Etapa 3.1: `F001 — Perfil e amigos`
 
 > [!IMPORTANT]
-> Este plano consolida a arquitetura, os contratos e o plano de testes e entregas da **Etapa 3.1** (**exclusivamente `comunidade / F001 — Perfil e amigos`** de Lucas Menezes), em conformidade com [.agents.md](../../.agents.md), [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [F001.md](../../tcghub/docs/comunidade/funcionalidades/F001.md), [comunidade/projeto.cml](../../tcghub/docs/comunidade/projeto.cml), [comunidade/projeto.dbml](../../tcghub/docs/comunidade/projeto.dbml) e [prototipos/README.md](../prototipos/README.md).
+> Este plano consolida a arquitetura, os contratos e o plano de testes e entregas da **Etapa 3.1** (**exclusivamente `comunidade / F001 — Perfil e amigos`** de Lucas Menezes), em conformidade com [AGENTS.md](../../AGENTS.md), [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [F001.md](../../tcghub/docs/comunidade/funcionalidades/F001.md), [comunidade/projeto.cml](../../tcghub/docs/comunidade/projeto.cml), [comunidade/projeto.dbml](../../tcghub/docs/comunidade/projeto.dbml) e [prototipos/README.md](../prototipos/README.md).
 > **Restrição desta etapa**: Nenhuma linha de código Java ou React deve ser implementada antes da validação e aprovação deste plano pelo `@supervisor` e do aval para execução.
 
 ---

@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Planejamento Técnico Etapa 3.1 (`F001 — Perfil e amigos`)
 
-Este documento registra as interações com Inteligência Artificial realizadas durante o **Planejamento Técnico da Etapa 3.1** (**`F001 — Perfil e amigos`** de Lucas Menezes), em conformidade com [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md) e com o requisito de registro de uso de IA da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra as interações com Inteligência Artificial realizadas durante o **Planejamento Técnico da Etapa 3.1** (**`F001 — Perfil e amigos`** de Lucas Menezes), em conformidade com [.agents.md](../../AGENTS.md) e com o requisito de registro de uso de IA da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -15,7 +15,7 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 
 ## 2. Entradas Inspecionadas pelos Agentes
 
-- **Governança e Especificações:** [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md), [tcghub/AGENTS.md](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/AGENTS.md), [F001.md](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/docs/comunidade/funcionalidades/F001.md), [comunidade/projeto.cml](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/docs/comunidade/projeto.cml), [comunidade/projeto.dbml](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/docs/comunidade/projeto.dbml), [perfil-e-amigos.feature](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/dominio-comunidade/src/test/resources/features/perfil-e-amigos.feature) e [docs/prototipos/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/prototipos/README.md).
+- **Governança e Especificações:** [.agents.md](../../AGENTS.md), [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [F001.md](../../tcghub/docs/comunidade/funcionalidades/F001.md), [comunidade/projeto.cml](../../tcghub/docs/comunidade/projeto.cml), [comunidade/projeto.dbml](../../tcghub/docs/comunidade/projeto.dbml), [perfil-e-amigos.feature](../../tcghub/dominio-comunidade/src/test/resources/features/perfil-e-amigos.feature) e [docs/prototipos/README.md](../prototipos/README.md).
 - **Referências Técnicas D5:** classes de exemplo em `tcghub/.agents/d5/exemplo/` (`Cliente*`, `Autenticacao*`) e estrutura atual do frontend em `tcghub/ui-frontend/src/main/react/` (`package.json`, `vite.config.ts`, `rotas.tsx`, `api.ts`, `autenticacao.ts`).
 
 ---
@@ -38,7 +38,7 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 
 ## 4. Artefatos Gerados e Validação
 
-- **Plano Técnico:** [docs/plans/etapa-3-1-perfil-e-amigos.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/plans/etapa-3-1-perfil-e-amigos.md)
-- **Relatório de Auditoria:** [docs/reports/etapa-3-1-planejamento.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/etapa-3-1-planejamento.md)
-- **Registro de IA:** [docs/ai-interactions/etapa-3-1-planejamento-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/etapa-3-1-planejamento-ia.md)
+- **Plano Técnico:** [docs/plans/etapa-3-1-perfil-e-amigos.md](../plans/etapa-3-1-perfil-e-amigos.md)
+- **Relatório de Auditoria:** [docs/reports/etapa-3-1-planejamento.md](../reports/etapa-3-1-planejamento.md)
+- **Registro de IA:** [docs/ai-interactions/etapa-3-1-planejamento-ia.md](etapa-3-1-planejamento-ia.md)
 - **Validação:** `git status -u --short` confirmou ausência completa de código Java/React prematuro e conformidade total com a trava GoF (`Proxy` exclusivo para Lucas, `Template Method` transversal D5, zero `Observer`).

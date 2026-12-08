@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Onda 2: Planejamento (Lucas Menezes)
 
-Este documento registra as interações com Inteligência Artificial realizadas durante a **Etapa 1 (Planejar)** e **Etapa 2 (Validar planejamento)** da **Onda 2** do projeto **TCGHub**, em conformidade com [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md) e com o requisito de registro de uso de IA da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra as interações com Inteligência Artificial realizadas durante a **Etapa 1 (Planejar)** e **Etapa 2 (Validar planejamento)** da **Onda 2** do projeto **TCGHub**, em conformidade com [.agents.md](../../AGENTS.md) e com o requisito de registro de uso de IA da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -9,7 +9,7 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 - **Fase / Onda:** Onda 2 — Pré-etapa (`.agents.md`), Etapa 1 (Planejar) e Etapa 2 (Validar planejamento)
 - **Escopo:** Exclusivamente as **4 funcionalidades de Lucas Menezes** (*Perfil e amigos*, *Decks favoritos*, *Avaliação de cartas*, *Abertura preferida do anime One Piece* + gestão admin de *Abertura*)
 - **Data da Execução:** 21/11/2026
-- **Gate de Planejamento:** Iniciado somente após confirmação explícita do usuário (regra de [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md))
+- **Gate de Planejamento:** Iniciado somente após confirmação explícita do usuário (regra de [.agents.md](../../AGENTS.md))
 - **Plataforma / Orquestração:** Antigravity com enxame multiagente (`coordinator`, `architect`, `designer`, `supervisor`, `repo-guardian`, `monitor`)
 
 ---
@@ -17,14 +17,14 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 ## 2. Materiais de Entrada e Artefatos Consultados
 
 1. **Especificação e Protótipos Visuais de Lucas Menezes:**
-   - [TCGHub_Funcionalidades_Lucas.txt](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/TCGHub_Funcionalidades_Lucas.txt)
+   - [TCGHub_Funcionalidades_Lucas.txt](../requisitos/TCGHub_Funcionalidades_Lucas.docx)
    - Capturas de tela dos protótipos (`image1.png` a `image19.png`) em `scratch/requisitos/lucas_prototipos/` inspecionadas pelo `Designer` para fidelidade de campos, rótulos, abas, botões, mensagens de regra e estados visuais.
 2. **Especificações BDD da Onda 1:**
-   - [abertura.feature](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/dominio-adm/src/test/resources/features/abertura.feature) (`19` cenários)
-   - [perfil-e-amigos.feature](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/dominio-comunidade/src/test/resources/features/perfil-e-amigos.feature) (`26` cenários)
-   - [decks-favoritos.feature](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/dominio-comunidade/src/test/resources/features/decks-favoritos.feature) (`15` cenários)
-   - [avaliacao-de-cartas.feature](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/dominio-comunidade/src/test/resources/features/avaliacao-de-cartas.feature) (`16` cenários)
-   - [abertura-preferida.feature](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/dominio-comunidade/src/test/resources/features/abertura-preferida.feature) (`16` cenários)
+   - [abertura.feature](../../tcghub/dominio-adm/src/test/resources/features/abertura.feature) (`19` cenários)
+   - [perfil-e-amigos.feature](../../tcghub/dominio-comunidade/src/test/resources/features/perfil-e-amigos.feature) (`26` cenários)
+   - [decks-favoritos.feature](../../tcghub/dominio-comunidade/src/test/resources/features/decks-favoritos.feature) (`15` cenários)
+   - [avaliacao-de-cartas.feature](../../tcghub/dominio-comunidade/src/test/resources/features/avaliacao-de-cartas.feature) (`16` cenários)
+   - [abertura-preferida.feature](../../tcghub/dominio-comunidade/src/test/resources/features/abertura-preferida.feature) (`16` cenários)
 3. **Skills Técnicas D5 Consultadas:**
    - `especificar-funcionalidade`, `projetar-software`, `projetar-contextos-delimitados`, `projetar-objetos-valor`, `projetar-entidades`, `projetar-agregados`, `projetar-associacoes`, `projetar-servicos`, `projetar-repositorios`, `validar-modelo`, `projetar-banco` e `desenvolver-frontend`.
 
@@ -33,7 +33,7 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 ## 3. Decisões Arquiteturais e Alinhamentos Realizados
 
 1. **Pré-etapa de Governança (`.agents.md`):**
-   - Movimentação da governança raiz de `AGENTS.md` para [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md), mantendo [tcghub/AGENTS.md](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/AGENTS.md) e atualizando links em todas as 7 skills e documentos.
+   - Movimentação da governança raiz de `AGENTS.md` para [.agents.md](../../AGENTS.md), mantendo [tcghub/AGENTS.md](../../tcghub/AGENTS.md) e atualizando links em todas as 7 skills e documentos.
 2. **Alinhamento de Agregados, Identificadores e Rotas D5 (`Architect` ↔ `Designer`):**
    - Subdomínio `adm`: `F001` → `Abertura` (`AberturaIdentificador`) → `/adm/abertura/{pesquisa,inclusao,:id/visualizacao,:id/alteracao,:id/exclusao}` + ações `inativar`/`reativar`.
    - Subdomínio `comunidade`:
@@ -65,11 +65,11 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 
 ## 5. Artefatos Gerados e Atualizados na Onda 2 (Planejamento)
 
-- **Governança:** [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md), [tcghub/AGENTS.md](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/AGENTS.md), `.agents/skills/*/SKILL.md`, [docs/thiago-pendente/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/thiago-pendente/README.md)
-- **DDD Preliminar e UX:** [docs/linguagem-onipresente/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/linguagem-onipresente/README.md), [docs/user-story-map/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/user-story-map/README.md), [docs/prototipos/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/prototipos/README.md)
+- **Governança:** [.agents.md](../../AGENTS.md), [tcghub/AGENTS.md](../../tcghub/AGENTS.md), `.agents/skills/*/SKILL.md`, [docs/thiago-pendente/README.md](../team-thiago.md)
+- **DDD Preliminar e UX:** [docs/linguagem-onipresente/README.md](../linguagem-onipresente/README.md), [docs/user-story-map/README.md](../user-story-map/README.md), [docs/prototipos/README.md](../prototipos/README.md)
 - **Especificações de Funcionalidades:** `tcghub/docs/adm/funcionalidades/F001.md`, `tcghub/docs/comunidade/funcionalidades/{F001,F002,F003,F004}.md`
-- **Modelagem CML & DBML:** [docs/context-mapper/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/context-mapper/README.md), `tcghub/docs/{compartilhado,adm,comunidade,}/projeto.cml`, `tcghub/docs/{adm,comunidade,}/projeto.dbml`
-- **Auditoria e IA:** [docs/reports/onda-2-planejamento.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/onda-2-planejamento.md), [docs/ai-interactions/onda-2-planejamento-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/onda-2-planejamento-ia.md)
+- **Modelagem CML & DBML:** [docs/context-mapper/README.md](../context-mapper/README.md), `tcghub/docs/{compartilhado,adm,comunidade,}/projeto.cml`, `tcghub/docs/{adm,comunidade,}/projeto.dbml`
+- **Auditoria e IA:** [docs/reports/onda-2-planejamento.md](../reports/onda-2-planejamento.md), [docs/ai-interactions/onda-2-planejamento-ia.md](onda-2-planejamento-ia.md)
 
 ---
 

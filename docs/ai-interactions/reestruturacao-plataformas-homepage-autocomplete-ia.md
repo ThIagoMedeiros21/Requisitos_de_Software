@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Reestruturação de Plataformas, Homepage Pública, 2 Shells e Autocomplete AnimeThemes
 
-Este documento registra as interações com Inteligência Artificial realizadas durante a **reestruturação de plataformas (Storefront público + 2 Shells + carrinho de visitante + Waifus `optcgapi.com` + Autocomplete AnimeThemes via Proxy)**, em conformidade com [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md) e [docs/requisitos/Trabalho_em_grupo.pdf](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/requisitos/Trabalho_em_grupo.pdf).
+Este documento registra as interações com Inteligência Artificial realizadas durante a **reestruturação de plataformas (Storefront público + 2 Shells + carrinho de visitante + Waifus `optcgapi.com` + Autocomplete AnimeThemes via Proxy)**, em conformidade com [.agents.md](../../AGENTS.md) e [docs/requisitos/Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf).
 
 ---
 
@@ -27,5 +27,5 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 
 ## 3. Artefatos Gerados
 
-- [docs/reports/reestruturacao-plataformas-homepage-autocomplete.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/reestruturacao-plataformas-homepage-autocomplete.md)
-- [docs/ai-interactions/reestruturacao-plataformas-homepage-autocomplete-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/reestruturacao-plataformas-homepage-autocomplete-ia.md)
+- [docs/reports/reestruturacao-plataformas-homepage-autocomplete.md](../reports/reestruturacao-plataformas-homepage-autocomplete.md)
+- [docs/ai-interactions/reestruturacao-plataformas-homepage-autocomplete-ia.md](reestruturacao-plataformas-homepage-autocomplete-ia.md)
