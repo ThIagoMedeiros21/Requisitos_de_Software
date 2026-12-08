@@ -104,7 +104,17 @@ O uso de IAs no TCGHub seguiu governança estrita ([AGENTS.md](../../AGENTS.md),
 | 01/12/2026 | Integração `R1`/`R2` e De-mocking `F003` | Sincronização `repo-guardian` das entregas `R1`/`R2` e remoção de endpoints/botões demo em `F003` | [repo-guardian-integracao-r1-r2-ia.md](repo-guardian-integracao-r1-r2-ia.md) | [repo-guardian-integracao-r1-r2.md](../reports/repo-guardian-integracao-r1-r2.md) |
 | 06/12/2026 | Mapa de Histórias Completo (HTML) | Construção do quadro interativo unificado (`12` objetivos, `46` atividades, `154` cartões) em [mapa-de-historias.html](../user-story-map/mapa-de-historias.html) | [mapa-de-historias-completo-ia.md](mapa-de-historias-completo-ia.md) | — *(artefato validado via Playwright no próprio log)* |
 | 06/12/2026 | Integração `T1`–`T4` e De-mocking MVP | Análise de impacto do PR `T1`–`T4` + `R3`/`R4`, integração real de `F002` ao catálogo `adm` e limpeza de `LoginPage` | [repo-guardian-integracao-t1-t4-mvp-ia.md](repo-guardian-integracao-t1-t4-mvp-ia.md) | [repo-guardian-integracao-t1-t4-mvp.md](../reports/repo-guardian-integracao-t1-t4-mvp.md) |
-| *Em consolidação* | Auditoria Geral Final (Fechamento) | Registro consolidado da rodada final de higiene documental, revalidação completa e fechamento do projeto | [auditoria-geral-final-ia.md](auditoria-geral-final-ia.md) *(reservado — etapa final)* | [auditoria-geral-final.md](../reports/auditoria-geral-final.md) *(reservado — etapa final)* |
+| 08/12/2026 | Auditoria Geral Final (Fechamento) | Registro consolidado da rodada final de higiene documental, revalidação completa e fechamento do projeto | [auditoria-geral-final-ia.md](auditoria-geral-final-ia.md) | [auditoria-geral-final.md](../reports/auditoria-geral-final.md) |
+
+---
+
+### 2.5 Históricos Completos de Conversas por Integrante
+
+| Integrante | Pasta | Histórico Exportado |
+| :--- | :--- | :--- |
+| **Lucas Menezes** | `conversas/lucas/` | [conversa-antigravity-tcghub.md](conversas/lucas/conversa-antigravity-tcghub.md) *(160 interações, 21/11/2026 a 08/12/2026)* |
+| **Ricardo Freitas** | `conversas/ricardo/` | *A adicionar pelo integrante* |
+| **Thiago Medeiros** | `conversas/thiago/` | *A adicionar pelo integrante* |
 
 ---
 
