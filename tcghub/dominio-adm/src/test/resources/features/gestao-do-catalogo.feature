@@ -163,6 +163,14 @@ Funcionalidade: Gestão do catálogo One Piece TCG
     Dado que sou um usuário administrador
     Quando eu cadastro o produto "Nami Parallel" da categoria "CARTA_AVULSA" com preço "120.00", preço mínimo de segurança "100.00", estoque "0" e visibilidade "ATIVO"
     Então o produto "Nami Parallel" é cadastrado com visibilidade "ESGOTADO"
+    E o botão Avise-me do produto "Nami Parallel" fica "habilitado"
+
+  Cenário: Produto que esgota pela edição do estoque já aceita o Avise-me
+    Dado que sou um usuário administrador
+    Quando eu cadastro o produto "Zoro Líder NM" da categoria "CARTA_AVULSA" vinculado à carta "OP01-001", preço "25.00", preço mínimo de segurança "15.00" e estoque "8"
+    E eu edito a quantidade em estoque do produto "Zoro Líder NM" para "0"
+    Então o produto "Zoro Líder NM" passa a ter estoque "0" e visibilidade "ESGOTADO"
+    E o botão Avise-me do produto "Zoro Líder NM" fica "habilitado"
 
   # RN5: Produto vendido nunca é apagado
 

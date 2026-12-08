@@ -88,7 +88,7 @@ export function CatalogProductTable({ itens }: { itens: ProdutoCatalogoItemDto[]
                 >
                   {ROTULO_VISIBILIDADE[item.visibilidade]}
                 </span>
-                {item.aviseMeHabilitado && (
+                {item.aviseMeHabilitado && item.visibilidade === 'ESGOTADO' && (
                   <span className="mt-1 block font-body-sm text-[11px] text-ocean-blue">
                     Avise-me ativo
                   </span>
