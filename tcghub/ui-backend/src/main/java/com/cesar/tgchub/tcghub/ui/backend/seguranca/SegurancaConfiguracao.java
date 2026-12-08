@@ -60,7 +60,9 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 		http.rememberMe(rm -> rm.key(chaveRecuperacao).rememberMeServices(rememberMeServices));
 		http.logout(logout -> logout.addLogoutHandler(rememberMeServices).deleteCookies("JSESSIONID", "XSRF-TOKEN",
 				COOKIE_RECUPERACAO_SESSAO));
-		http.addFilterAfter(new EmissorCookieRecuperacaoFiltro(rememberMeServices), BasicAuthenticationFilter.class);
+		http.addFilterBefore(new LimpezaContextoBasicLoginFiltro(), BasicAuthenticationFilter.class);
+		http.addFilterAfter(new EmissorCookieRecuperacaoFiltro(rememberMeServices, securityContextRepository),
+				BasicAuthenticationFilter.class);
 		http.addFilterAfter(new PersistenciaSessaoRecuperadaFiltro(securityContextRepository),
 				RememberMeAuthenticationFilter.class);
 		return super.filtroSeguranca(http);
@@ -102,24 +104,56 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 		return services;
 	}
 
+	private static boolean ehCabecalhoBasic(HttpServletRequest request) {
+		var authHeader = request.getHeader("Authorization");
+		return authHeader != null && authHeader.regionMatches(true, 0, "Basic ", 0, 6);
+	}
+
+	private static final class LimpezaContextoBasicLoginFiltro extends OncePerRequestFilter {
+		@Override
+		protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+				FilterChain filterChain) throws ServletException, IOException {
+			if (AUTENTICACAO.equals(request.getRequestURI()) && ehCabecalhoBasic(request)) {
+				// Garante que uma tentativa explícita de login HTTP Basic sempre valide a credencial
+				// enviada e substitua integralmente eventual sessão anterior (troca de conta limpa).
+				SecurityContextHolder.clearContext();
+				var sessaoAnterior = request.getSession(false);
+				if (sessaoAnterior != null) {
+					sessaoAnterior.invalidate();
+				}
+			}
+			filterChain.doFilter(request, response);
+		}
+	}
+
 	private static final class EmissorCookieRecuperacaoFiltro extends OncePerRequestFilter {
 		private final TokenBasedRememberMeServices rememberMeServices;
+		private final HttpSessionSecurityContextRepository securityContextRepository;
 
-		private EmissorCookieRecuperacaoFiltro(TokenBasedRememberMeServices rememberMeServices) {
+		private EmissorCookieRecuperacaoFiltro(TokenBasedRememberMeServices rememberMeServices,
+				HttpSessionSecurityContextRepository securityContextRepository) {
 			this.rememberMeServices = Objects.requireNonNull(rememberMeServices);
+			this.securityContextRepository = Objects.requireNonNull(securityContextRepository);
 		}
 
 		@Override
 		protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
 				FilterChain filterChain) throws ServletException, IOException {
-			var auth = SecurityContextHolder.getContext().getAuthentication();
+			var context = SecurityContextHolder.getContext();
+			var auth = context.getAuthentication();
 			if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)
 					&& !(auth instanceof RememberMeAuthenticationToken)
-					&& AUTENTICACAO.equals(request.getRequestURI())
-					&& request.getHeader("Authorization") == null && !possuiCookieRecuperacao(request)) {
-				// Sessões abertas antes da recuperação existir: o login HTTP Basic já emite o cookie via
-				// BasicAuthenticationFilter, então aqui só cobrimos sessões JSESSIONID válidas sem cookie.
-				rememberMeServices.loginSuccess(request, response, auth);
+					&& AUTENTICACAO.equals(request.getRequestURI())) {
+				if (ehCabecalhoBasic(request)) {
+					// Persiste o novo usuário autenticado via HTTP Basic na sessão HTTP atual para que
+					// trocas de conta sem logout prévio reflitam imediatamente nas requisições seguintes.
+					request.getSession(true);
+					securityContextRepository.saveContext(context, request, response);
+				} else if (!possuiCookieRecuperacao(request)) {
+					// Sessões abertas antes da recuperação existir: o login HTTP Basic já emite o cookie via
+					// BasicAuthenticationFilter, então aqui só cobrimos sessões JSESSIONID válidas sem cookie.
+					rememberMeServices.loginSuccess(request, response, auth);
+				}
 			}
 			filterChain.doFilter(request, response);
 		}
