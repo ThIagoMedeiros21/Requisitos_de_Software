@@ -22,6 +22,7 @@ import com.cesar.tgchub.tcghub.dominio.comunidade.colecaopessoal.spi.ICatalogoCa
 import com.cesar.tgchub.tcghub.dominio.comunidade.perfil.CartaIdentificador;
 import com.cesar.tgchub.tcghub.dominio.loja.wishlist.ItemWishlistIdentificador;
 import com.cesar.tgchub.tcghub.dominio.loja.wishlist.NotificacaoWishlistIdentificador;
+import com.cesar.tgchub.tcghub.ui.backend.adm.aviseme.AviseMeWishlistIntegracao;
 import com.cesar.tgchub.tcghub.ui.backend.comunidade.colecaopessoal.ColecaoPessoalControlador.AvisoPosseColecaoRecurso;
 import com.cesar.tgchub.tcghub.ui.backend.loja.wishlist.WishlistRecursos.AlertaWishlistRecurso;
 import com.cesar.tgchub.tcghub.ui.backend.loja.wishlist.WishlistRecursos.AlterarItemWishlistRequisicao;
@@ -38,13 +39,17 @@ public class WishlistControlador {
 	private final WishlistAplicacaoServico wishlistAplicacaoServico;
 	private final ColecaoPessoalServico colecaoPessoalServico;
 	private final ICatalogoCartaConsulta catalogoCartaConsulta;
+	/** Ponte da T4 (Thiago): o alerta de reposição do item também inscreve e cancela no Avise-me. */
+	private final AviseMeWishlistIntegracao aviseMeWishlist;
 
 	public WishlistControlador(ISegurancaServico segurancaServico, WishlistAplicacaoServico wishlistAplicacaoServico,
-			ColecaoPessoalServico colecaoPessoalServico, ICatalogoCartaConsulta catalogoCartaConsulta) {
+			ColecaoPessoalServico colecaoPessoalServico, ICatalogoCartaConsulta catalogoCartaConsulta,
+			AviseMeWishlistIntegracao aviseMeWishlist) {
 		this.segurancaServico = Objects.requireNonNull(segurancaServico);
 		this.wishlistAplicacaoServico = Objects.requireNonNull(wishlistAplicacaoServico);
 		this.colecaoPessoalServico = Objects.requireNonNull(colecaoPessoalServico);
 		this.catalogoCartaConsulta = Objects.requireNonNull(catalogoCartaConsulta);
+		this.aviseMeWishlist = Objects.requireNonNull(aviseMeWishlist);
 	}
 
 	@GetMapping
@@ -75,6 +80,7 @@ public class WishlistControlador {
 		var visao = wishlistAplicacaoServico.incluirItem(new CartaIdentificador(cartaIdBruto), condicaoBruta,
 				requisicao.quantidadeDesejada(), Optional.ofNullable(requisicao.precoAlvo()),
 				requisicao.isAlertaPrecoAtivo(), requisicao.isAlertaEstoqueAtivo());
+		aviseMeWishlist.itemIncluido(cartaIdBruto, condicaoBruta, requisicao.isAlertaEstoqueAtivo());
 		return WishlistRecursos.paraVisaoRecurso(visao, catalogoCartaConsulta);
 	}
 
@@ -148,15 +154,19 @@ public class WishlistControlador {
 	private WishlistVisaoRecurso alterarItemInterno(String itemId, AlterarItemWishlistRequisicao requisicao) {
 		Objects.requireNonNull(itemId);
 		Objects.requireNonNull(requisicao);
+		var antes = AviseMeWishlistIntegracao.item(wishlistAplicacaoServico.consultarVisaoProprietario(), itemId);
 		var visao = wishlistAplicacaoServico.editarItem(new ItemWishlistIdentificador(itemId.trim()),
 				requisicao.quantidadeDesejada(), Optional.ofNullable(requisicao.precoAlvo()),
 				requisicao.isAlertaPrecoAtivo(), requisicao.isAlertaEstoqueAtivo());
+		aviseMeWishlist.itemAlterado(antes, AviseMeWishlistIntegracao.item(visao, itemId));
 		return WishlistRecursos.paraVisaoRecurso(visao, catalogoCartaConsulta);
 	}
 
 	private WishlistVisaoRecurso excluirItemInterno(String itemId) {
 		Objects.requireNonNull(itemId);
+		var antes = AviseMeWishlistIntegracao.item(wishlistAplicacaoServico.consultarVisaoProprietario(), itemId);
 		var visao = wishlistAplicacaoServico.removerItem(new ItemWishlistIdentificador(itemId.trim()));
+		aviseMeWishlist.itemExcluido(antes);
 		return WishlistRecursos.paraVisaoRecurso(visao, catalogoCartaConsulta);
 	}
 }

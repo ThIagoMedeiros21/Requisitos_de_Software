@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 
 import org.apache.commons.lang3.Validate;
@@ -66,6 +67,7 @@ public final class MovimentacaoEstoqueServico {
 				alteracao.eventos().forEach(eventoRegistro::registrar);
 				ProdutoServico.avisarReposicao(aviseMe, alteracao, OrigemReposicao.DEVOLUCAO);
 				vitrine.sincronizar(alteracao.produto());
+				aviseMe.aoAtualizarProduto(Optional.of(produto), alteracao.produto());
 			}
 		});
 	}

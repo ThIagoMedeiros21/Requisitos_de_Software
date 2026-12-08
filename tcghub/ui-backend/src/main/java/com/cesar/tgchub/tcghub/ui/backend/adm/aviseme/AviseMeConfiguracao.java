@@ -22,6 +22,7 @@ import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IAvisoReposicaoRepositori
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.ICaixaSaidaEmail;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.ICaixaSaidaPush;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IContatoClienteConsulta;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IInteresseReposicaoConsulta;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.ILoteDisparoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.INotificacaoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.spi.IProdutoRepositorio;
@@ -61,9 +62,9 @@ public class AviseMeConfiguracao {
 			IAvisoReposicaoRepositorio avisoRepositorio, ILoteDisparoRepositorio loteRepositorio,
 			INotificacaoRepositorio notificacaoRepositorio, IContatoClienteConsulta contatoConsulta,
 			List<ICanalNotificacaoStrategy> estrategias, IProdutoRepositorio produtoRepositorio,
-			IVitrineLojaSincronizacao vitrine, Clock relogio) {
+			IVitrineLojaSincronizacao vitrine, IInteresseReposicaoConsulta interesse, Clock relogio) {
 		return new ReposicaoAvisoServico(segurancaServico, avisoRepositorio, loteRepositorio, notificacaoRepositorio,
-				contatoConsulta, estrategias, produtoRepositorio, vitrine, relogio);
+				contatoConsulta, estrategias, produtoRepositorio, vitrine, interesse, relogio);
 	}
 
 	@Bean

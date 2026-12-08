@@ -133,6 +133,55 @@ class AviseMeControladorTest {
 	}
 
 	@Test
+	void alertaDeReposicaoDaWishlistInscreveECancelaNoAviseMe() throws Exception {
+		var sku = produtoEsgotado("OP09-601", "Carrot Wishlist")[1];
+		var situacao = CLIENTE + "produto/" + sku;
+		var wishlist = "/backend/loja/wishlist/itens/";
+		var incluida = postComo("u", wishlist + "incluir", """
+				{"cartaId":"OP09-601","condicaoDesejada":"Near Mint","quantidadeDesejada":1,
+				 "alertaPrecoAtivo":false,"alertaEstoqueAtivo":true}
+				""", 200);
+		assertTrue(getComo("u", situacao).get("inscrito").asBoolean(), "ligar o alerta inscreve no Avise-me");
+
+		String itemId = null;
+		for (var item : incluida.get("itens")) {
+			if ("OP09-601".equals(item.get("cartaId").asText())) {
+				itemId = item.get("itemWishlistId").asText();
+			}
+		}
+		var alterar = wishlist + itemId + "/alterar";
+		postComo("u", alterar, "{\"quantidadeDesejada\":1,\"alertaEstoqueAtivo\":false}", 200);
+		assertFalse(getComo("u", situacao).get("inscrito").asBoolean(), "desligar o alerta cancela a inscrição");
+
+		postComo("u", alterar, "{\"quantidadeDesejada\":1,\"alertaEstoqueAtivo\":true}", 200);
+		assertTrue(getComo("u", situacao).get("inscrito").asBoolean());
+
+		postComo("u", wishlist + itemId + "/excluir", "", 200);
+		assertFalse(getComo("u", situacao).get("inscrito").asBoolean(), "excluir o item cancela a inscrição");
+	}
+
+	@Test
+	void produtoQueEsgotaColocaNaFilaQuemTemACartaNaWishlistComAlerta() throws Exception {
+		postComo("a", "/backend/adm/carta/incluir", """
+				{"codigo":"OP09-602","nome":"Wanda Wishlist","tipo":"PERSONAGEM","raridade":"SR","cores":["AZUL"],"colecao":"OP-01"}
+				""", 200);
+		var criado = postComo("a", PRODUTO + "incluir", """
+				{"nome":"Wanda Wishlist (Near Mint)","categoria":"CARTA_AVULSA","carta":"OP09-602","acabamento":"Near Mint",
+				 "preco":"80.00","precoMinimo":"50.00","estoque":1,"visibilidade":"ATIVO"}
+				""", 200);
+		var situacao = CLIENTE + "produto/" + criado.get("sku").asText();
+		postComo("ricardo", "/backend/loja/wishlist/itens/incluir", """
+				{"cartaId":"OP09-602","condicaoDesejada":"Near Mint","quantidadeDesejada":1,
+				 "alertaPrecoAtivo":false,"alertaEstoqueAtivo":true}
+				""", 200);
+		assertFalse(getComo("ricardo", situacao).get("inscrito").asBoolean(), "com estoque, ainda não há fila");
+
+		postComo("a", PRODUTO + criado.get("id").asText() + "/esgotar",
+				"{\"motivo\":\"ESTOQUE_FISICO_ZERADO\",\"aviseMeHabilitado\":true}", 200);
+		assertTrue(getComo("ricardo", situacao).get("inscrito").asBoolean(), "ao esgotar, entra na fila");
+	}
+
+	@Test
 	void usuarioComumNaoAcessaAGestaoDoAviseMe() throws Exception {
 		for (var rota : List.of("painel", "filas", "lotes", "previa/PRD-OP02-120-NM?quantidade=1")) {
 			mockMvc.perform(get(ADM + rota).with(httpBasic("ricardo", "ricardo"))).andExpect(status().isForbidden());

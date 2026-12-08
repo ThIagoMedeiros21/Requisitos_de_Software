@@ -26,10 +26,12 @@ import org.jspecify.annotations.Nullable;
 import com.cesar.tgchub.tcghub.dominio.Autorizacao;
 import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.adm.ContextoUsuarioAdm;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IInteresseReposicaoConsulta;
 import com.cesar.tgchub.tcghub.dominio.adm.carta.spi.ICartaRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.colecao.ColecaoIdentificador;
 import com.cesar.tgchub.tcghub.dominio.adm.colecao.spi.IColecaoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.deck.spi.IDeckRepositorio;
+import com.cesar.tgchub.tcghub.dominio.adm.produto.MotivoEsgotamento;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.BoosterBoxValidacaoStrategy;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.CartaAvulsaValidacaoStrategy;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.CategoriaProduto;
@@ -67,6 +69,7 @@ public final class AviseMeStepDefinitions {
 	private final List<String> emailsEnviados = new ArrayList<>();
 	private final List<UsuarioIdentificador> pushesEnviados = new ArrayList<>();
 	private final Map<Sku, Integer> vitrine = new LinkedHashMap<>();
+	private final Map<Sku, List<UsuarioIdentificador>> interessadosWishlist = new LinkedHashMap<>();
 
 	private String usuarioAtual = ADMINISTRADOR;
 	private AviseMeServico aviseMeServico;
@@ -107,7 +110,7 @@ public final class AviseMeStepDefinitions {
 				new PushCanalNotificacaoStrategy((destino, titulo, link) -> pushesEnviados.add(destino)));
 		reposicaoServico = new ReposicaoAvisoServico(segurancaServico, repositorios.avisos(), repositorios.lotes(),
 				repositorios.notificacoes(), cliente -> new ContatoCliente(cliente, Optional.of(email(cliente))),
-				List.copyOf(estrategias), repositorios.produtos(), vitrineLoja, relogio);
+				List.copyOf(estrategias), repositorios.produtos(), vitrineLoja, interesseWishlist(), relogio);
 		aviseMeServico = new AviseMeServico(segurancaServico, repositorios.avisos(), repositorios.notificacoes(),
 				repositorios.produtos(), relogio);
 		notificacaoServico = new NotificacaoServico(segurancaServico, repositorios.notificacoes(),
@@ -124,6 +127,11 @@ public final class AviseMeStepDefinitions {
 						new DeckValidacaoStrategy(decks, cartas)),
 				evento -> {
 				}, historicoVenda, vitrineLoja, reposicaoServico, relogio);
+	}
+
+	/** Wishlist simulada: interessados por SKU. */
+	private IInteresseReposicaoConsulta interesseWishlist() {
+		return sku -> interessadosWishlist.getOrDefault(sku, List.of());
 	}
 
 	// ------------------------------------------------------------------ contexto
@@ -222,6 +230,46 @@ public final class AviseMeStepDefinitions {
 	public void o_cliente_deixa_de_constar_na_fila_de_aviso_do_produto(String cliente, String produto) {
 		assertFalse(clientesNaFila(produto).contains(cliente));
 		assertFalse(aviseMeServico.inscrito(new UsuarioIdentificador(cliente), sku(produto)));
+	}
+
+	// ------------------------------------------------------------------ integração com a Wishlist
+
+	@Quando("eu ligo o alerta de reposição da Wishlist para os produtos {string} e {string}")
+	public void eu_ligo_o_alerta_de_reposicao_da_wishlist_para_os_produtos(String primeiro, String segundo) {
+		aviseMeServico.sincronizarInteresse(List.of(sku(primeiro), sku(segundo)), true);
+	}
+
+	@Quando("eu ligo o alerta de reposição da Wishlist para o produto {string}")
+	public void eu_ligo_o_alerta_de_reposicao_da_wishlist_para_o_produto(String produto) {
+		assertEquals(List.of(), aviseMeServico.sincronizarInteresse(List.of(sku(produto)), true));
+	}
+
+	@Quando("eu desligo o alerta de reposição da Wishlist para o produto {string}")
+	public void eu_desligo_o_alerta_de_reposicao_da_wishlist_para_o_produto(String produto) {
+		assertEquals(List.of(sku(produto)), aviseMeServico.sincronizarInteresse(List.of(sku(produto)), false));
+	}
+
+	@Dado("que os clientes {string} e {string} têm o produto {string} na Wishlist com alerta de reposição")
+	public void que_os_clientes_tem_o_produto_na_wishlist_com_alerta(String primeiro, String segundo,
+			String produto) {
+		interessadosWishlist.put(sku(produto),
+				List.of(new UsuarioIdentificador(primeiro), new UsuarioIdentificador(segundo)));
+	}
+
+	@Quando("o administrador esgota o produto {string} com o Avise-me {string}")
+	public void o_administrador_esgota_o_produto_com_o_avise_me(String produto, String aviseMe) {
+		comoAdministrador(() -> produtoServico.esgotar(produtoPorNome(produto).getIdentificador().orElseThrow(),
+				Optional.of(MotivoEsgotamento.ESTOQUE_FISICO_ZERADO), "habilitado".equals(aviseMe)));
+	}
+
+	@Entao("a fila de aviso do produto {string} tem, em ordem, os clientes {string} e {string}")
+	public void a_fila_tem_em_ordem_os_clientes(String produto, String primeiro, String segundo) {
+		assertEquals(List.of(primeiro, segundo), clientesNaFila(produto));
+	}
+
+	@Entao("o cliente {string} não entra na fila de aviso do produto {string}")
+	public void o_cliente_nao_entra_na_fila_de_aviso_do_produto(String cliente, String produto) {
+		assertFalse(clientesNaFila(produto).contains(cliente));
 	}
 
 	// ------------------------------------------------------------------ RN003

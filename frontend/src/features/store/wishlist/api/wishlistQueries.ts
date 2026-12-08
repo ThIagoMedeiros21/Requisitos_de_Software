@@ -1,4 +1,5 @@
 import { queryOptions, useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { chaveAviseMe } from '../../../aviseme/api/aviseMeQueries';
 import type { LoaderFunctionArgs } from 'react-router';
 import { mensagemErro } from '../../../../lib/api';
 import { clienteConsultas } from '../../../../lib/queryClient';
@@ -127,6 +128,8 @@ export function useIncluirItemWishlist() {
       await clienteConsultas.invalidateQueries({ queryKey: chaveWishlist });
       await clienteConsultas.invalidateQueries({ queryKey: chaveWishlistAlertas });
       await clienteConsultas.invalidateQueries({ queryKey: chaveWishlistPublica });
+      // Ponte da T4: o alerta de reposição do item também inscreve ou cancela no Avise-me.
+      await clienteConsultas.invalidateQueries({ queryKey: chaveAviseMe });
       publicar('sucesso', 'Carta adicionada à wishlist!');
     },
     onError: (erro) => {
@@ -146,6 +149,8 @@ export function useAlterarItemWishlist() {
       await clienteConsultas.invalidateQueries({ queryKey: chaveWishlist });
       await clienteConsultas.invalidateQueries({ queryKey: chaveWishlistAlertas });
       await clienteConsultas.invalidateQueries({ queryKey: chaveWishlistPublica });
+      // Ponte da T4: o alerta de reposição do item também inscreve ou cancela no Avise-me.
+      await clienteConsultas.invalidateQueries({ queryKey: chaveAviseMe });
       publicar('sucesso', 'Item da wishlist atualizado!');
     },
     onError: (erro) => {
@@ -164,6 +169,8 @@ export function useExcluirItemWishlist() {
       await clienteConsultas.invalidateQueries({ queryKey: chaveWishlist });
       await clienteConsultas.invalidateQueries({ queryKey: chaveWishlistAlertas });
       await clienteConsultas.invalidateQueries({ queryKey: chaveWishlistPublica });
+      // Ponte da T4: o alerta de reposição do item também inscreve ou cancela no Avise-me.
+      await clienteConsultas.invalidateQueries({ queryKey: chaveAviseMe });
       publicar('sucesso', 'Item removido da wishlist.');
     },
     onError: (erro) => {

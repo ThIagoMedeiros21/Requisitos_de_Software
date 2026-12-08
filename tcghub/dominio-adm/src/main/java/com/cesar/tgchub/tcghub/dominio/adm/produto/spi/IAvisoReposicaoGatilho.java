@@ -1,5 +1,7 @@
 package com.cesar.tgchub.tcghub.dominio.adm.produto.spi;
 
+import java.util.Optional;
+
 import com.cesar.tgchub.tcghub.dominio.adm.produto.OrigemReposicao;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.Produto;
 
@@ -29,4 +31,13 @@ public interface IAvisoReposicaoGatilho {
 
 	/** RN005: o produto saiu da vitrine (ocultado ou excluído); os avisos são apagados sem envio. */
 	void aoOcultarProduto(Produto produto);
+
+	/**
+	 * Integração com a Wishlist: o produto foi gravado e sincronizado com a vitrine. Se ele acabou de passar a
+	 * aceitar aviso (esgotado com o Avise-me habilitado), quem tem a carta na Wishlist com alerta de reposição entra
+	 * na fila. {@code antes} é vazio no cadastro.
+	 */
+	default void aoAtualizarProduto(Optional<Produto> antes, Produto depois) {
+		// sem Avise-me
+	}
 }

@@ -55,6 +55,39 @@ Funcionalidade: Aviso de reposição de estoque
     Quando eu cancelo minha inscrição no Avise-me do produto "Booster Box OP-01"
     Então o cliente "Nami" deixa de constar na fila de aviso do produto "Booster Box OP-01"
 
+  # Integração com a Wishlist: o alerta de reposição de um item inscreve e cancela no Avise-me
+
+  Cenário: Ligar o alerta de reposição da Wishlist inscreve o cliente só nos produtos esgotados
+    Dado que sou o cliente "Nami" autenticado na loja
+    E que existe o produto disponível para aviso "Zoro Líder NM" com estoque "5", visibilidade "ATIVO" e Avise-me "habilitado"
+    Quando eu ligo o alerta de reposição da Wishlist para os produtos "Booster Box OP-01" e "Zoro Líder NM"
+    Então o cliente "Nami" passa a constar na fila de aviso do produto "Booster Box OP-01" com a data e hora da inscrição
+    E o cliente "Nami" não entra na fila de aviso do produto "Zoro Líder NM"
+
+  Cenário: Ligar de novo o alerta de reposição da Wishlist não duplica a inscrição
+    Dado que sou o cliente "Nami" autenticado na loja
+    E que o cliente "Nami" já está inscrito no Avise-me do produto "Booster Box OP-01"
+    Quando eu ligo o alerta de reposição da Wishlist para o produto "Booster Box OP-01"
+    Então a fila de aviso do produto "Booster Box OP-01" continua com "1" inscrição do cliente "Nami"
+
+  Cenário: Desligar o alerta de reposição da Wishlist cancela a inscrição no Avise-me
+    Dado que sou o cliente "Nami" autenticado na loja
+    E que o cliente "Nami" já está inscrito no Avise-me do produto "Booster Box OP-01"
+    Quando eu desligo o alerta de reposição da Wishlist para o produto "Booster Box OP-01"
+    Então o cliente "Nami" deixa de constar na fila de aviso do produto "Booster Box OP-01"
+
+  Cenário: Quando o produto esgota, quem tem a carta na Wishlist com alerta de reposição entra na fila
+    Dado que existe o produto disponível para aviso "Zoro Líder NM" com estoque "2", visibilidade "ATIVO" e Avise-me "habilitado"
+    E que os clientes "Usopp" e "Chopper" têm o produto "Zoro Líder NM" na Wishlist com alerta de reposição
+    Quando o administrador esgota o produto "Zoro Líder NM" com o Avise-me "habilitado"
+    Então a fila de aviso do produto "Zoro Líder NM" tem, em ordem, os clientes "Usopp" e "Chopper"
+
+  Cenário: Produto esgotado com o Avise-me desligado não recebe os interessados da Wishlist
+    Dado que existe o produto disponível para aviso "Zoro Líder NM" com estoque "2", visibilidade "ATIVO" e Avise-me "habilitado"
+    E que os clientes "Usopp" e "Chopper" têm o produto "Zoro Líder NM" na Wishlist com alerta de reposição
+    Quando o administrador esgota o produto "Zoro Líder NM" com o Avise-me "desabilitado"
+    Então a fila de aviso do produto "Zoro Líder NM" fica vazia
+
   # RN3: Notificação na reposição
 
   Cenário: Reposição atende a fila por ordem de inscrição até a quantidade reposta

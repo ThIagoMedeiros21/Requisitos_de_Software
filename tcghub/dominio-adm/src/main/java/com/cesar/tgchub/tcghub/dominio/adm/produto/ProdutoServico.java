@@ -135,6 +135,7 @@ public final class ProdutoServico extends AgregadoServicoAbstrato<ProdutoIdentif
 				dados.visibilidadeInicial(), administrador(), relogio.instant());
 		var salvo = incluir(novo);
 		vitrine.sincronizar(salvo);
+		aviseMe.aoAtualizarProduto(Optional.empty(), salvo);
 		return salvo;
 	}
 
@@ -227,12 +228,14 @@ public final class ProdutoServico extends AgregadoServicoAbstrato<ProdutoIdentif
 			Function<Produto, ProdutoAlteracao> comportamento, Optional<OrigemReposicao> origem) {
 		Objects.requireNonNull(identificador);
 		validarAutorizacao(Optional.of(identificador), autorizacao);
-		var alteracao = comportamento.apply(repositorio.buscarPorIdentificador(identificador));
+		var atual = repositorio.buscarPorIdentificador(identificador);
+		var alteracao = comportamento.apply(atual);
 		if (alteracao.alterado()) {
 			repositorio.alterar(alteracao.produto());
 			alteracao.eventos().forEach(eventoRegistro::registrar);
 			origem.ifPresent(o -> avisarReposicao(aviseMe, alteracao, o));
 			vitrine.sincronizar(alteracao.produto());
+			aviseMe.aoAtualizarProduto(Optional.of(atual), alteracao.produto());
 		}
 		return alteracao.produto();
 	}
@@ -251,9 +254,11 @@ public final class ProdutoServico extends AgregadoServicoAbstrato<ProdutoIdentif
 			UnaryOperator<Produto> comportamento) {
 		Objects.requireNonNull(identificador);
 		validarAutorizacao(Optional.of(identificador), autorizacao);
-		var alterado = comportamento.apply(repositorio.buscarPorIdentificador(identificador));
+		var atual = repositorio.buscarPorIdentificador(identificador);
+		var alterado = comportamento.apply(atual);
 		repositorio.alterar(alterado);
 		vitrine.sincronizar(alterado);
+		aviseMe.aoAtualizarProduto(Optional.of(atual), alterado);
 		return alterado;
 	}
 }

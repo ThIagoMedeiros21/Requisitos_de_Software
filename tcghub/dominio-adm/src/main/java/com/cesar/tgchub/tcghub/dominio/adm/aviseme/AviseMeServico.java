@@ -1,6 +1,10 @@
 package com.cesar.tgchub.tcghub.dominio.adm.aviseme;
 
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -68,6 +72,35 @@ public final class AviseMeServico {
 		var aviso = avisoRepositorio.buscar(cliente, sku)
 				.orElseThrow(() -> new IllegalStateException(AvisoReposicao.NAO_INSCRITO));
 		avisoRepositorio.excluir(aviso.getIdentificador().orElseThrow());
+	}
+
+	/**
+	 * Integração com o alerta de reposição da Wishlist, por contrato explícito (sem Observer). Ligar o interesse
+	 * inscreve o cliente só nos produtos que aceitam aviso (RN001) e em que ele ainda não está na fila (RN002);
+	 * desligar cancela as inscrições que existirem. Produtos fora dessas condições são ignorados, sem erro.
+	 *
+	 * @return os SKUs em que a inscrição foi criada ou cancelada
+	 */
+	public List<Sku> sincronizarInteresse(Collection<Sku> skus, boolean interessado) {
+		Objects.requireNonNull(skus);
+		var cliente = acesso.cliente();
+		var alterados = new ArrayList<Sku>();
+		for (var sku : new LinkedHashSet<>(skus)) {
+			if (interessado) {
+				var produto = produtoRepositorio.buscarPorSku(sku).map(ProdutoAvisavel::de);
+				if (produto.isPresent() && produto.get().aceitaAviso() && !avisoRepositorio.existe(cliente, sku)) {
+					avisoRepositorio.incluir(AvisoReposicao.inscrever(cliente, produto.get(), relogio.instant()));
+					alterados.add(sku);
+				}
+			} else {
+				var aviso = avisoRepositorio.buscar(cliente, sku);
+				if (aviso.isPresent()) {
+					avisoRepositorio.excluir(aviso.get().getIdentificador().orElseThrow());
+					alterados.add(sku);
+				}
+			}
+		}
+		return List.copyOf(alterados);
 	}
 
 	public boolean inscrito(UsuarioIdentificador cliente, Sku sku) {
