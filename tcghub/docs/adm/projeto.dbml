@@ -1,4 +1,6 @@
 // Modelo de banco de dados relacional do subdomínio adm (DBML 10.1.1)
+// 23 tabelas / 23 prefixos únicos em adm (total consolidado no monorepo: 59 tabelas / 59 prefixos únicos = 23 adm + 11 comunidade + 25 loja).
+// Prefixos adm (23): ABR_, CLC_, CRT_, CCR_, DCK_, DCP_, PCT_, HPR_, AJE_, EVC_, PAD_, RAS_, CVD_, LCV_, EPA_, EVN_, SAN_, SNP_, SNM_, AVR_, LDS_, NTF_, ECN_.
 
 Table ABR_ABERTURA {
   ABR_ID bigint [pk, increment]
@@ -12,8 +14,7 @@ Table ABR_ABERTURA {
 }
 
 // ==================== THIAGO MEDEIROS — F002 Gestão do catálogo (Etapa T1) ====================
-// Prefixos novos, sem colisão com os 33 existentes (ABR_, AMI_, APR_, AVA_, COT_, CPE_, CVE_, DFA_, ICP_, PCF_, PCM_, USR_,
-// PRD_, EST_, RES_, CAR_, ICA_, END_, TRF_, PED_, IPE_, TPA_, ENV_, EVP_, CPA_, PRE_, PCO_, PCR_, PTC_, PRR_, CPO_, PCC_, EPR_):
+// Prefixos de T1 (9 tabelas), sem colisão com os demais prefixos do monorepo (59 tabelas / 59 prefixos no total):
 // CLC_, CRT_, CCR_, DCK_, DCP_, PCT_, HPR_, AJE_, EVC_.
 // O administrador é referenciado pelo identificador lógico do usuário (USR_ID de USR_USUARIO_CONTA), sem FK física.
 
@@ -124,7 +125,7 @@ Table EVC_EVENTO_CATALOGO {
 }
 
 // ==================== THIAGO MEDEIROS — F003 Gestão de pedidos (Etapa T2) ====================
-// Prefixos novos, sem colisão com os 42 existentes (incluídos os 9 da T1): PAD_, RAS_, CVD_, LCV_, EPA_.
+// Prefixos de T2 (5 tabelas), sem colisão com os demais prefixos do monorepo (59 tabelas / 59 prefixos no total): PAD_, RAS_, CVD_, LCV_, EPA_.
 // O pedido administrativo referencia o pedido da loja pelo número (PAD_NUMERO = PED_PEDIDO.PED_CODIGO), sem FK física:
 // cliente, itens, frete e endereço são lidos da loja pela SPI IPedidoLojaConsulta (D2), e não copiados.
 
@@ -207,7 +208,7 @@ Table EPA_EVENTO_PEDIDO_ADM {
 }
 
 // ==================== THIAGO MEDEIROS — F004 Dashboard de vendas (Etapa T3) ====================
-// Prefixos novos, sem colisão com os 47 existentes: EVN_, SAN_, SNP_, SNM_.
+// Prefixos de T3 (4 tabelas), sem colisão com os demais prefixos do monorepo (59 tabelas / 59 prefixos no total): EVN_, SAN_, SNP_, SNM_.
 // EVN_ é a projeção analítica (eventos de negócio), alimentada por contrato explícito (sem Observer):
 // o serviço de sincronização lê as fontes por SPI (EPA_ e IPE_ da T2/loja, TPA_ da loja, HPR_ da T1)
 // a partir da marca d'água de cada fonte (SAN_) e grava os eventos novos, de forma idempotente (EVN_ORIGEM único).
@@ -271,7 +272,7 @@ Table SNM_SNAPSHOT_METRICA {
 }
 
 // ==================== THIAGO MEDEIROS — F005 Avise-me (Etapa T4) ====================
-// Prefixos novos, sem colisão com os existentes: AVR_, LDS_, NTF_, ECN_.
+// Prefixos de T4 (4 tabelas), sem colisão com os demais prefixos do monorepo (59 tabelas / 59 prefixos no total): AVR_, LDS_, NTF_, ECN_.
 // Sem Observer: o catálogo (F002) chama o Avise-me por contrato explícito ao repor ou ocultar um produto.
 // A reserva de 30 minutos fica em NTF_; a vitrine da loja publica PCT_ESTOQUE menos as reservas ativas.
 // LDS_ e NTF_ guardam cópia histórica do SKU e do nome (sem FK para PCT_): o produto pode ser excluído
