@@ -99,6 +99,12 @@ public final class Produto implements IAgregado<ProdutoIdentificador> {
 	 * Cadastra um produto novo. A visibilidade inicial ATIVO com estoque zero vira
 	 * ESGOTADO (RN004) e a quantidade inicial gera um ajuste do tipo CADASTRO.
 	 */
+	/**
+	 * Avise-me nasce habilitado: um produto que esgota por venda ou edição de estoque já aceita avisos (RN001 do
+	 * Avise-me). O administrador escolhe desligá-lo ao esgotar o produto manualmente (RN006).
+	 */
+	static final boolean AVISE_ME_PADRAO = true;
+
 	public static Produto cadastrar(Sku sku, String nome, Optional<String> descricao, CategoriaProduto categoria,
 			Optional<String> acabamento, ColecaoIdentificador colecao, Optional<CodigoCarta> carta,
 			Optional<DeckIdentificador> deck, BigDecimal preco, BigDecimal precoMinimo, int estoque,
@@ -108,7 +114,7 @@ public final class Produto implements IAgregado<ProdutoIdentificador> {
 		var ajuste = new AjusteEstoque(CodigoAuditoria.gerar(), TipoAjusteEstoque.CADASTRO, 0, estoque,
 				Optional.empty(), Optional.empty(), Optional.of(administrador), agora);
 		return new Produto(Optional.empty(), sku, nome, descricao, categoria, acabamento, colecao, carta, deck, preco,
-				precoMinimo, estoque, visibilidadeInicial.ajustadaAoEstoque(estoque), false, List.of(),
+				precoMinimo, estoque, visibilidadeInicial.ajustadaAoEstoque(estoque), AVISE_ME_PADRAO, List.of(),
 				List.of(ajuste));
 	}
 
