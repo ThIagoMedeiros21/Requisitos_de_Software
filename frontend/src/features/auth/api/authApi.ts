@@ -220,9 +220,19 @@ export async function sincronizarCarrinhoConvidado(): Promise<void> {
   return sincronizacaoEmAndamento;
 }
 
+function limparCacheSessaoAnterior(): void {
+  clienteConsultas.removeQueries({
+    predicate: (consulta) => consulta.queryKey[0] !== chaveAutenticacao[0],
+  });
+}
+
 export async function entrar(usuario: string, senha: string): Promise<Usuario> {
   const autenticado = await autenticar(usuario, senha);
+  limparCacheSessaoAnterior();
   clienteConsultas.setQueryData(chaveAutenticacao, autenticado);
+  // O login HTTP Basic apaga o cookie XSRF-TOKEN anterior; renovar imediatamente garante
+  // que qualquer POST subsequente (ex.: Adicionar Amigo, Sair) já possua token CSRF válido.
+  await renovarCookieCsrf();
   await sincronizarCarrinhoConvidado();
   return autenticado;
 }
@@ -239,13 +249,21 @@ export async function cadastrarConta(entrada: CadastrarContaEntrada): Promise<Us
   return entrar(criado.usuario || entrada.usuario, entrada.senha);
 }
 
-/** Encerra a sessão no backend, sem mexer no estado da aplicação. Falhas são ignoradas. */
+/** Encerra a sessão no backend, renovando o CSRF uma vez caso o logout retorne 403. */
 export async function encerrarSessao(): Promise<void> {
-  await chamarApi('/backend/sair', { method: 'POST' }).catch(() => undefined);
+  try {
+    await chamarApi('/backend/sair', { method: 'POST' });
+  } catch (erro) {
+    if (erro instanceof ErroHttp && erro.status === 403) {
+      await renovarCookieCsrf();
+      await chamarApi('/backend/sair', { method: 'POST' }).catch(() => undefined);
+    }
+  }
 }
 
 export async function sair(): Promise<void> {
   await encerrarSessao();
+  limparCacheSessaoAnterior();
   clienteConsultas.setQueryData(chaveAutenticacao, null);
 }
 

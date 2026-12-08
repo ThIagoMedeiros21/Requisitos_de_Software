@@ -11,6 +11,13 @@ interface Credenciais {
   senha: string;
 }
 
+const CONTAS_ACESSO_RAPIDO: { rotulo: string; apelido: string; usuario: string; senha: string }[] = [
+  { rotulo: 'Lucas', apelido: '@LuffyBR', usuario: 'lucas', senha: 'lucas' },
+  { rotulo: 'Ricardo', apelido: '@ZoroTC', usuario: 'ricardo', senha: 'ricardo' },
+  { rotulo: 'Thiago', apelido: '@SanjiOP', usuario: 'thiago', senha: 'thiago' },
+  { rotulo: 'Admin', apelido: 'ADM', usuario: 'a', senha: 'a' },
+];
+
 /** Só aceita retorno para um caminho da própria aplicação, nunca para outro site. */
 function destinoDeRetorno(retorno: string | null): string {
   return retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : '/comunidade/perfil';
@@ -28,8 +35,11 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
-    formState: { isValid },
-  } = useForm<Credenciais>({ mode: 'onChange' });
+    setValue,
+    formState: { errors },
+  } = useForm<Credenciais>({
+    defaultValues: { usuario: '', senha: '' },
+  });
 
   const { mutate, isPending } = useMutation({
     mutationFn: ({ usuario, senha }: Credenciais) => entrar(usuario.trim(), senha),
@@ -43,6 +53,13 @@ export function LoginPage() {
       publicar('erro', msg);
     },
   });
+
+  function acessoRapido(usuario: string, senha: string) {
+    definirErroLogin(null);
+    setValue('usuario', usuario, { shouldValidate: true });
+    setValue('senha', senha, { shouldValidate: true });
+    mutate({ usuario, senha });
+  }
 
   return (
     <div className="flex min-h-[calc(100vh-14rem)] items-center justify-center px-margin py-space-xl">
@@ -94,10 +111,18 @@ export function LoginPage() {
             <input
               id="usuario"
               autoFocus
+              autoComplete="username"
               placeholder="Ex: lucas ou lucas@tcghub.com"
-              {...register('usuario', { required: true })}
+              {...register('usuario', {
+                validate: (valor) => valor.trim().length > 0 || 'Informe seu usuário ou e-mail.',
+              })}
               className="w-full rounded-lg bg-surface-container-low px-3.5 py-2.5 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border transition-all outline-none placeholder:text-outline focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue"
             />
+            {errors.usuario && (
+              <p role="alert" className="font-body-sm text-body-sm font-semibold text-error">
+                {errors.usuario.message}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -107,15 +132,23 @@ export function LoginPage() {
             <input
               id="senha"
               type="password"
+              autoComplete="current-password"
               placeholder="••••••••"
-              {...register('senha', { required: true })}
+              {...register('senha', {
+                validate: (valor) => valor.length > 0 || 'Informe sua senha.',
+              })}
               className="w-full rounded-lg bg-surface-container-low px-3.5 py-2.5 font-body-md text-body-md text-deep-navy ring-1 ring-steel-border transition-all outline-none placeholder:text-outline focus:bg-pure-white focus:ring-2 focus:ring-ocean-blue"
             />
+            {errors.senha && (
+              <p role="alert" className="font-body-sm text-body-sm font-semibold text-error">
+                {errors.senha.message}
+              </p>
+            )}
           </div>
 
           <button
             type="submit"
-            disabled={!isValid || isPending}
+            disabled={isPending}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-ocean-blue py-3 font-label-md text-label-md font-semibold text-pure-white shadow-sm transition-colors hover:bg-deep-navy disabled:opacity-50"
           >
             <Icon nome="login" className="text-[18px]" />
@@ -132,6 +165,28 @@ export function LoginPage() {
             Criar conta gratuita
           </Link>
         </p>
+
+        <div className="space-y-space-xs border-t border-ice-border pt-space-md">
+          <span className="block font-label-sm text-label-sm font-semibold tracking-wider text-secondary uppercase">
+            Acesso Rápido
+          </span>
+          <div className="grid grid-cols-2 gap-space-xs sm:grid-cols-4">
+            {CONTAS_ACESSO_RAPIDO.map((conta) => (
+              <button
+                key={conta.usuario}
+                type="button"
+                disabled={isPending}
+                onClick={() => acessoRapido(conta.usuario, conta.senha)}
+                className="flex flex-col items-center rounded-lg border border-ice-border bg-surface-container-low px-2.5 py-2 text-center transition-colors hover:bg-sky-tint disabled:opacity-50"
+              >
+                <span className="font-label-sm text-label-sm font-bold text-deep-navy">
+                  {conta.rotulo}
+                </span>
+                <span className="font-body-sm text-[11px] text-ocean-blue">{conta.apelido}</span>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
