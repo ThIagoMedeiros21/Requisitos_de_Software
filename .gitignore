@@ -1,6 +1,12 @@
 # Build Maven / Java
 **/target/
 
+# Context Mapper / MDE
+src-gen/
+
+# Bancos de dados locais
+*.db
+
 # Frontend Node / Vite
 **/node_modules/
 **/dist/
@@ -16,6 +22,9 @@
 # Logs
 *.log
 
-# IDEs
+# IDEs (IntelliJ / Eclipse)
 .idea/
 *.iml
+.project
+.classpath
+.settings/

@@ -10,9 +10,11 @@ Toda funcionalidade do sistema deve ser **completa** (operações de escrita, va
 
 | Integrante | Área | Funcionalidades (12 no total) | Subdomínios | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Lucas Menezes** | Comunidade e interação | 1. Perfil e amigos<br>2. Decks favoritos<br>3. Avaliação de cartas<br>4. Abertura preferida do anime One Piece | `comunidade` (+ gestão admin em `adm`) | Em implementação fatiada |
-| **Ricardo Freitas** | Compras e organização de cartas | 1. Comprar produto<br>2. Recomendação de cartas<br>3. Wishlist<br>4. Minha coleção | `loja` (1–3) e `comunidade` (4) | BDD + `.cml` incorporados; implementação em equipe paralela |
-| **Thiago Medeiros** | Operação comercial e notificações | 1. Gestão do catálogo<br>2. Gestão de pedidos<br>3. Dashboard de vendas<br>4. Avise-me | `adm` (ver [../docs/thiago-pendente/README.md](../docs/thiago-pendente/README.md)) | T1 a T4 implementadas (catálogo, pedidos, dashboard e Avise-me), sem `@esqueleto`; `.cml` provisório; GoF `Strategy` travado |
+| **Lucas Menezes** | Comunidade e interação | 1. Perfil e amigos<br>2. Decks favoritos<br>3. Avaliação de cartas<br>4. Abertura preferida do anime One Piece | `comunidade` + `adm` ([team-lucas.md](../docs/team-lucas.md)) | **Implementado (100%)** — `92` cenários / `92` execuções BDD; GoF `Proxy` |
+| **Ricardo Freitas** | Compras e organização de cartas | 1. Minha coleção<br>2. Comprar produto<br>3. Recomendação de cartas<br>4. Wishlist | `comunidade` (1) e `loja` (2–4) ([team-ricardo.md](../docs/team-ricardo.md)) | **Implementado (100%)** — `51` cenários / `51` execuções BDD; GoF `Observer` |
+| **Thiago Medeiros** | Operação comercial e notificações | 1. Gestão do catálogo<br>2. Gestão de pedidos<br>3. Dashboard de vendas<br>4. Avise-me | `adm` ([team-thiago.md](../docs/team-thiago.md)) | **Implementado (100%)** — `94` cenários / `111` execuções BDD; GoF `Strategy` |
+
+> **Total consolidado:** `12` funcionalidades completas (`0` somente leitura), `13` arquivos `.feature`, **`237` cenários BDD / `254` execuções Cucumber** (`0 @esqueleto`, `0 PendingException`), **`449` testes Maven** (`254` BDD + `195` JUnit/JPA/SpringBoot), **`59` entidades JPA ↔ `59` tabelas DBML** e **`5/5` `.cml` validados**.
 
 ## Engenharia de Software e Arquitetura (Clean Architecture + 4 Níveis DDD)
 - **MDE** (Model-Driven Engineering) com **Context Mapper** (`.cml`) e **DBML** (`.dbml`)
@@ -68,19 +70,19 @@ Para cumprir o mínimo de **4 padrões de projeto GoF distintos** (dentre `Itera
 
 | Integrante / Camada | Funcionalidade | Subdomínio | Padrão GoF Exclusivo | Justificativa Arquitetural |
 | :--- | :--- | :--- | :--- | :--- |
-| **Ricardo Freitas** | Comprar produto | `loja` | **Observer** *(exclusivo)* | Desacopla reações a eventos do ciclo de vida do pedido (aprovação de pagamento, expiração de reserva em 30 min e eventos de timeline) sem acoplar estoque, pagamento e notificações. |
-| **Ricardo Freitas** | Recomendação de cartas | `loja` | **Observer** *(exclusivo)* | Atualiza o perfil de consumo de forma reativa a eventos de compra paga e reembolso confirmado, evitando contagem duplicada e acoplamento com o checkout. |
-| **Ricardo Freitas** | Wishlist | `loja` | **Observer** *(exclusivo)* | Monitora transições de preço e reposição de estoque compatível (disparando alertas na transição falso → verdadeiro) e sincroniza reservas de presente. |
-| **Ricardo Freitas** | Minha coleção | `comunidade` | **Observer** *(exclusivo)* | Reage a atualizações de cotação de referência e mantém consistência de consultas entre acervo pessoal e avisos informativos na wishlist. |
-| **Lucas Menezes** | Perfil e amigos | `comunidade` | **Proxy** *(exclusivo)* | Proxy de proteção/visibilidade (`PerfilComunitarioVisibilidadeProxy`) controlando leitura pública vs. proprietário e bloqueando mutações de terceiros. |
-| **Lucas Menezes** | Decks favoritos | `comunidade` | **Proxy** *(exclusivo)* | Proxy de integração/ACL (`CatalogoDeckProxy`) sobre SPI do Catálogo para consultar composição e preços sem acoplamento ao banco externo. |
-| **Lucas Menezes** | Avaliação de cartas | `comunidade` | **Proxy** *(exclusivo)* | Proxy de elegibilidade (`AvaliacaoElegibilidadeProxy`) validando compra paga e não reembolsada (`CompraVerificada`) e selo de compra verificada. |
-| **Lucas Menezes** | Abertura preferida do anime One Piece | `comunidade` + `adm` | **Proxy** *(exclusivo)* | Proxy de privacidade e autorização (`AberturaPreferidaPrivacidadeProxy`) ocultando a escolha no perfil público/amigos sem removê-la do ranking Top 5. |
-| **Thiago Medeiros** | Gestão do catálogo | `adm` | **Strategy** *(exclusivo)* | `ValidacaoCategoriaProdutoStrategy` (`CartaAvulsa`, `BoosterBox`, `Deck`): regra de vínculo e validação própria de cada categoria de produto, escolhida pelo `ProdutoServico` sem `switch`. |
-| **Thiago Medeiros** | Gestão de pedidos | `adm` | **Strategy** *(exclusivo)* | `EncerramentoFinanceiroPedidoStrategy` (`Cancelamento`, `Reembolso`, `Estorno`): mesma devolução de custódia e estoque, com pré-condições, status finais e eventos distintos (RN5–RN7). |
-| **Thiago Medeiros** | Dashboard de vendas | `adm` | **Strategy** *(exclusivo)* | `GranularidadeTemporalStrategy` (`PorDia`, `PorSemana`): agrupamento da receita líquida e cálculo do período anterior de mesma duração (RN1 alterada). |
-| **Thiago Medeiros** | Avise-me | `adm` | **Strategy** *(exclusivo)* | `CanalNotificacaoStrategy` (`Plataforma`, `Email`, `Push`): mesmo contrato de envio para os três canais da RN3; RN5 cancela avisos sem acionar o canal de e-mail. Eventos como `EstoqueReposto` são propagados por contrato explícito (`SincronizacaoServico`), **nunca** por `Observer`. |
-| **Camada Compartilhada / Transversal** | Fluxos estruturais de domínio, aplicação e infraestrutura D5 | `dominio-compartilhado`, `aplicacao`, `infraestrutura` | **Template Method** *(exclusivo transversal)* | Define o esqueleto invariante das operações de serviço, consulta e persistência (`AgregadoServicoAbstrato`, `AgregadoRepositorioAbstrato`, `AgregadoAplicacaoRepositorioAbstrato`), delegando variações aos ganchos das subclasses. |
+| **Ricardo Freitas** | Comprar produto | `loja` | **Observer** *(exclusivo)* | `PedidoEventoObserver` e `DisponibilidadeEstoqueObserver` (com pontes `CompraVerificadaPedidoObserver`, `EstoqueCatalogoPedidoObserver` e `PedidoAdmPedidoObserver` em `infraestrutura/loja/compra`) desacoplam o ciclo de vida do pedido e reservas de 30 min. |
+| **Ricardo Freitas** | Recomendação de cartas | `loja` | **Observer** *(exclusivo)* | `RecomendacaoPerfilObserver` atualiza o perfil de consumo de forma reativa a pagamento aprovado e reembolso confirmado, com idempotência por evento. |
+| **Ricardo Freitas** | Wishlist | `loja` | **Observer** *(exclusivo)* | `WishlistAlertaObserver` monitora transições de preço-alvo e reposição compatível (transição falso → verdadeiro) e sincroniza reservas de presente. |
+| **Ricardo Freitas** | Minha coleção | `comunidade` | **Observer** *(exclusivo)* | `ColecaoPessoalObserver` reage a atualizações de cotação de referência e mantém consistência de consultas entre acervo pessoal e wishlist. |
+| **Lucas Menezes** | Perfil e amigos | `comunidade` | **Proxy** *(exclusivo)* | `PerfilComunitarioVisibilidadeProxy`: controla leitura pública vs. proprietário e bloqueia mutações de terceiros. |
+| **Lucas Menezes** | Decks favoritos | `comunidade` | **Proxy** *(exclusivo)* | `CatalogoDeckProxy`: ACL sobre a SPI do Catálogo para consultar composição e preços sem acoplamento ao banco externo. |
+| **Lucas Menezes** | Avaliação de cartas | `comunidade` | **Proxy** *(exclusivo)* | `AvaliacaoElegibilidadeProxy`: valida compra paga e não reembolsada (`CompraVerificada`) e selo de compra verificada. |
+| **Lucas Menezes** | Abertura preferida do anime One Piece | `comunidade` + `adm` | **Proxy** *(exclusivo)* | `AberturaPreferidaPrivacidadeProxy` (oculta a escolha no perfil sem tirá-la do Top 5) e `AnimeThemesCatalogoProxy` (proteção administrativa e ACL da API AnimeThemes em `dominio-adm`). |
+| **Thiago Medeiros** | Gestão do catálogo | `adm` | **Strategy** *(exclusivo)* | `IValidacaoCategoriaProdutoStrategy` (`CartaAvulsaValidacaoStrategy`, `BoosterBoxValidacaoStrategy`, `DeckValidacaoStrategy`): regra de vínculo e validação própria por categoria, escolhida sem `switch`. |
+| **Thiago Medeiros** | Gestão de pedidos | `adm` | **Strategy** *(exclusivo)* | `IEncerramentoFinanceiroPedidoStrategy` (`CancelamentoPedidoStrategy`, `ReembolsoPedidoStrategy`, `EstornoPedidoStrategy`): devolução de custódia e estoque com pré-condições, status finais e eventos distintos (RN5–RN7). |
+| **Thiago Medeiros** | Dashboard de vendas | `adm` | **Strategy** *(exclusivo)* | `IGranularidadeTemporalStrategy` (`PorDiaGranularidadeStrategy`, `PorSemanaGranularidadeStrategy`): agrupamento da receita líquida e cálculo do período anterior de mesma duração (RN1 alterada). |
+| **Thiago Medeiros** | Avise-me | `adm` | **Strategy** *(exclusivo)* | `ICanalNotificacaoStrategy` (`PlataformaCanalNotificacaoStrategy`, `EmailCanalNotificacaoStrategy`, `PushCanalNotificacaoStrategy`): mesmo contrato de envio para os três canais da RN3; RN5 cancela avisos sem acionar o canal de e-mail. Eventos como `EstoqueReposto` são propagados por contrato explícito, **nunca** por `Observer`. |
+| **Camada Compartilhada / Transversal** | Fluxos estruturais de domínio, aplicação, infraestrutura e BFF D5 | `dominio-compartilhado`, `aplicacao`, `infraestrutura`, `ui-backend` | **Template Method** *(exclusivo transversal)* | `AgregadoServicoAbstrato`, `AgregadoRepositorioAbstrato`, `AgregadoAplicacaoServicoAbstrato`, `AgregadoAplicacaoRepositorioAbstrato`, `ObjetoValorStringAbstrato`, `AutenticacaoControladorAbstrato` e `AutenticacaoRecursoAbstrato` fixam o esqueleto invariante das operações e delegam variações aos ganchos das subclasses. |
 
 ## Idioma e Governança de IA
 - **Artefatos**: documentação, modelos, código, testes BDD e comentários devem ser escritos em **português do Brasil**, sempre que possível.
@@ -115,12 +117,15 @@ Todos os pacotes são anotados com `@NullMarked`.
 
 ## Execução e Validação
 - **Ambiente padrão (Backend + PostgreSQL no Docker e Frontend local)**:
-  - Subir `backend` (`:8080`) + `PostgreSQL` (`:5432`) via Docker (a partir da raiz `../`): `docker compose -f tcghub/compose.yaml up --build` (ou `docker compose -f compose.yaml up --build` dentro de `tcghub/`)
-  - Subir frontend (`:5173`, proxy `/backend` → `http://localhost:8080`) em `../frontend`: `pnpm dev`
-- **Alternativa backend em memória (H2)**: `mvn spring-boot:test-run -pl ui-backend`
+  - Subir `backend` (`${BACKEND_PORT:-8080}:8080`) + `PostgreSQL` (`${POSTGRES_PORT:-5432}:5432`) via Docker (a partir da raiz `../`): `docker compose -f tcghub/compose.yaml up --build` (ou `docker compose -f compose.yaml up --build` dentro de `tcghub/`).
+  - Subir frontend (`:5173`, em `../frontend`) alinhado à porta ativa do backend (`frontend/vite.config.ts` usa `process.env.VITE_BACKEND_URL ?? 'http://localhost:18080'`):
+    - Com a porta padrão `8080` (sem `.env` customizado): `VITE_BACKEND_URL=http://localhost:8080 pnpm dev`
+    - Com `tcghub/.env` definindo `BACKEND_PORT=18080` e `POSTGRES_PORT=15432`: `pnpm dev`
+- **Alternativa backend em memória (H2 na porta `8080`)**: `mvn spring-boot:test-run -pl ui-backend` (usar `VITE_BACKEND_URL=http://localhost:8080 pnpm dev` no frontend)
+- **Suíte completa Maven (`449` testes)**: `mvn test`
 - **Compilação de testes Java**: `mvn test-compile`
-- **Suítes BDD / Cucumber**: `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am -fae`
+- **Suítes BDD / Cucumber (`237` cenários / `254` execuções, `0 @esqueleto`)**: `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am -fae`
 - **Reconhecimento de steps (dry-run)**: `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am -Dcucumber.execution.dry-run=true`
-- **Regressão sem esqueletos pendentes** (`.feature` marcados com `@esqueleto`): `mvn test -pl dominio-adm -am "-Dcucumber.filter.tags=not @esqueleto"`
+- **Filtro por tag (referência histórica — atualmente `0 @esqueleto`)**: `mvn test -pl dominio-adm -am "-Dcucumber.filter.tags=not @esqueleto"`
 - **Validação Context Mapper (`.cml`)**: `mvn -q exec:java -f .agents/skills/validar-modelo/scripts/pom.xml -Dexec.args="validate --input docs/<arquivo>.cml"`
-- **Testes e build Frontend** (em `../frontend`): `pnpm test` e `pnpm build`
+- **Testes e build Frontend** (em `../frontend`): `pnpm test && pnpm build`

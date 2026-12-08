@@ -19,7 +19,7 @@
 | Modelos Context Mapper e DBML | `tcghub/docs/<S>/projeto.cml` e `tcghub/docs/<S>/projeto.dbml` |
 | DDD preliminar (linguagem onipresente, User Story Map, protótipos) | [docs/linguagem-onipresente/](docs/linguagem-onipresente/README.md), [docs/user-story-map/](docs/user-story-map/README.md), [docs/prototipos/](docs/prototipos/README.md) |
 | Visão estratégica unificada | [docs/context-mapper/README.md](docs/context-mapper/README.md) |
-| Relatórios de auditoria e registros de IA | [docs/reports/](docs/reports/) e [docs/ai-interactions/](docs/ai-interactions/) |
+| Relatórios de auditoria e registros de IA | [docs/reports/README.md](docs/reports/README.md) e [docs/ai-interactions/README.md](docs/ai-interactions/README.md) |
 
 ## 2. Stack obrigatória
 
@@ -46,20 +46,22 @@ Regra de dependência da Clean Architecture: `dominio-*` não conhece Spring, JP
 
 Cada integrante entrega **4 funcionalidades de complexidade baixa**, conforme o enunciado da disciplina. Toda funcionalidade é **completa**: escrita, validações, regras de negócio, transições de estado e consulta, persistidas em banco relacional e expostas na web. **Funcionalidade apenas de leitura é proibida.**
 
-| Integrante | Funcionalidade | Subdomínio | `.feature` | Status BDD |
-| :--- | :--- | :---: | :--- | :--- |
-| Lucas Menezes | Perfil e amigos | `comunidade` | `perfil-e-amigos.feature` | Implementado |
-| Lucas Menezes | Decks favoritos | `comunidade` | `decks-favoritos.feature` | Implementado |
-| Lucas Menezes | Avaliação de cartas | `comunidade` | `avaliacao-de-cartas.feature` | Implementado |
-| Lucas Menezes | Abertura preferida do anime One Piece | `comunidade` + `adm` | `abertura-preferida.feature`, `abertura.feature` | Implementado |
-| Ricardo Freitas | Minha coleção | `comunidade` | `minha-colecao.feature` | Implementado |
-| Ricardo Freitas | Comprar produto | `loja` | `comprar-produto.feature` | Implementado |
-| Ricardo Freitas | Recomendação de cartas | `loja` | `recomendacao-de-cartas.feature` | Implementado |
-| Ricardo Freitas | Wishlist | `loja` | `wishlist.feature` | Esqueleto (`PendingException`) |
-| Thiago Medeiros | Gestão do catálogo | `adm` | `gestao-do-catalogo.feature` | Implementado |
-| Thiago Medeiros | Gestão de pedidos | `adm` | `gestao-de-pedidos.feature` | Implementado |
-| Thiago Medeiros | Dashboard de vendas | `adm` | `dashboard-de-vendas.feature` | Implementado |
-| Thiago Medeiros | Avise-me | `adm` | `avise-me.feature` | Implementado |
+| Integrante | Funcionalidade | Subdomínio | `.feature` | Cenários / Execuções | Status BDD |
+| :--- | :--- | :---: | :--- | :---: | :--- |
+| Lucas Menezes | Perfil e amigos | `comunidade` | `perfil-e-amigos.feature` | `26` / `26` | Implementado |
+| Lucas Menezes | Decks favoritos | `comunidade` | `decks-favoritos.feature` | `15` / `15` | Implementado |
+| Lucas Menezes | Avaliação de cartas | `comunidade` | `avaliacao-de-cartas.feature` | `16` / `16` | Implementado |
+| Lucas Menezes | Abertura preferida do anime One Piece | `comunidade` + `adm` | `abertura-preferida.feature`, `abertura.feature` | `35` / `35` (`16` + `19`) | Implementado |
+| Ricardo Freitas | Minha coleção | `comunidade` | `minha-colecao.feature` | `9` / `9` | Implementado |
+| Ricardo Freitas | Comprar produto | `loja` | `comprar-produto.feature` | `21` / `21` | Implementado |
+| Ricardo Freitas | Recomendação de cartas | `loja` | `recomendacao-de-cartas.feature` | `10` / `10` | Implementado |
+| Ricardo Freitas | Wishlist | `loja` | `wishlist.feature` | `11` / `11` | Implementado |
+| Thiago Medeiros | Gestão do catálogo | `adm` | `gestao-do-catalogo.feature` | `33` / `37` | Implementado |
+| Thiago Medeiros | Gestão de pedidos | `adm` | `gestao-de-pedidos.feature` | `24` / `34` | Implementado |
+| Thiago Medeiros | Dashboard de vendas | `adm` | `dashboard-de-vendas.feature` | `19` / `20` | Implementado |
+| Thiago Medeiros | Avise-me | `adm` | `avise-me.feature` | `18` / `20` | Implementado |
+
+**Totais reais consolidados:** **12 funcionalidades completas** (`0` somente leitura), **13 arquivos `.feature`** (`# language: pt`), **237 cenários BDD / 254 execuções Cucumber** (`92/92` Lucas + `51/51` Ricardo + `94/111` Thiago), **`0 @esqueleto`** e **`0 PendingException`**.
 
 Um agente só altera as funcionalidades da **sua** equipe. Para mudar um contrato compartilhado (SPI, autorização, tabela, `.feature` de outra equipe), registre o impacto e peça validação ao `Supervisor` da equipe dona.
 
@@ -76,19 +78,19 @@ Um agente só altera as funcionalidades da **sua** equipe. Para mudar um contrat
 
 | Integrante / Camada | Funcionalidade | Padrão GoF exclusivo | Justificativa arquitetural |
 | :--- | :--- | :---: | :--- |
-| **Ricardo Freitas** | Comprar produto | **Observer** | `PedidoEventoObserver` publica o ciclo de vida do pedido (pagamento aprovado, expiração da reserva de 30 min, reembolso) para estoque, timeline e `CompraVerificada`, sem acoplá-los ao checkout. |
+| **Ricardo Freitas** | Comprar produto | **Observer** | `PedidoEventoObserver` e `DisponibilidadeEstoqueObserver` (com pontes `CompraVerificadaPedidoObserver`, `EstoqueCatalogoPedidoObserver` e `PedidoAdmPedidoObserver` em `infraestrutura/loja/compra`) publicam o ciclo de vida do pedido e reservas de 30 min sem acoplar o checkout. |
 | **Ricardo Freitas** | Recomendação de cartas | **Observer** | `RecomendacaoPerfilObserver` atualiza e reverte o perfil de consumo ao reagir a pagamento aprovado e reembolso, com idempotência por evento. |
-| **Ricardo Freitas** | Wishlist | **Observer** | Alerta na transição falso → verdadeiro de preço-alvo e de reposição compatível. |
+| **Ricardo Freitas** | Wishlist | **Observer** | `WishlistAlertaObserver` dispara alertas na transição falso → verdadeiro de preço-alvo e de reposição compatível e sincroniza reservas de presente. |
 | **Ricardo Freitas** | Minha coleção | **Observer** | `ColecaoPessoalObserver` reage a novas cotações de referência e a alterações do acervo. |
 | **Lucas Menezes** | Perfil e amigos | **Proxy** | `PerfilComunitarioVisibilidadeProxy`: proteção da leitura pública e bloqueio de mutação por terceiros. |
 | **Lucas Menezes** | Decks favoritos | **Proxy** | `CatalogoDeckProxy`: ACL sobre a SPI do catálogo, sem acesso ao banco externo. |
 | **Lucas Menezes** | Avaliação de cartas | **Proxy** | `AvaliacaoElegibilidadeProxy`: só avalia quem tem compra paga e não reembolsada. |
-| **Lucas Menezes** | Abertura preferida | **Proxy** | `AberturaPreferidaPrivacidadeProxy`: oculta a escolha no perfil sem tirá-la do Top 5. |
-| **Thiago Medeiros** | Gestão do catálogo | **Strategy** | `ValidacaoCategoriaProdutoStrategy` (`CartaAvulsa`, `BoosterBox`, `Deck`): cada categoria tem regra própria de vínculo e validação (carta com código único RN1; coleção; deck com composição válida RN2). O `ProdutoServico` escolhe a estratégia pela categoria, sem `switch`, e uma nova categoria não altera o serviço. |
-| **Thiago Medeiros** | Gestão de pedidos | **Strategy** | `EncerramentoFinanceiroPedidoStrategy` (`Cancelamento`, `Reembolso`, `Estorno`): todas devolvem custódia e estoque (RN5/RN7), mas diferem em pré-condição (RN6: pedido entregue só é reembolsado), status final do pedido e do pagamento e evento disparado (`PedidoReembolsado` ou `TransacaoRevogada`). |
-| **Thiago Medeiros** | Dashboard de vendas | **Strategy** | `GranularidadeTemporalStrategy` (`PorDia`, `PorSemana`): RN1 (alterada) exige a receita líquida por dia e por semana, comparada ao período anterior de mesma duração. Cada granularidade define o agrupamento e o cálculo do período anterior, reaproveitados por RN3 (crescimento) e RN4 (oscilação de preço). |
-| **Thiago Medeiros** | Avise-me | **Strategy** | `CanalNotificacaoStrategy` (`Plataforma`, `Email`, `Push`): RN3 envia a mesma notificação de reposição por três canais com um contrato único, e RN5 permite cancelar avisos sem acionar o canal de e-mail. |
-| **Camada transversal** | Fluxos base D5 (`dominio-compartilhado`, `aplicacao`, `infraestrutura`) | **Template Method** | `AgregadoServicoAbstrato`, `AgregadoRepositorioAbstrato` e `AgregadoAplicacaoRepositorioAbstrato` fixam o esqueleto autorização → existência → invariantes → persistência e delegam as variações aos ganchos das subclasses. Nenhum integrante cria um *Template Method* próprio. |
+| **Lucas Menezes** | Abertura preferida | **Proxy** | `AberturaPreferidaPrivacidadeProxy` (oculta a escolha no perfil sem tirá-la do Top 5) e `AnimeThemesCatalogoProxy` (proteção administrativa e ACL da API AnimeThemes em `dominio-adm`). |
+| **Thiago Medeiros** | Gestão do catálogo | **Strategy** | `IValidacaoCategoriaProdutoStrategy` (`CartaAvulsaValidacaoStrategy`, `BoosterBoxValidacaoStrategy`, `DeckValidacaoStrategy`): cada categoria tem regra própria de vínculo e validação (carta com código único RN1; coleção; deck com composição válida RN2). O `ProdutoServico` escolhe a estratégia pela categoria, sem `switch`, e uma nova categoria não altera o serviço. |
+| **Thiago Medeiros** | Gestão de pedidos | **Strategy** | `IEncerramentoFinanceiroPedidoStrategy` (`CancelamentoPedidoStrategy`, `ReembolsoPedidoStrategy`, `EstornoPedidoStrategy`): todas devolvem custódia e estoque (RN5/RN7), mas diferem em pré-condição (RN6: pedido entregue só é reembolsado), status final do pedido e do pagamento e evento disparado (`PedidoReembolsado` ou `TransacaoRevogada`). |
+| **Thiago Medeiros** | Dashboard de vendas | **Strategy** | `IGranularidadeTemporalStrategy` (`PorDiaGranularidadeStrategy`, `PorSemanaGranularidadeStrategy`): RN1 (alterada) exige a receita líquida por dia e por semana, comparada ao período anterior de mesma duração. Cada granularidade define o agrupamento e o cálculo do período anterior, reaproveitados por RN3 (crescimento) e RN4 (oscilação de preço). |
+| **Thiago Medeiros** | Avise-me | **Strategy** | `ICanalNotificacaoStrategy` (`PlataformaCanalNotificacaoStrategy`, `EmailCanalNotificacaoStrategy`, `PushCanalNotificacaoStrategy`): RN3 envia a mesma notificação de reposição por três canais com um contrato único, e RN5 permite cancelar avisos sem acionar o canal de e-mail. |
+| **Camada transversal** | Fluxos base D5 (`dominio-compartilhado`, `aplicacao`, `infraestrutura`, `ui-backend`) | **Template Method** | `AgregadoServicoAbstrato`, `AgregadoRepositorioAbstrato`, `AgregadoAplicacaoServicoAbstrato`, `AgregadoAplicacaoRepositorioAbstrato`, `ObjetoValorStringAbstrato`, `AutenticacaoControladorAbstrato` e `AutenticacaoRecursoAbstrato` fixam o esqueleto autorização → existência → invariantes → persistência/exposição e delegam as variações aos ganchos das subclasses. Nenhum integrante cria um *Template Method* próprio. |
 
 **Conferência de não repetição:** Observer → Ricardo; Proxy → Lucas; Strategy → Thiago; Template Method → camada transversal. São **4 padrões distintos e 0 repetições**, o que atende ao mínimo de 4 do enunciado.
 
@@ -110,19 +112,23 @@ Uma funcionalidade por vez. Nenhuma etapa pode ser pulada.
 ## 7. BDD e Cucumber
 
 - Runner por módulo: `tcghub/dominio-<S>/src/test/java/com/cesar/tgchub/tcghub/dominio/<S>/CucumberTests.java` (JUnit Platform `@Suite` + engine `cucumber`, glue no pacote do módulo).
-- Uma classe `<Funcionalidade>StepDefinitions` por `.feature`, no pacote do agregado.
-- **Tag `@esqueleto`**: marca `.feature` cujas Step Definitions ainda lançam `PendingException`. Remova a tag quando a funcionalidade for implementada (Etapa 3).
+- Uma classe `<Funcionalidade>StepDefinitions` por `.feature`, no pacote do agregado (`13` classes para `13` arquivos `.feature`).
+- **Tag `@esqueleto` (referência histórica):** marcava `.feature` cujas Step Definitions ainda lançavam `PendingException` antes da Etapa 3. Atualmente o monorepo possui **`0 @esqueleto`** e **`0 PendingException`** (**237 cenários BDD / 254 execuções Cucumber** 100% implementados).
 - Comandos (em `tcghub/`):
-  - Suíte completa: `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am -fae`
-  - Reconhecimento de steps, sem executar: `... -Dcucumber.execution.dry-run=true`
-  - Regressão sem os esqueletos: `mvn test -pl dominio-adm -am "-Dcucumber.filter.tags=not @esqueleto"`
+  - Suíte completa BDD: `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am -fae`
+  - Reconhecimento de steps, sem executar: `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am -Dcucumber.execution.dry-run=true`
+  - Filtro por tag (quando aplicável): `mvn test -pl dominio-adm -am "-Dcucumber.filter.tags=not @esqueleto"`
 
-## 8. Documentação reservada (artefatos a receber)
+## 8. Artefatos consolidados
 
-| Artefato | Local reservado | Situação |
+| Artefato | Local definitivo | Situação |
 | :--- | :--- | :--- |
-| Linguagem onipresente de Thiago Medeiros (`adm`) | [docs/linguagem-onipresente/README.md](docs/linguagem-onipresente/README.md), seção "Subdomínio `adm` — Thiago Medeiros" | Reservado, aguardando envio do integrante |
-| Modelo Context Mapper de Thiago Medeiros | `tcghub/docs/adm/projeto.cml` (bloco "THIAGO MEDEIROS") e [docs/context-mapper/README.md](docs/context-mapper/README.md) §3.3 | O modelo provisório será substituído pelo `.cml` enviado pelo integrante |
+| Linguagem onipresente (todos os subdomínios) | [docs/linguagem-onipresente/README.md](docs/linguagem-onipresente/README.md) | Consolidado (`adm`, `comunidade`, `loja` e `compartilhado`) |
+| Mapa da História do Usuário e protótipos Stitch | [docs/user-story-map/README.md](docs/user-story-map/README.md) e [docs/prototipos/README.md](docs/prototipos/README.md) | Consolidados (incluindo `mapa-de-historias.html`) |
+| Modelo Context Mapper (`adm` e visão estratégica unificada) | [tcghub/docs/adm/projeto.cml](tcghub/docs/adm/projeto.cml) e [docs/context-mapper/README.md](docs/context-mapper/README.md) | 5/5 arquivos `.cml` validados com 0 erros no Context Mapper CLI `v6.12.0` |
+| Modelo relacional DBML (`59` tabelas ↔ `59` entidades JPA) | [tcghub/docs/projeto.dbml](tcghub/docs/projeto.dbml) (`adm`: 23, `comunidade`: 11, `loja`: 25) | Consolidado com 59 prefixos únicos de 3 letras |
+| Relatórios de auditoria | [docs/reports/README.md](docs/reports/README.md) | Índice consolidado de auditorias e pareceres |
+| Registros de interação com IA | [docs/ai-interactions/README.md](docs/ai-interactions/README.md) | Índice consolidado das sessões com IAs |
 
 ## 9. Idioma, Git e governança de IA
 

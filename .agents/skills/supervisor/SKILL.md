@@ -16,7 +16,7 @@ Você atua como **Supervisor** responsável pelas **Etapas 2 e 5** do workflow o
 
 ## Responsabilidades na Etapa 5 (Auditar Conformidade e Relatar)
 1. **Auditoria de Código e Restrições de Onda**:
-   - Na **Onda 1**: confirmar que **nenhum código de negócio** foi criado e que todos os arquivos `.feature` da equipe auditada têm `*StepDefinitions.java` correspondente (sem steps indefinidos), que o total do monorepo está registrado no relatório (13 `.feature` / 13 `*StepDefinitions.java` em dez. 2026) e que eles executam e executam sob `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja`.
+   - Na **Onda 1**: confirmar que **nenhum código de negócio** foi criado e que todos os arquivos `.feature` da equipe auditada têm `*StepDefinitions.java` correspondente (sem steps indefinidos), que o total do monorepo está registrado no relatório (13 `.feature` / 13 `*StepDefinitions.java` em dez. 2026) e que eles executam sob `mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am`.
    - Na **Onda 2+**: auditar aderência às skills D5, `@NullMarked` em todos os pacotes, programação defensiva, modelo de domínio rico (não anêmico), isolamento de subdomínios, uso exclusivo do padrão GoF travado para o integrante auditado (Lucas = `Proxy`, Ricardo = `Observer`, Thiago = `Strategy`) e `100%` dos testes BDD/unitários/integração passando.
 2. **Execução de Verificações Objetivas**:
    - Rodar diretamente os comandos de teste/build necessários e reportar **apenas** números, caminhos e resultados observados na saída real das ferramentas.
