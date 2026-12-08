@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de Histórias TCGHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: um quadro de planejamento para o grupo e o professor
+   IDEA o quadro de post-its de um story mapping, como o PDF de referência
+   PICTURE o próprio mapa: objetivos, atividades x.0/x.1 e histórias em três fatias
+   COLOUR Design System Nautical Blue do TCGHub; uma cor por integrante, sempre com o nome
+   TYPE Montserrat 700 + Inter
+   LAYOUT título e filtros no topo; o quadro ocupa a largura e rola na horizontal */
+:root{color-scheme:light dark;--bg:light-dark(#f0f4f8,#0b1522);--paper:light-dark(#ffffff,#122236);--ink:light-dark(#0a2540,#e6eef8);--muted:light-dark(#475569,#9fb2c8);--line:light-dark(#e2e8f0,#22364d);--lane:light-dark(#f7fafd,#0f1d2e);--lucas:#0f4c81;--ricardo:#2563eb;--thiago:light-dark(#0a2540,#2f5d8c);--card:light-dark(#fff8d6,#2a2a1c);--cardline:light-dark(#efe2a0,#4a4728);--ok:light-dark(#1d4ed8,#8ebdf9);--okbg:light-dark(#ebf5ff,#13304f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(28px,4vw,42px)/1.05 Montserrat,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.top{padding:24px max(3vw,16px) 12px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.top p{margin:0;color:var(--muted);max-width:68ch}
+.stats{display:flex;gap:20px;flex-wrap:wrap}
+.stats div{font:700 26px/1 Montserrat,sans-serif}
+.stats span{display:block;font:500 13px/1.3 Inter,sans-serif;color:var(--muted);margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 max(3vw,16px) 12px}
+.chip{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip:focus-visible,input:focus-visible,.jump a:focus-visible{outline:3px solid var(--ricardo);outline-offset:2px}
+#busca{font:16px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:min(320px,100%)}
+.jump{display:flex;gap:6px;overflow-x:auto;padding:0 max(3vw,16px) 12px}
+.jump a{flex:none;font:600 13px Inter,sans-serif;color:var(--ink);text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.wrap{overflow-x:auto;padding:0 max(3vw,16px) 24px;scroll-behavior:smooth}
+.board{display:grid;gap:6px;width:max-content}
+.lab{position:sticky;left:0;z-index:3;background:var(--bg);box-shadow:calc(-1 * max(3vw,16px)) 0 0 var(--bg),8px 0 0 var(--bg),9px 0 0 var(--line);font:600 13px Inter,sans-serif;color:var(--muted);padding:8px 10px 8px 0;display:flex;align-items:center}
+.per{font:600 13px Inter,sans-serif;color:var(--muted);border-bottom:2px solid var(--line);padding:4px 2px}
+.goal{color:#fff;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.goal b{font:700 15px/1.2 Montserrat,sans-serif}
+.goal small{font-size:12.5px;opacity:.92;line-height:1.35}
+.act{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:8px 10px;font:600 13.5px/1.3 Inter,sans-serif}
+.act em{display:block;font:700 12px Montserrat,sans-serif;font-style:normal;color:var(--muted);margin-bottom:2px}
+.cell{background:var(--lane);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:6px;min-height:40px}
+.st{background:var(--card);border:1px solid var(--cardline);border-radius:6px;padding:7px 8px;font-size:13px;line-height:1.3;box-shadow:0 1px 0 var(--cardline)}
+.st .id{display:flex;justify-content:space-between;gap:6px;font:600 11.5px Inter,sans-serif;color:var(--muted);margin-bottom:3px}
+.st .ok{color:var(--ok);background:var(--okbg);border-radius:4px;padding:0 5px;white-space:nowrap}
+.st.dim{opacity:.18}
+.st.hit{outline:2px solid var(--ricardo)}
+.hide{display:none!important}
+.notes{padding:4px max(3vw,16px) 32px;color:var(--muted);font-size:14px;max-width:100ch}
+.notes b{color:var(--ink)}
+@media(max-width:600px){.stats div{font-size:22px}.lab{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.wrap{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+<div>
+<h1>Mapa de histórias do TCGHub</h1>
+<p>Marketplace e comunidade de One Piece TCG. Objetivos no topo, atividades numeradas (x.0, x.1…) e histórias de usuário em três fatias de entrega, com as 12 funcionalidades dos três integrantes.</p>
+</div>
+<div class="stats" id="stats"></div>
+</header>
+<div class="bar" role="toolbar" aria-label="Filtros">
+<button class="chip" data-who="" aria-pressed="true">Todos</button>
+<button class="chip" data-who="L" aria-pressed="false"><i style="background:var(--lucas)"></i>Lucas Menezes</button>
+<button class="chip" data-who="R" aria-pressed="false"><i style="background:var(--ricardo)"></i>Ricardo Freitas</button>
+<button class="chip" data-who="T" aria-pressed="false"><i style="background:var(--thiago);outline:1px solid #8ea4bd"></i>Thiago Medeiros</button>
+<input id="busca" type="search" placeholder="Buscar história (ex.: reserva, US-41)" aria-label="Buscar história">
+</div>
+<nav class="jump" id="jump" aria-label="Ir para o objetivo"></nav>
+<div class="wrap" id="wrap"><div class="board" id="board" role="table" aria-label="Mapa de histórias"></div></div>
+<section class="notes">
+<p><b>Fatias.</b> Fatia 1 é o núcleo de escrita e leitura; fatia 2 traz as regras e validações; fatia 3 cobre privacidade, automação e acompanhamento. As histórias e as fatias vêm do <a href="README.md">mapa detalhado</a> (§3), com os cenários BDD e as RNs de cada uma.</p>
+<p><b>Numeração.</b> Os identificadores US-66 a US-72 aparecem duas vezes no documento de origem: na Wishlist (Ricardo) e na Gestão do catálogo (Thiago). Aqui cada cartão fica sob a sua funcionalidade.</p>
+<p><b>Padrões GoF.</b> Proxy nas funcionalidades de Lucas, Observer nas de Ricardo, Strategy nas de Thiago e Template Method na camada transversal.</p>
+</section>
+<script>
+{
+const P = {C:'Comprar na loja', V:'Viver a comunidade', A:'Operar a loja (administrador)'};
+const W = {L:'Lucas Menezes', R:'Ricardo Freitas', T:'Thiago Medeiros'};
+const COR = {L:'var(--lucas)', R:'var(--ricardo)', T:'var(--thiago)'};
+// [fatia, id, história]
+const G = [
+{p:'C', w:'R', t:'Comprar cartas e produtos', f:'Comprar produto · loja/F001 · Observer', a:[
+ ['Encontrar o produto',[[1,'US-44','Filtrar catálogo por coleção, cor, raridade, tipo e preço'],[1,'US-45','Comparar variantes de condição com estoque disponível']]],
+ ['Montar o carrinho',[[1,'US-46','Adicionar itens consolidando produtos iguais'],[1,'US-46','Alterar quantidade e remover item'],[2,'US-47','Rejeitar quantidade inválida ou acima do estoque']]],
+ ['Definir a entrega',[[1,'US-48','Simular frete PAC ou SEDEX por CEP e peso'],[1,'US-49','Selecionar ou cadastrar endereço no checkout'],[2,'US-50','Preservar o endereço do pedido já criado']]],
+ ['Pagar o pedido',[[1,'US-51','Escolher PIX (5% no subtotal) ou cartão'],[1,'US-51','Criar pedido com reserva de 30 minutos'],[1,'US-52','Confirmar pagamento sem duplicar a baixa'],[2,'US-53','Tentar de novo após recusa, trocando o método'],[2,'US-54','Cancelar pedido expirado e liberar reservas'],[3,'US-55','Encaminhar pagamento tardio ou divergente à conciliação'],[3,'US-56','Publicar aprovação e reembolso para a Compra Verificada']]],
+ ['Acompanhar o pedido',[[1,'US-57','Ver histórico, detalhes, linha do tempo e rastreio'],[3,'US-58','Ver somente os próprios pedidos']]]]},
+{p:'C', w:'R', t:'Descobrir cartas para mim', f:'Recomendação de cartas · loja/F002 · Observer', a:[
+ ['Personalizar preferências',[[1,'US-59','Cadastrar, alterar e remover preferências'],[1,'US-60','Rejeitar faixa de preço negativa ou invertida']]],
+ ['Ver recomendações',[[2,'US-62','Ver cartas por compatibilidade (40% histórico, 60% preferências)'],[2,'US-62','Entender o "Por quê?" de cada carta'],[2,'US-63','Penalizar em 0,10 cartas já compradas'],[2,'US-63','Mostrar cada carta uma única vez'],[2,'US-61','Ver populares quando não há histórico nem preferências']]],
+ ['Comprar a recomendada',[[3,'US-64','Adicionar ao carrinho revalidando o estoque'],[3,'US-65','Atualizar o perfil de consumo no pagamento e no reembolso']]]]},
+{p:'C', w:'R', t:'Desejar e presentear', f:'Wishlist · loja/F003 · Observer', a:[
+ ['Montar a wishlist',[[1,'US-66','Adicionar, editar e remover item desejado'],[1,'US-66','Rejeitar quantidade desejada menor ou igual a zero'],[1,'US-67','Impedir carta e condição duplicadas'],[1,'US-67','Avisar cópias que já estão na coleção']]],
+ ['Acompanhar os desejos',[[2,'US-69','Ver menor preço compatível e quantidade restante'],[2,'US-69','Manter item indisponível visível'],[2,'US-70','Receber alerta de preço-alvo'],[2,'US-70','Receber alerta de reposição'],[2,'US-70','Marcar alertas como lidos']]],
+ ['Compartilhar a lista',[[1,'US-68','Manter a wishlist privada por padrão'],[1,'US-68','Habilitar, rotacionar ou revogar o token'],[3,'US-71','Ver a wishlist pública pelo token']]],
+ ['Dar um presente',[[3,'US-71','Comprar presente com o endereço do dono oculto'],[3,'US-71','Limitar presentes à quantidade desejada'],[3,'US-72','Reservar, adquirir ou liberar o presente']]]]},
+{p:'C', w:'T', t:'Não perder a reposição', f:'Avise-me · adm/F005 · Strategy', a:[
+ ['Pedir o aviso',[[1,'US-95','Ver o botão Avise-me no produto esgotado'],[1,'US-96','Entrar na fila uma única vez'],[1,'US-96','Ver minha posição na fila'],[1,'US-96','Cancelar o aviso']]],
+ ['Ser avisado',[[2,'US-97','Atender a fila em ordem na reposição'],[2,'US-97','Notificar por plataforma, e-mail e push'],[2,'US-97','Reservar 1 unidade por 30 minutos']]],
+ ['Usar o aviso',[[2,'US-98','Ver as não lidas no sino do menu'],[2,'US-98','Marcar como lida ou dispensar'],[2,'US-99','Usar a reserva e levar ao carrinho']]],
+ ['Administrar avisos',[[1,'US-100','Apagar avisos ao ocultar o produto, sem envio'],[3,'US-101','Ver filas, lotes e envios por canal'],[3,'US-101','Ver a prévia do atendimento ao repor'],[3,'US-102','Ver a taxa de conversão em 24 horas']]]]},
+{p:'V', w:'R', t:'Organizar minha coleção', f:'Minha coleção · comunidade/F005 · Observer', a:[
+ ['Registrar cartas',[[1,'US-37','Buscar carta no catálogo'],[1,'US-37','Adicionar com idioma, condição e quantidade'],[1,'US-37','Rejeitar quantidade zero ou negativa'],[1,'US-38','Consolidar mesma carta, idioma e condição']]],
+ ['Manter o acervo',[[1,'US-39','Editar quantidade e observações'],[1,'US-39','Zerar a quantidade remove o item']]],
+ ['Acompanhar o valor',[[2,'US-40','Ver progresso por coleção (cartas distintas)'],[2,'US-41','Ver valuation estimado pela cotação'],[2,'US-41','Sinalizar valuation parcial "Sem cotação"']]],
+ ['Mostrar a coleção',[[3,'US-42','Exibir resumo no perfil público'],[3,'US-43','Avisar posse ao adicionar à wishlist']]]]},
+{p:'V', w:'L', t:'Construir presença na comunidade', f:'Perfil e amigos · comunidade/F001 · Proxy', a:[
+ ['Manter meu perfil',[[1,'US-01','Consultar meu perfil comunitário'],[1,'US-02','Editar foto, apelido, cidade e descrição'],[1,'US-02','Cancelar edição preservando os dados'],[2,'US-03','Rejeitar apelido vazio ou já usado']]],
+ ['Destacar cartas',[[2,'US-04','Fixar até 4 cartas da coleção'],[2,'US-04','Remover destaque para liberar espaço']]],
+ ['Controlar a privacidade',[[3,'US-05','Ver o perfil público de outro colecionador'],[3,'US-06','Alternar visibilidade de wishlist e decks'],[3,'US-06','Bloquear edição de perfil alheio']]],
+ ['Conectar amigos',[[1,'US-07','Buscar colecionadores'],[1,'US-07','Enviar solicitação de amizade'],[1,'US-08','Aceitar solicitação'],[2,'US-09','Recusar solicitação'],[2,'US-10','Cancelar solicitação enviada'],[2,'US-11','Bloquear autoamizade e duplicadas'],[3,'US-12','Remover amigo dos dois lados'],[3,'US-13','Bloquear ação de terceiros']]]]},
+{p:'V', w:'L', t:'Exibir meus decks favoritos', f:'Decks favoritos · comunidade/F002 · Proxy', a:[
+ ['Escolher decks',[[1,'US-14','Pesquisar decks ativos por nome, cor ou líder'],[1,'US-14','Favoritar até 4 decks'],[1,'US-15','Remover deck para liberar vaga'],[2,'US-16','Rejeitar 5º deck, duplicado, inativo ou inexistente']]],
+ ['Explorar a composição',[[1,'US-17','Ver líder, 50 cartas e preços'],[2,'US-17b','Copiar a decklist no formato Bandai'],[2,'US-17c','Tratar o catálogo indisponível']]],
+ ['Controlar a vitrine',[[3,'US-18','Ocultar ou reexibir os decks no perfil'],[3,'US-19b','Sinalizar deck descontinuado'],[3,'US-19','Bloquear gestão de decks alheios']]]]},
+{p:'V', w:'L', t:'Avaliar cartas compradas', f:'Avaliação de cartas · comunidade/F003 · Proxy', a:[
+ ['Avaliar a carta',[[1,'US-20','Registrar nota de 1 a 5 e comentário'],[1,'US-20','Rejeitar nota fora de 1 a 5'],[1,'US-21','Reavaliar sem duplicar a contagem'],[1,'US-21','Cancelar edição preservando a avaliação']]],
+ ['Garantir a compra',[[2,'US-22','Avaliar só com pedido pago e não reembolsado'],[2,'US-23','Exibir o selo Compra Verificada']]],
+ ['Consultar a reputação',[[3,'US-24','Ver média, contagem e distribuição 5★–1★'],[3,'US-25','Invalidar avaliação após reembolso'],[3,'US-25','Bloquear edição de avaliação alheia']]]]},
+{p:'V', w:'L', t:'Celebrar a abertura preferida', f:'Abertura preferida · comunidade/F004 + adm/F001 · Proxy', a:[
+ ['Administrar aberturas',[[1,'US-26','Cadastrar abertura com número único'],[1,'US-27','Pesquisar e filtrar por status'],[1,'US-27','Editar dados e número'],[2,'US-28','Inativar e reativar'],[2,'US-29','Excluir só se nunca escolhida'],[3,'US-30','Restringir ao administrador']]],
+ ['Escolher a abertura',[[1,'US-31','Listar ativas com contagem de amigos'],[1,'US-31','Escolher ou substituir minha abertura'],[2,'US-34','Manter a escolha quando inativada']]],
+ ['Acompanhar a comunidade',[[1,'US-32','Ver o ranking Top 5 com percentuais'],[2,'US-33','Ver detalhes, vídeo e amigos']]],
+ ['Controlar a privacidade',[[3,'US-35','Ocultar ou reexibir no perfil'],[3,'US-36','Ver correspondência com amigo']]]]},
+{p:'A', w:'T', t:'Manter o catálogo da loja', f:'Gestão do catálogo · adm/F002 · Strategy', a:[
+ ['Manter a base de cartas',[[1,'US-66','Cadastrar, editar e excluir coleções'],[1,'US-67','Cadastrar carta com código único'],[1,'US-67','Buscar carta por código ou nome'],[1,'US-68','Cadastrar deck com composição válida']]],
+ ['Cadastrar produtos',[[2,'US-69','Cadastrar carta avulsa, booster box ou deck'],[2,'US-69','Confirmar o cadastro em duas etapas'],[2,'US-70','Listar e filtrar produtos com indicadores']]],
+ ['Precificar',[[2,'US-71','Alterar preço respeitando o mínimo'],[2,'US-71','Ver o histórico de preços']]],
+ ['Controlar o estoque',[[3,'US-72','Editar estoque com ajuste auditado'],[3,'US-73','Esgotar com motivo e Avise-me'],[3,'US-74','Repor, ocultar e reexibir'],[3,'US-74','Ocultar em vez de excluir produto vendido'],[3,'US-75','Baixar e devolver estoque pelos pedidos']]]]},
+{p:'A', w:'T', t:'Entregar os pedidos', f:'Gestão de pedidos · adm/F003 · Strategy', a:[
+ ['Encontrar o pedido',[[1,'US-76','Ver pedidos por aba com contagem'],[1,'US-76','Filtrar por período e buscar o cliente'],[1,'US-78','Destacar pagos há mais de 24 h']]],
+ ['Consultar o pedido',[[1,'US-77','Ver cliente, itens, pagamento, custódia e envio']]],
+ ['Expedir',[[2,'US-79','Despachar com transportadora e rastreio'],[2,'US-80','Registrar eventos de rastreio'],[2,'US-81','Confirmar entrega com assinatura'],[2,'US-81','Liberar custódia para a carteira']]],
+ ['Encerrar financeiramente',[[3,'US-82','Cancelar pedido pago'],[3,'US-83','Reembolsar pedido com motivo'],[3,'US-84','Estornar transação revogada'],[3,'US-85','Reter custódia no pagamento']]]]},
+{p:'A', w:'T', t:'Acompanhar as vendas', f:'Dashboard de vendas · adm/F004 · Strategy', a:[
+ ['Filtrar o painel',[[1,'US-86','Filtrar por período, coleção, evento e categoria'],[1,'US-86','Rejeitar período inválido']]],
+ ['Ler os indicadores',[[1,'US-87','Ver receita líquida contra o período anterior'],[1,'US-87','Alternar dia e semana'],[1,'US-88','Ver taxas de falha e de reembolso'],[1,'US-88','Ver o ticket médio']]],
+ ['Analisar produtos',[[2,'US-89','Ver ranking com crescimento'],[2,'US-90','Ver receita por coleção e categoria'],[2,'US-91','Ver a oscilação de preço']]],
+ ['Guardar resultados',[[3,'US-92','Exportar snapshot com hash'],[3,'US-92','Bloquear snapshot com hash repetido'],[3,'US-93','Comparar dois snapshots do mesmo tipo'],[3,'US-94','Gerar eventos de negócio sem duplicar']]]]}
+];
+const FATIAS = ['Fatia 1 · núcleo', 'Fatia 2 · regras e validações', 'Fatia 3 · privacidade, automação e acompanhamento'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const board = document.getElementById('board');
+let quem = '';
+
+function render() {
+  const gs = G.map((g, i) => ({...g, n: i + 1})).filter(g => !quem || g.w === quem);
+  const cols = gs.reduce((s, g) => s + g.a.length, 0);
+  board.style.gridTemplateColumns = `110px repeat(${cols}, 184px)`;
+  let html = '<div class="lab" role="rowheader">Jornada</div>';
+  let c = 2;
+  const runs = [];
+  gs.forEach(g => { const last = runs[runs.length - 1]; if (last && last.p === g.p) last.n += g.a.length; else runs.push({p: g.p, n: g.a.length}); });
+  runs.forEach(r => { html += `<div class="per" style="grid-column:span ${r.n}">${esc(P[r.p])}</div>`; });
+  html += '<div class="lab" role="rowheader">Objetivos</div>';
+  gs.forEach(g => { html += `<div class="goal" id="g${g.n}" style="grid-column:span ${g.a.length};background:${COR[g.w]}"><b>${g.n}. ${esc(g.t)}</b><small>${esc(g.f)} · ${esc(W[g.w])}</small></div>`; });
+  html += '<div class="lab" role="rowheader">Atividades</div>';
+  gs.forEach(g => g.a.forEach((a, j) => { html += `<div class="act" style="--c:${COR[g.w]}"><em>${g.n}.${j}</em>${esc(a[0])}${a[2] ? `<small style="display:block;font-weight:500;color:var(--muted);margin-top:2px">${esc(a[2])}</small>` : ''}</div>`; }));
+  FATIAS.forEach((nome, k) => {
+    html += `<div class="lab" role="rowheader">${esc(nome)}</div>`;
+    gs.forEach(g => g.a.forEach(a => {
+      const st = a[1].filter(s => s[0] === k + 1);
+      html += `<div class="cell">${st.map(s => `<div class="st" data-q="${esc((s[1] + ' ' + s[2] + ' ' + g.t + ' ' + a[0]).toLowerCase())}"><div class="id"><span>${esc(s[1])}</span><span class="ok">Implementado</span></div>${esc(s[2])}</div>`).join('')}</div>`;
+    }));
+  });
+  board.innerHTML = html;
+  document.getElementById('jump').innerHTML = gs.map(g => `<a href="#g${g.n}" data-g="${g.n}">${g.n}. ${esc(g.t)}</a>`).join('');
+  const nAtiv = cols, nHist = gs.reduce((s, g) => s + g.a.reduce((t, a) => t + a[1].length, 0), 0);
+  document.getElementById('stats').innerHTML = [[gs.length, 'objetivos'], [nAtiv, 'atividades'], [nHist, 'histórias'], [new Set(gs.map(g => g.w)).size, quem ? 'integrante' : 'integrantes']].map(([v, l]) => `<div>${v}<span>${l}</span></div>`).join('');
+  buscar();
+}
+
+function buscar() {
+  const q = document.getElementById('busca').value.trim().toLowerCase();
+  let primeiro = null;
+  board.querySelectorAll('.st').forEach(el => {
+    const ok = !q || el.dataset.q.includes(q);
+    el.classList.toggle('dim', !ok);
+    el.classList.toggle('hit', Boolean(q) && ok);
+    if (q && ok && !primeiro) primeiro = el;
+  });
+  if (primeiro) primeiro.scrollIntoView({block: 'nearest', inline: 'center'});
+}
+
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  quem = b.dataset.who;
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  try { localStorage.setItem('usm-quem', quem); } catch (e) {}
+  render();
+}));
+document.getElementById('busca').addEventListener('input', buscar);
+document.getElementById('jump').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  e.preventDefault();
+  document.getElementById('g' + a.dataset.g)?.scrollIntoView({block: 'nearest', inline: 'start'});
+});
+try { const s = localStorage.getItem('usm-quem'); if (s !== null && ['', 'L', 'R', 'T'].includes(s)) { quem = s; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.who === s))); } } catch (e) {}
+render();
+}
+</script>
+</body>
+</html>

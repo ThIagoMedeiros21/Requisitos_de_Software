@@ -3,6 +3,9 @@
 > [!NOTE]
 > Artefato de **DDD Preliminar (Etapa 1 — Planejar)** cobrindo integralmente as **4 funcionalidades de Lucas Menezes** (`Onda 2`: `Perfil e amigos`, `Decks favoritos`, `Avaliação de cartas` e `Abertura preferida do anime One Piece`, incluindo `adm`) e as **4 entregas de Ricardo Freitas** (`R1 — Minha coleção` em `comunidade / F005`, `R2 — Comprar produto` em `loja / F001`, `R3 — Recomendação de cartas` em `loja / F002` e **`R4 — Wishlist`** em `loja / F003`), em conformidade com [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [docs/team-lucas.md](../team-lucas.md) e [docs/team-ricardo.md](../team-ricardo.md).
 
+> [!TIP]
+> Versão visual do mapa completo, com os 12 objetivos das três equipes, atividades numeradas e histórias por fatia: [mapa-de-historias.html](mapa-de-historias.html). Abra o arquivo no navegador.
+
 ---
 
 ## 1. Visão Geral e Princípios do Mapa
