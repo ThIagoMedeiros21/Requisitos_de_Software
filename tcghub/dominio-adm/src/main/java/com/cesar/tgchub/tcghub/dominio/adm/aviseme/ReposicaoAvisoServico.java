@@ -13,7 +13,9 @@ import java.util.Optional;
 import org.apache.commons.lang3.Validate;
 
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IAvisoReposicaoRepositorio;
+import com.cesar.tgchub.tcghub.dominio.UsuarioIdentificador;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IContatoClienteConsulta;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IInteresseReposicaoConsulta;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.ILoteDisparoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.INotificacaoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.produto.OrigemReposicao;
@@ -47,12 +49,23 @@ public final class ReposicaoAvisoServico implements IAvisoReposicaoGatilho {
 	private final Map<CanalNotificacao, ICanalNotificacaoStrategy> estrategias;
 	private final IProdutoRepositorio produtoRepositorio;
 	private final IVitrineLojaSincronizacao vitrine;
+	private final IInteresseReposicaoConsulta interesse;
 	private final Clock relogio;
 
 	public ReposicaoAvisoServico(ISegurancaServico segurancaServico, IAvisoReposicaoRepositorio avisoRepositorio,
 			ILoteDisparoRepositorio loteRepositorio, INotificacaoRepositorio notificacaoRepositorio,
 			IContatoClienteConsulta contatoConsulta, List<ICanalNotificacaoStrategy> estrategias,
 			IProdutoRepositorio produtoRepositorio, IVitrineLojaSincronizacao vitrine, Clock relogio) {
+		this(segurancaServico, avisoRepositorio, loteRepositorio, notificacaoRepositorio, contatoConsulta,
+				estrategias, produtoRepositorio, vitrine, IInteresseReposicaoConsulta.NENHUM, relogio);
+	}
+
+	public ReposicaoAvisoServico(ISegurancaServico segurancaServico, IAvisoReposicaoRepositorio avisoRepositorio,
+			ILoteDisparoRepositorio loteRepositorio, INotificacaoRepositorio notificacaoRepositorio,
+			IContatoClienteConsulta contatoConsulta, List<ICanalNotificacaoStrategy> estrategias,
+			IProdutoRepositorio produtoRepositorio, IVitrineLojaSincronizacao vitrine,
+			IInteresseReposicaoConsulta interesse, Clock relogio) {
+		this.interesse = Objects.requireNonNull(interesse);
 		this.acesso = new AcessoAviseMe(segurancaServico);
 		this.avisoRepositorio = Objects.requireNonNull(avisoRepositorio);
 		this.loteRepositorio = Objects.requireNonNull(loteRepositorio);
@@ -90,6 +103,37 @@ public final class ReposicaoAvisoServico implements IAvisoReposicaoGatilho {
 	@Override
 	public void aoOcultarProduto(Produto produto) {
 		cancelarAvisos(Objects.requireNonNull(produto).getSku());
+	}
+
+	@Override
+	public void aoAtualizarProduto(Optional<Produto> antes, Produto depois) {
+		Objects.requireNonNull(antes);
+		var passouAAceitar = !antes.map(ProdutoAvisavel::de).map(ProdutoAvisavel::aceitaAviso).orElse(false);
+		if (passouAAceitar) {
+			inscreverInteressados(ProdutoAvisavel.de(Objects.requireNonNull(depois)));
+		}
+	}
+
+	/**
+	 * Integração com a Wishlist: quando o produto passa a aceitar aviso (RN001), quem tem a carta na Wishlist com
+	 * alerta de reposição entra na fila, na ordem do interesse e sem duplicar quem já está nela (RN002).
+	 *
+	 * @return os clientes colocados na fila
+	 */
+	public List<UsuarioIdentificador> inscreverInteressados(ProdutoAvisavel produto) {
+		Objects.requireNonNull(produto);
+		if (!produto.aceitaAviso()) {
+			return List.of();
+		}
+		var agora = relogio.instant();
+		var inscritos = new ArrayList<UsuarioIdentificador>();
+		for (var cliente : new LinkedHashSet<>(interesse.interessados(produto.sku()))) {
+			if (!avisoRepositorio.existe(cliente, produto.sku())) {
+				avisoRepositorio.incluir(AvisoReposicao.inscrever(cliente, produto, agora));
+				inscritos.add(cliente);
+			}
+		}
+		return List.copyOf(inscritos);
 	}
 
 	/**

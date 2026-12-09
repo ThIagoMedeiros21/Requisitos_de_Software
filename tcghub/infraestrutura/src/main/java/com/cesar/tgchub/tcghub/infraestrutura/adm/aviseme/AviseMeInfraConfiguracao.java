@@ -9,6 +9,9 @@ import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IAvisoReposicaoRepositori
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.ICaixaSaidaEmail;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.ICaixaSaidaPush;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IContatoClienteConsulta;
+import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.IInteresseReposicaoConsulta;
+import com.cesar.tgchub.tcghub.dominio.loja.catalogo.spi.IProdutoLojaRepositorio;
+import com.cesar.tgchub.tcghub.dominio.loja.wishlist.spi.IWishlistRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.ILoteDisparoRepositorio;
 import com.cesar.tgchub.tcghub.dominio.adm.aviseme.spi.INotificacaoRepositorio;
 import com.cesar.tgchub.tcghub.infraestrutura.adm.catalogo.IProdutoCatalogoRepositorioJpa;
@@ -37,6 +40,12 @@ public class AviseMeInfraConfiguracao {
 	@Bean
 	IContatoClienteConsulta contatoClienteConsulta(IUsuarioContaRepositorio contaRepositorio) {
 		return new ContatoClienteConsultaInfra(contaRepositorio);
+	}
+
+	@Bean
+	IInteresseReposicaoConsulta interesseReposicaoConsulta(IWishlistRepositorio wishlistRepositorio,
+			IProdutoLojaRepositorio produtoLojaRepositorio) {
+		return new InteresseReposicaoWishlistInfra(wishlistRepositorio, produtoLojaRepositorio);
 	}
 
 	@Bean
