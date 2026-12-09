@@ -2,16 +2,39 @@
 // Relacionamento inter-subdomínio unidirecional (comunidade -> adm, sem ciclos):
 // Ref: APR_ABERTURA_PREFERIDA.ABR_ID > ABR_ABERTURA.ABR_ID
 //
-// Tabelas por subdomínio:
-// - docs/adm/projeto.dbml: ABR_ABERTURA
-// - docs/comunidade/projeto.dbml: USR_USUARIO_CONTA, PCM_PERFIL_COMUNITARIO, PCF_PERFIL_CARTA_FAVORITA,
-//   AMI_AMIZADE, DFA_DECK_FAVORITO, CVE_COMPRA_VERIFICADA, AVA_AVALIACAO_PRODUTO, APR_ABERTURA_PREFERIDA,
-//   CPE_COLECAO_PESSOAL, ICP_ITEM_COLECAO_PESSOAL, COT_COTACAO_REFERENCIA
-// - docs/loja/projeto.dbml (`R2 — Comprar produto`, `R3 — Recomendação de cartas` e `R4 — Wishlist`):
-//   PRD_PRODUTO, EST_DISPONIBILIDADE_PRODUTO, RES_RESERVA_ESTOQUE, CAR_CARRINHO, ICA_ITEM_CARRINHO,
-//   END_ENDERECO_ENTREGA, TRF_TARIFA_FRETE, PED_PEDIDO, IPE_ITEM_PEDIDO, TPA_TENTATIVA_PAGAMENTO,
-//   ENV_ENVIO, EVP_EVENTO_PEDIDO, CPA_CONCILIACAO_PAGAMENTO, PRE_PREFERENCIAS_USUARIO,
-//   PCO_PREFERENCIA_COLECAO, PCR_PREFERENCIA_COR, PTC_PREFERENCIA_TIPO, PRR_PREFERENCIA_RARIDADE,
-//   CPO_CARTA_POPULAR, PCC_PERFIL_CONSUMO_CARTA, EPR_EVENTO_PERFIL_RECOMENDACAO,
-//   WIS_WISHLIST, IWL_ITEM_WISHLIST, RPR_RESERVA_PRESENTE, NWL_NOTIFICACAO_WISHLIST
-//   (37 prefixos únicos no monorepo, zero colisão e zero acoplamento direto de banco com comunidade/adm).
+// Total consolidado no monorepo: 59 tabelas / 59 prefixos únicos (23 adm + 11 comunidade + 25 loja),
+// com zero colisão de prefixos e isolamento estrito de banco entre subdomínios.
+//
+// Tabelas e prefixos por subdomínio:
+// - docs/adm/projeto.dbml (23 tabelas / 23 prefixos — Lucas `F001` e Thiago `T1–T4`):
+//   F001 (Lucas): ABR_ABERTURA (ABR_)
+//   T1 / F002 (Thiago — Gestão do catálogo): CLC_COLECAO (CLC_), CRT_CARTA (CRT_), CCR_CARTA_COR (CCR_),
+//     DCK_DECK (DCK_), DCP_DECK_COMPOSICAO (DCP_), PCT_PRODUTO_CATALOGO (PCT_), HPR_HISTORICO_PRECO (HPR_),
+//     AJE_AJUSTE_ESTOQUE (AJE_), EVC_EVENTO_CATALOGO (EVC_)
+//   T2 / F003 (Thiago — Gestão de pedidos): PAD_PEDIDO_ADM (PAD_), RAS_EVENTO_RASTREIO (RAS_),
+//     CVD_CARTEIRA_VENDEDOR (CVD_), LCV_LANCAMENTO_CARTEIRA (LCV_), EPA_EVENTO_PEDIDO_ADM (EPA_)
+//   T3 / F004 (Thiago — Dashboard de vendas): EVN_EVENTO_NEGOCIO (EVN_), SAN_MARCA_SINCRONIZACAO (SAN_),
+//     SNP_SNAPSHOT_DASHBOARD (SNP_), SNM_SNAPSHOT_METRICA (SNM_)
+//   T4 / F005 (Thiago — Avise-me): AVR_AVISO_REPOSICAO (AVR_), LDS_LOTE_DISPARO (LDS_),
+//     NTF_NOTIFICACAO (NTF_), ECN_ENVIO_CANAL (ECN_)
+//   Prefixos adm (23): ABR_, CLC_, CRT_, CCR_, DCK_, DCP_, PCT_, HPR_, AJE_, EVC_, PAD_, RAS_, CVD_,
+//     LCV_, EPA_, EVN_, SAN_, SNP_, SNM_, AVR_, LDS_, NTF_, ECN_.
+//
+// - docs/comunidade/projeto.dbml (11 tabelas / 11 prefixos — Lucas `F001–F004` e Ricardo `R1`):
+//   USR_USUARIO_CONTA (USR_), PCM_PERFIL_COMUNITARIO (PCM_), PCF_PERFIL_CARTA_FAVORITA (PCF_),
+//   AMI_AMIZADE (AMI_), DFA_DECK_FAVORITO (DFA_), CVE_COMPRA_VERIFICADA (CVE_),
+//   AVA_AVALIACAO_PRODUTO (AVA_), APR_ABERTURA_PREFERIDA (APR_),
+//   CPE_COLECAO_PESSOAL (CPE_), ICP_ITEM_COLECAO_PESSOAL (ICP_), COT_COTACAO_REFERENCIA (COT_).
+//
+// - docs/loja/projeto.dbml (25 tabelas / 25 prefixos — Ricardo `R2 — Comprar produto`,
+//   `R3 — Recomendação de cartas` e `R4 — Wishlist`):
+//   R2 (13): PRD_PRODUTO (PRD_), EST_DISPONIBILIDADE_PRODUTO (EST_), RES_RESERVA_ESTOQUE (RES_),
+//     CAR_CARRINHO (CAR_), ICA_ITEM_CARRINHO (ICA_), END_ENDERECO_ENTREGA (END_), TRF_TARIFA_FRETE (TRF_),
+//     PED_PEDIDO (PED_), IPE_ITEM_PEDIDO (IPE_), TPA_TENTATIVA_PAGAMENTO (TPA_), ENV_ENVIO (ENV_),
+//     EVP_EVENTO_PEDIDO (EVP_), CPA_CONCILIACAO_PAGAMENTO (CPA_)
+//   R3 (8): PRE_PREFERENCIAS_USUARIO (PRE_), PCO_PREFERENCIA_COLECAO (PCO_), PCR_PREFERENCIA_COR (PCR_),
+//     PTC_PREFERENCIA_TIPO (PTC_), PRR_PREFERENCIA_RARIDADE (PRR_), CPO_CARTA_POPULAR (CPO_),
+//     PCC_PERFIL_CONSUMO_CARTA (PCC_), EPR_EVENTO_PERFIL_RECOMENDACAO (EPR_)
+//   R4 (4): WIS_WISHLIST (WIS_), IWL_ITEM_WISHLIST (IWL_), RPR_RESERVA_PRESENTE (RPR_),
+//     NWL_NOTIFICACAO_WISHLIST (NWL_)
+//   (59 tabelas / 59 prefixos únicos no monorepo = 23 adm + 11 comunidade + 25 loja, zero colisão).

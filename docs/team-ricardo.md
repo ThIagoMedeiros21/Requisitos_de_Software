@@ -7,36 +7,31 @@
 
 ---
 
-## 1. Escopo Exclusivo de Ricardo Freitas (4 Funcionalidades — 51 Cenários BDD)
+## 1. Escopo Exclusivo de Ricardo Freitas (4 Funcionalidades — 51 Cenários / 51 Execuções BDD)
 
-Todas as funcionalidades devem ser **completas** (escrita, validações, regras de negócio, consulta, persistência relacional JPA e interface React Stitch em `/frontend/`). Os arquivos `.feature`, os esqueletos `*StepDefinitions.java` e o modelo Context Mapper `.cml` já estão incorporados ao repositório.
+Todas as 4 funcionalidades de Ricardo estão **100% implementadas** (escrita, validações, regras de negócio, consulta, persistência relacional JPA, testes BDD Cucumber sem `@esqueleto` nem `PendingException` e interface React Stitch em `/frontend/`), integradas às demais 8 funcionalidades de Lucas Menezes e Thiago Medeiros (**12/12 funcionalidades completas**, **237 cenários / 254 execuções BDD** no monorepo).
 
-| Ordem Sugerida | Etapa | Funcionalidade | Subdomínio | Agregados `.cml` já Modelados | Arquivo `.feature` & StepDefinitions | Cenários BDD |
-| :---: | :---: | :--- | :---: | :--- | :--- | :---: |
-| **1** | **R1** | **Minha coleção** | `comunidade` | `ColecaoPessoal`, `ColecaoPessoalServico`, `ColecaoPessoalObserver` ([comunidade/projeto.cml](../tcghub/docs/comunidade/projeto.cml)) | [minha-colecao.feature](../tcghub/dominio-comunidade/src/test/resources/features/minha-colecao.feature) / `MinhaColecaoStepDefinitions.java` | **9** |
-| **2** | **R2** | **Comprar produto** | `loja` | `Carrinho`, `Pedido`, `DisponibilidadeProduto`, `CompraServico`, `FreteServico`, `PedidoEventoObserver`, `DisponibilidadeEstoqueObserver` ([loja/projeto.cml](../tcghub/docs/loja/projeto.cml)) | [comprar-produto.feature](../tcghub/dominio-loja/src/test/resources/features/comprar-produto.feature) / `ComprarProdutoStepDefinitions.java` | **21** |
-| **3** | **R3** | **Recomendação de cartas** | `loja` | `PreferenciasUsuario`, `RecomendacaoServico`, `RecomendacaoPerfilObserver` ([loja/projeto.cml](../tcghub/docs/loja/projeto.cml)) | [recomendacao-de-cartas.feature](../tcghub/dominio-loja/src/test/resources/features/recomendacao-de-cartas.feature) / `RecomendacaoDeCartasStepDefinitions.java` | **10** |
-| **4** | **R4** | **Wishlist** | `loja` | `Wishlist`, `WishlistServico`, `PresenteServico`, `WishlistAlertaObserver` ([loja/projeto.cml](../tcghub/docs/loja/projeto.cml)) | [wishlist.feature](../tcghub/dominio-loja/src/test/resources/features/wishlist.feature) / `WishlistStepDefinitions.java` | **11** |
-
-> [!TIP]
-> **Por que começar por `Minha coleção` (`R1`) ou `Comprar produto` (`R2`)?**
-> - `Minha coleção` (`comunidade`, 9 cenários) é menor, já se integra diretamente ao perfil comunitário de Lucas (`IColecaoCartaConsulta`) e valida todo o pipeline D5 + JPA + Stitch + Cucumber rapidamente.
-> - `Comprar produto` (`loja`, 21 cenários) estabelece `Carrinho`, `Pedido` e `DisponibilidadeProduto`, que são a base de eventos (`PedidoEventoObserver`) para `Recomendação de cartas` (`R3`), `Wishlist` (`R4`) e integração real de `CompraVerificada` na `F003` de Lucas.
+| Ordem | Etapa | Funcionalidade | Subdomínio | Agregados `.cml` Modelados | Arquivo `.feature` & StepDefinitions | Cenários / Execuções BDD | Status |
+| :---: | :---: | :--- | :---: | :--- | :--- | :---: | :---: |
+| **1** | **R1** | **Minha coleção** (`comunidade/F005`) | `comunidade` | `ColecaoPessoal`, `CotacaoReferencia`, `ColecaoPessoalServico`, `ColecaoPessoalObserver` ([comunidade/projeto.cml](../tcghub/docs/comunidade/projeto.cml)) | [minha-colecao.feature](../tcghub/dominio-comunidade/src/test/resources/features/minha-colecao.feature) / `MinhaColecaoStepDefinitions.java` | **9 / 9** | **Implementado (100%)** |
+| **2** | **R2** | **Comprar produto** (`loja/F001`) | `loja` | `ProdutoLoja`, `EnderecoCliente`, `RegraTarifaFrete`, `Carrinho`, `Pedido`, `DisponibilidadeProduto`, `CompraServico`, `FreteServico`, `PedidoEventoObserver`, `DisponibilidadeEstoqueObserver` ([loja/projeto.cml](../tcghub/docs/loja/projeto.cml)) | [comprar-produto.feature](../tcghub/dominio-loja/src/test/resources/features/comprar-produto.feature) / `ComprarProdutoStepDefinitions.java` | **21 / 21** | **Implementado (100%)** |
+| **3** | **R3** | **Recomendação de cartas** (`loja/F002`) | `loja` | `PreferenciasUsuario`, `CartaPopular`, `RecomendacaoServico`, `RecomendacaoPerfilObserver` ([loja/projeto.cml](../tcghub/docs/loja/projeto.cml)) | [recomendacao-de-cartas.feature](../tcghub/dominio-loja/src/test/resources/features/recomendacao-de-cartas.feature) / `RecomendacaoDeCartasStepDefinitions.java` | **10 / 10** | **Implementado (100%)** |
+| **4** | **R4** | **Wishlist** (`loja/F003`) | `loja` | `Wishlist`, `ItemWishlist`, `ReservaPresente`, `NotificacaoWishlist`, `WishlistServico`, `PresenteServico`, `WishlistAlertaObserver` ([loja/projeto.cml](../tcghub/docs/loja/projeto.cml)) | [wishlist.feature](../tcghub/dominio-loja/src/test/resources/features/wishlist.feature) / `WishlistStepDefinitions.java` | **11 / 11** | **Implementado (100%)** |
 
 ---
 
 ## 2. Trava Rígida de Padrões de Projeto GoF (Obrigatória)
 
 1. **Padrão GoF EXCLUSIVO de Ricardo Freitas:** **`Observer`** (aplicado nas 4 funcionalidades).
-   - `PedidoEventoObserver` e `DisponibilidadeEstoqueObserver` (*Comprar produto*)
+   - `ColecaoPessoalObserver` (*Minha coleção*)
+   - `PedidoEventoObserver` e `DisponibilidadeEstoqueObserver` (*Comprar produto*, com pontes `CompraVerificadaPedidoObserver`, `EstoqueCatalogoPedidoObserver` e `PedidoAdmPedidoObserver` em `infraestrutura/loja/compra`)
    - `RecomendacaoPerfilObserver` (*Recomendação de cartas*)
    - `WishlistAlertaObserver` (*Wishlist*)
-   - `ColecaoPessoalObserver` (*Minha coleção*)
 2. **Padrões BLOQUEADOS para Ricardo Freitas:**
    - **`Proxy`** (exclusivo de **Lucas Menezes** — **PROIBIDO** em qualquer classe de Ricardo).
+   - **`Strategy`** (exclusivo de **Thiago Medeiros** — **PROIBIDO** em qualquer classe de Ricardo).
    - **`Template Method` individual** (exclusivo transversal das superclasses abstratas do framework D5).
-   - Padrão reservado de **Thiago Medeiros** (`Strategy`, `Decorator` ou `Iterator`).
-3. **Isolamento do `Observer`:** o padrão `Observer` de Ricardo deve permanecer estritamente nos pacotes de Ricardo (`dominio-loja` e `comunidade.colecaopessoal`), **sem jamais contaminar** os pacotes de Lucas (`perfil`, `amizade`, `deckfavorito`, `avaliacaoproduto`, `compraverificada`, `aberturapreferida`, `adm.abertura`) nem quebrar a auditoria de zero `Observer` nos arquivos de Lucas.
+3. **Isolamento do `Observer`:** o padrão `Observer` de Ricardo permanece estritamente nos pacotes de Ricardo (`dominio-loja`, `comunidade.colecaopessoal` e pontes em `infraestrutura/loja/compra`), **sem jamais contaminar** os pacotes de Lucas (`perfil`, `amizade`, `deckfavorito`, `avaliacaoproduto`, `compraverificada`, `aberturapreferida`, `adm.abertura`) nem de Thiago (`dominio-adm`).
 
 ---
 
@@ -48,14 +43,18 @@ Todas as funcionalidades devem ser **completas** (escrita, validações, regras 
   - `dominio-comunidade` (`ColecaoPessoal`) pode depender de `dominio-adm` e `dominio-compartilhado`, **NUNCA** de `dominio-loja`.
   - **ZERO anotações Spring** nos módulos `dominio-*`; **ZERO `@Transactional` manual** em controladores `ui-backend`; **ZERO modelo anêmico**; valores monetários sempre em `BigDecimal`.
 - **Banco de Dados (DBML `10.1.1`)**:
-  - Modelar tabelas de `loja` em `tcghub/docs/loja/projeto.dbml` e `ColecaoPessoal` em `tcghub/docs/comunidade/projeto.dbml`, usando **prefixos únicos de 3 letras** sem colidir com os já existentes (`USR_`, `ABR_`, `PCM_`, `PCF_`, `AMI_`, `DFA_`, `CVE_`, `AVA_`, `APR_`).
+  - Esquema consolidado em `tcghub/docs/loja/projeto.dbml` (`25` tabelas) e `tcghub/docs/comunidade/projeto.dbml` (`CPE_`, `ICP_`, `COT_` dentre `11` tabelas), somando **59 tabelas DBML ↔ 59 entidades JPA** com **59 prefixos únicos de 3 letras** no monorepo (zero colisão).
 - **Frontend Standalone (`/frontend/`)**:
-  - React `19.3.0` + Vite (`8.3.0`, porta `5173`) + Tailwind CSS v4 (**Design System Stitch *Nautical Blue & White Marketplace***, projeto `https://stitch.google.com/projects/18247718655827442438`, tokens em `frontend/src/styles/tokens.css`, **ZERO Bootstrap e ZERO Angular**) + TanStack Query + React Router + Zustand + React Hook Form.
-  - **Fidelidade Visual Obrigatória às Telas do Documento**: todas as telas de Ricardo devem corresponder fielmente às telas e fluxos especificados em [docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx](requisitos/TCGHub_Funcionalidades_Ricardo.docx) (consultando o match direto no projeto Stitch em caso de dúvida visual).
-  - Estruturar novas telas em `frontend/src/features/store/` (`checkout`, `recommendations`, `wishlist`) e `frontend/src/features/community/collection/` (`Minha coleção`), integrando no `HeaderNavbar` / `CommunitySubNav` e rotas de mercado (`/loja/carrinho`, `/loja/checkout`, `/loja/recomendacoes`, `/loja/wishlist`, `/comunidade/colecao`).
+  - React `19.3.0` + Vite (`8.3.0`, porta `5173`, proxy `/backend` via `process.env.VITE_BACKEND_URL ?? 'http://localhost:18080'`) + Tailwind CSS v4 (**Design System Stitch *Nautical Blue & White Marketplace***, projeto `https://stitch.google.com/projects/18247718655827442438`, tokens em `frontend/src/styles/tokens.css`, **ZERO Bootstrap e ZERO Angular**) + TanStack Query + React Router + Zustand + React Hook Form.
+  - **Fidelidade Visual Obrigatória às Telas do Documento**: todas as telas de Ricardo correspondem fielmente às telas e fluxos especificados em [docs/requisitos/TCGHub_Funcionalidades_Ricardo.docx](requisitos/TCGHub_Funcionalidades_Ricardo.docx) e ao match correspondente no projeto Stitch.
+  - Módulos e **rotas canônicas** implementadas em `frontend/src/routes/index.tsx`:
+    - `R1 — Minha coleção` (`src/features/community/collection/`): `/comunidade/colecao`
+    - `R2 — Comprar produto` (`src/features/store/home/` e `src/features/store/checkout/`): `/`, `/catalogo`, `/catalogo/:produtoId`, `/carrinho`, `/checkout`, `/pedidos`, `/pedidos/:pedidoId` *(aliases preservados: `/loja`, `/loja/catalogo`, `/loja/produtos/:produtoId`, `/loja/carrinho`, `/loja/checkout`, `/loja/pedidos`, `/loja/pedidos/:pedidoId`)*
+    - `R3 — Recomendação de cartas` (`src/features/store/recommendations/`): `/loja/recomendacoes`
+    - `R4 — Wishlist` (`src/features/store/wishlist/`): `/loja/wishlist`, `/loja/wishlist/publica/:token` *(aliases: `/wishlist`, `/wishlist/publica/:token`)*
 - **Contratos Externos & Autenticação Real**:
   - Cartas seguem contrato `https://optcgapi.com` (`card_set_id`, `card_name`, `set_id`, `set_name`, `rarity`, `card_color`, `card_type`, `card_cost`, `card_power`, `market_price`, `inventory_price`, `card_image`).
-  - Autenticação real já persistida em `USR_USUARIO_CONTA` (`/login` e `/cadastro`); expor novas autorizações em `AutenticacaoRecurso` (`GET /backend/autenticacao`).
+  - Autenticação real persistida em `USR_USUARIO_CONTA` (`/login` e `/cadastro`); autorizações expostas em `AutenticacaoRecurso` (`GET /backend/autenticacao`).
 
 ---
 
@@ -74,20 +73,21 @@ Todas as funcionalidades devem ser **completas** (escrita, validações, regras 
 
 ---
 
-## 5. Diretrizes do `Repo Guardian` e Evolução para MVP Total
+## 5. Diretrizes do `Repo Guardian` e Consolidação do MVP Total
 
-- **Sincronização e proteção contra regressões**: antes de cada etapa, rodar `git fetch origin`, `git status -u`, `git log HEAD..origin/main --oneline`; nunca quebrar testes ou contratos de Lucas (`92/92` BDD) ou Thiago.
-- **Evolução progressiva para MVP Total (eliminação de mocks/atalhos)**:
-  - Ao concluir **Minha coleção (`R1`)**: integrar `ColecaoPessoal` ao adapter real de `IColecaoCartaConsulta` em `infraestrutura` (substituindo o stub local usado pelo perfil comunitário de Lucas).
-  - Ao concluir **Comprar produto (`R2`)**: conectar a confirmação de pagamento e reembolso de `Pedido` à projeção `CompraVerificada` de Lucas (em `infraestrutura`/`aplicacao`, respeitando o desacoplamento e sem introduzir `Observer` dentro dos pacotes de Lucas) para evoluir a `F003 — Avaliação de cartas` para fluxo 100% real.
-  - Conforme o MVP completo consolidar todas as áreas: remover os atalhos de **"Acesso Rápido (Demonstração)"** de `LoginPage.tsx` e quaisquer painéis/fallbacks provisórios de demonstração.
+- **Sincronização e proteção contra regressões**: antes de cada mudança evolutiva, rodar `git fetch origin`, `git status -u`, `git log HEAD..origin/main --oneline`; executar `cd tcghub && mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am` (e `mvn test`) e `cd frontend && pnpm test && pnpm build` preservando 100% dos cenários BDD (`237` cenários / `254` execuções no monorepo).
+- **Eliminação de mocks e atalhos demonstrativos — CONCLUÍDA (MVP Total Integrado):**
+  - **[Concluído — `R1`]** `ColecaoPessoal` integrado ao adapter real de `IColecaoCartaConsulta` em `infraestrutura` (substituindo o stub local usado pelo perfil comunitário de Lucas).
+  - **[Concluído — `R2`]** Confirmação de pagamento, estoque e reembolso de `Pedido` conectados via `CompraVerificadaPedidoObserver`, `EstoqueCatalogoPedidoObserver` e `PedidoAdmPedidoObserver` em `infraestrutura/loja/compra` (sem introduzir `Observer` nos pacotes de Lucas ou Thiago).
+  - **[Concluído — MVP Total]** Atalhos de **"Acesso Rápido (Demonstração)"** removidos de `LoginPage.tsx` (commit `aff4ea5`) e painel demonstrativo removido da `F003`.
 - **Commits**: pequenos, atômicos, em **inglês** seguindo Conventional Commits (`feat(loja): ...`, `test(bdd): ...`, `feat(frontend): ...`, `docs(reports): ...`).
 
 ---
 
-## 6. Prompt Inicial Pronto para Ricardo Freitas (Copiar e Usar com `/teamwork`)
+## 6. Prompt Inicial de Referência Histórica (Ricardo Freitas — `R1`–`R4` Concluídas)
 
-> Copie o bloco abaixo para iniciar sua sessão de agentes e começar a implementar **funcionalidade por funcionalidade** a partir da primeira feature escolhida:
+> [!NOTE]
+> Todas as 4 funcionalidades (`R1`–`R4`, `51/51` cenários BDD) já estão **100% implementadas e auditadas**. O bloco abaixo é mantido como registro histórico do prompt de governança usado na execução das entregas.
 
 ```markdown
 /teamwork

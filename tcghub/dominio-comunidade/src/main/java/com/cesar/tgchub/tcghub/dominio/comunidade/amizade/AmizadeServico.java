@@ -41,7 +41,8 @@ public final class AmizadeServico
 	public AmizadeAutorizacoes criarAutorizacoes(Optional<AmizadeIdentificador> identificador) {
 		Objects.requireNonNull(identificador);
 
-		var possuiPapelUsuario = getSegurancaServico().possuiAutorizacao(Autorizacao.USUARIO.name());
+		var possuiPapelUsuario = getSegurancaServico().possuiAutorizacao(Autorizacao.USUARIO.name())
+				|| getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name());
 		if (identificador.isEmpty() || !repositorio.existePorIdentificador(identificador.get())) {
 			return new AmizadeAutorizacoes(possuiPapelUsuario, true, false, possuiPapelUsuario, possuiPapelUsuario,
 					possuiPapelUsuario, possuiPapelUsuario, possuiPapelUsuario);

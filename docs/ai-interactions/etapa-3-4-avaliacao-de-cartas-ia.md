@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Etapa 3.4: Implementação `comunidade / F003` (Avaliação de Cartas) e Fechamento do Escopo de Lucas Menezes
 
-Este documento registra as interações com Inteligência Artificial realizadas durante a **implementação, validação e auditoria da Etapa 3.4** (**`comunidade / F003 — Avaliação de cartas`** — última funcionalidade de Lucas Menezes), em conformidade com [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra as interações com Inteligência Artificial realizadas durante a **implementação, validação e auditoria da Etapa 3.4** (**`comunidade / F003 — Avaliação de cartas`** — última funcionalidade de Lucas Menezes), em conformidade com [.agents.md](../../AGENTS.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -35,4 +35,4 @@ Este documento registra as interações com Inteligência Artificial realizadas 
   - Backend: `infraestrutura` **`19/19`**, `ui-backend` **`12/12`** (`BUILD SUCCESS`, `11.579 s`).
   - Frontend: `pnpm test` **`15` arquivos / `38/38`** (`1.99s`) e `pnpm build` (**`209` módulos**, `110ms`).
   - Live Docker (mantidos ativos): `tcghub-db-1` e `tcghub-backend-1` `Up (healthy)`, `HTTP 200` em `/backend/autenticacao`, `/backend/comunidade/avaliacao-produto/catalogo?termo=OP05-119` e `/OP05-119/pesquisa`.
-- **Relatórios gerados:** [docs/reports/etapa-3-4-avaliacao-de-cartas.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/etapa-3-4-avaliacao-de-cartas.md) e [docs/ai-interactions/etapa-3-4-avaliacao-de-cartas-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/etapa-3-4-avaliacao-de-cartas-ia.md).
+- **Relatórios gerados:** [docs/reports/etapa-3-4-avaliacao-de-cartas.md](../reports/etapa-3-4-avaliacao-de-cartas.md) e [docs/ai-interactions/etapa-3-4-avaliacao-de-cartas-ia.md](etapa-3-4-avaliacao-de-cartas-ia.md).

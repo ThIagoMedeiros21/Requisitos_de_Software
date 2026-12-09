@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Etapa 3.0: Ambiente Docker (`PostgreSQL` + `ui-backend`), `pnpm dev` e Governança
 
-Este documento registra a interação com Inteligência Artificial realizada para configurar o ambiente **Docker** (`ui-backend` + **PostgreSQL 17**), habilitar **`pnpm dev`** no frontend e complementar [tcghub/AGENTS.md](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/AGENTS.md), em conformidade com o requisito de governança de IA da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra a interação com Inteligência Artificial realizada para configurar o ambiente **Docker** (`ui-backend` + **PostgreSQL 17**), habilitar **`pnpm dev`** no frontend e complementar [tcghub/AGENTS.md](../../tcghub/AGENTS.md), em conformidade com o requisito de governança de IA da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -27,8 +27,8 @@ Este documento registra a interação com Inteligência Artificial realizada par
 
 ## 3. Artefatos Criados/Atualizados e Validação
 
-- **Governança e Documentação:** [tcghub/AGENTS.md](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/AGENTS.md), [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md), [README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/README.md), [.gitignore](file:///Users/menezes/faculdade/Requisitos_de_Software/.gitignore)
+- **Governança e Documentação:** [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [.agents.md](../../AGENTS.md), [README.md](../../README.md), [.gitignore](../../.gitignore)
 - **Docker e Backend:** `tcghub/Dockerfile`, `tcghub/compose.yaml`, `tcghub/.dockerignore`, `tcghub/.env.example`, `tcghub/infraestrutura/pom.xml`, `tcghub/ui-backend/src/main/resources/{application,application-docker}.properties`
 - **Frontend:** `tcghub/ui-frontend/src/main/react/{package.json,pnpm-lock.yaml}`
-- **Auditoria e IA:** [docs/reports/etapa-3-0-docker-e-governanca.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/etapa-3-0-docker-e-governanca.md), [docs/ai-interactions/etapa-3-0-docker-e-governanca-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/etapa-3-0-docker-e-governanca-ia.md)
+- **Auditoria e IA:** [docs/reports/etapa-3-0-docker-e-governanca.md](../reports/etapa-3-0-docker-e-governanca.md), [docs/ai-interactions/etapa-3-0-docker-e-governanca-ia.md](etapa-3-0-docker-e-governanca-ia.md)
 - **Validação Executada:** `docker compose up -d --wait` com `db` e `backend` `Healthy`, `/v3/api-docs` `HTTP 200`, `/backend/autenticacao` `HTTP 401`/`200`, `mvn test-compile` `BUILD SUCCESS`, `pnpm test` `11/11` e `pnpm build` `466` módulos compilados.

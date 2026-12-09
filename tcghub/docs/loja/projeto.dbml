@@ -1,7 +1,7 @@
 // Modelo de banco de dados relacional do subdomínio loja (DBML 10.1.1)
 // Escopo atual: R2 — Comprar produto, R3 — Recomendação de cartas e R4 — Wishlist.
 // Referências externas a Usuario (USR_), Colecao (adm) e Carta/CompraVerificada/ColecaoPessoal (comunidade) permanecem desacopladas por identificadores lógicos e Observer/SPI (loja -> comunidade -> adm -> compartilhado, sem ciclos).
-// Prefixos únicos de 3 letras (37 prefixos no monorepo, sem colisão com ABR_, AMI_, APR_, AVA_, COT_, CPE_, CVE_, DFA_, ICP_, PCF_, PCM_, USR_):
+// Prefixos únicos de 3 letras (25 tabelas em loja; total consolidado de 59 tabelas / 59 prefixos únicos no monorepo = 23 adm + 11 comunidade + 25 loja, sem colisão):
 // R2: PRD_, EST_, RES_, CAR_, ICA_, END_, TRF_, PED_, IPE_, TPA_, ENV_, EVP_, CPA_.
 // R3: PRE_, PCO_, PCR_, PTC_, PRR_, CPO_, PCC_, EPR_.
 // R4: WIS_, IWL_, RPR_, NWL_.

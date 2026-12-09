@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Planejamento Etapa 3.4 (`comunidade / F003 — Avaliação de Cartas`)
 
-Este documento registra as interações com Inteligência Artificial realizadas durante a **Etapa 1 (Planejar)** e **Etapa 2 (Validar Planejamento)** da **Etapa 3.4 (`comunidade / F003 — Avaliação de cartas`)** — última funcionalidade de Lucas Menezes — em conformidade com [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra as interações com Inteligência Artificial realizadas durante a **Etapa 1 (Planejar)** e **Etapa 2 (Validar Planejamento)** da **Etapa 3.4 (`comunidade / F003 — Avaliação de cartas`)** — última funcionalidade de Lucas Menezes — em conformidade com [.agents.md](../../AGENTS.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -26,9 +26,9 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 
 ## 3. Artefatos Produzidos e Validação (`supervisor`)
 
-- [docs/plans/etapa-3-4-avaliacao-de-cartas.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/plans/etapa-3-4-avaliacao-de-cartas.md)
-- [docs/user-story-map/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/user-story-map/README.md)
-- [docs/linguagem-onipresente/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/linguagem-onipresente/README.md)
-- [docs/prototipos/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/prototipos/README.md)
-- [docs/reports/etapa-3-4-planejamento.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/etapa-3-4-planejamento.md)
+- [docs/plans/etapa-3-4-avaliacao-de-cartas.md](../plans/etapa-3-4-avaliacao-de-cartas.md)
+- [docs/user-story-map/README.md](../user-story-map/README.md)
+- [docs/linguagem-onipresente/README.md](../linguagem-onipresente/README.md)
+- [docs/prototipos/README.md](../prototipos/README.md)
+- [docs/reports/etapa-3-4-planejamento.md](../reports/etapa-3-4-planejamento.md)
 - **Validação:** `100%` de rastreabilidade (`RN001`–`RN006` ↔ `16/16` cenários de `avaliacao-de-cartas.feature` ↔ `CVE_COMPRA_VERIFICADA` + `AVA_AVALIACAO_PRODUTO` ↔ `P10`–`P14`), trava GoF `Proxy` exclusiva com zero `Observer` (inclusive na `RN005`), desacoplamento de `dominio-loja` e zero alterações prematuras em `tcghub/` ou `frontend/`.

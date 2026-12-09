@@ -9,58 +9,57 @@
 
 ## 1. Escopo Exclusivo de Thiago Medeiros (4 Funcionalidades no Subdomínio `adm`)
 
-Todas as funcionalidades devem ser **completas** (escrita, validações, regras de negócio, consulta, persistência relacional JPA e interface administrativa React Stitch em `/frontend/`). Os arquivos `.feature`, os esqueletos `*StepDefinitions.java` e o modelo Context Mapper `.cml` já estão incorporados ao repositório em `tcghub/docs/adm/projeto.cml`.
+Todas as 4 funcionalidades de Thiago estão **100% implementadas** (escrita, validações, regras de negócio, consulta, persistência relacional JPA, testes BDD Cucumber sem `@esqueleto` nem `PendingException` e interface administrativa/notificações React Stitch em `/frontend/`), integradas às demais 8 funcionalidades de Lucas Menezes e Ricardo Freitas (**12/12 funcionalidades completas**, **237 cenários / 254 execuções BDD** no monorepo).
 
-| Ordem Sugerida | Etapa | Funcionalidade | Subdomínio | Agregados `.cml` já Modelados ([adm/projeto.cml](../tcghub/docs/adm/projeto.cml)) | Arquivo `.feature` & StepDefinitions | Cenários BDD |
-| :---: | :---: | :--- | :---: | :--- | :--- | :---: |
-| **1** | **T1** | **Gestão do catálogo** | `adm` | `Admin`, `Colecao`, `Carta`, `Deck`, `Produto` | [gestao-do-catalogo.feature](../tcghub/dominio-adm/src/test/resources/features/gestao-do-catalogo.feature) / `GestaoDoCatalogoStepDefinitions.java` | **32** |
-| **2** | **T2** | **Gestão de pedidos** | `adm` | `PedidoAdm`, `GestaoPedidoServico`, `PagamentoAdmServico`, `ConsultaVendaServico` | [gestao-de-pedidos.feature](../tcghub/dominio-adm/src/test/resources/features/gestao-de-pedidos.feature) / `GestaoDePedidosStepDefinitions.java` | **24** |
-| **3** | **T3** | **Dashboard de vendas** | `adm` | `EventoNegocio`, `ProjecaoPedido`, `ProjecaoProduto`, `ProjecaoColecao`, `SnapshotDashboard` | [dashboard-de-vendas.feature](../tcghub/dominio-adm/src/test/resources/features/dashboard-de-vendas.feature) / `DashboardDeVendasStepDefinitions.java` | **19** |
-| **4** | **T4** | **Avise-me** | `adm` | `ProdutoDisponibilidade`, `AvisoReposicao`, `LoteDisparo`, `Notificacao` | [avise-me.feature](../tcghub/dominio-adm/src/test/resources/features/avise-me.feature) / `AviseMeStepDefinitions.java` | **18** |
+| Ordem | Etapa | Funcionalidade | Subdomínio | Agregados `.cml` Modelados ([adm/projeto.cml](../tcghub/docs/adm/projeto.cml)) | Arquivo `.feature` & StepDefinitions | Cenários / Execuções BDD | Status |
+| :---: | :---: | :--- | :---: | :--- | :--- | :---: | :---: |
+| **1** | **T1** | **Gestão do catálogo** (`adm/F002`) | `adm` | `Admin`, `Colecao`, `Carta`, `Deck`, `Produto` | [gestao-do-catalogo.feature](../tcghub/dominio-adm/src/test/resources/features/gestao-do-catalogo.feature) / `GestaoDoCatalogoStepDefinitions.java` | **33 / 37** | **Implementado (100%)** |
+| **2** | **T2** | **Gestão de pedidos** (`adm/F003`) | `adm` | `PedidoAdm`, `GestaoPedidoServico`, `PagamentoAdmServico`, `ConsultaVendaServico` | [gestao-de-pedidos.feature](../tcghub/dominio-adm/src/test/resources/features/gestao-de-pedidos.feature) / `GestaoDePedidosStepDefinitions.java` | **24 / 34** | **Implementado (100%)** |
+| **3** | **T3** | **Dashboard de vendas** (`adm/F004`) | `adm` | `EventoNegocio`, `ProjecaoPedido`, `ProjecaoProduto`, `ProjecaoColecao`, `SnapshotDashboard` | [dashboard-de-vendas.feature](../tcghub/dominio-adm/src/test/resources/features/dashboard-de-vendas.feature) / `DashboardDeVendasStepDefinitions.java` | **19 / 20** | **Implementado (100%)** |
+| **4** | **T4** | **Avise-me** (`adm/F005`) | `adm` | `ProdutoDisponibilidade`, `AvisoReposicao`, `LoteDisparo`, `Notificacao` | [avise-me.feature](../tcghub/dominio-adm/src/test/resources/features/avise-me.feature) / `AviseMeStepDefinitions.java` | **18 / 20** | **Implementado (100%)** |
 
-> [!TIP]
-> **Por que seguir a ordem `T1 -> T2 -> T3 -> T4`?**
-> - `Gestão do catálogo` (`T1`) fornece `Colecao`, `Carta`, `Deck` e `Produto` — base upstream para `T2`, `T3`, `T4`, para a loja de Ricardo e para substituir os stubs de catálogo/decks de Lucas (`F001`, `F002`, `F003`).
-> - `Gestão de pedidos` (`T2`) alimenta as vendas do `Dashboard de vendas` (`T3`) e o status real de pagamento/reembolso (`CompraVerificada`).
-> - `Avise-me` (`T4`) usa diretamente `Produto` e `ProdutoDisponibilidade` de `T1`.
+> **Totais BDD:** **94 cenários / 111 execuções expandidas** de Thiago (`33/37` + `24/34` + `19/20` + `18/20`), somando **130 execuções** no módulo `dominio-adm` (com os `19` de `abertura.feature`) e **237 cenários / 254 execuções** no monorepo completo (`0 @esqueleto`, `0 PendingException`).
 
 ---
 
-## 2. Trava Rígida de Padrões de Projeto GoF — **`Strategy` TRAVADO (Onda 1, 02/12/2026)**
+## 2. Trava Rígida de Padrões de Projeto GoF — **`Strategy` TRAVADO E IMPLEMENTADO**
 
-1. **Padrão exclusivo de Thiago Medeiros: `Strategy`**, alocado pelo `Architect` na Onda 1 e registrado no [AGENTS.md da raiz](../AGENTS.md) e em [tcghub/AGENTS.md](../tcghub/AGENTS.md). A troca por `Decorator` ou `Iterator` só é possível até o início da Etapa 3 da `T1`, com aprovação do `Supervisor` e atualização das duas tabelas.
-2. Estratégias previstas (1 família por funcionalidade, mesmo padrão em todas):
-   | Funcionalidade | Família `Strategy` | Implementações concretas |
+1. **Padrão exclusivo de Thiago Medeiros: `Strategy`**, travado no [AGENTS.md da raiz](../AGENTS.md) e em [tcghub/AGENTS.md](../tcghub/AGENTS.md) e verificado pelos testes de conformidade em `dominio-adm`.
+2. Famílias `Strategy` implementadas (1 família por funcionalidade, mesmo padrão em todas):
+   | Funcionalidade | Interface `Strategy` | Implementações Concretas |
    | :--- | :--- | :--- |
-   | Gestão do catálogo | `ValidacaoCategoriaProdutoStrategy` | `CartaAvulsa`, `BoosterBox`, `Deck` |
-   | Gestão de pedidos | `EncerramentoFinanceiroPedidoStrategy` | `Cancelamento`, `Reembolso`, `Estorno` |
-   | Dashboard de vendas | `GranularidadeTemporalStrategy` | `PorDia`, `PorSemana` |
-   | Avise-me | `CanalNotificacaoStrategy` | `Plataforma`, `Email`, `Push` |
+   | Gestão do catálogo (`T1`) | `IValidacaoCategoriaProdutoStrategy` | `CartaAvulsaValidacaoStrategy`, `BoosterBoxValidacaoStrategy`, `DeckValidacaoStrategy` |
+   | Gestão de pedidos (`T2`) | `IEncerramentoFinanceiroPedidoStrategy` | `CancelamentoPedidoStrategy`, `ReembolsoPedidoStrategy`, `EstornoPedidoStrategy` |
+   | Dashboard de vendas (`T3`) | `IGranularidadeTemporalStrategy` | `PorDiaGranularidadeStrategy`, `PorSemanaGranularidadeStrategy` |
+   | Avise-me (`T4`) | `ICanalNotificacaoStrategy` | `PlataformaCanalNotificacaoStrategy`, `EmailCanalNotificacaoStrategy`, `PushCanalNotificacaoStrategy` |
 3. **Padrões ESTRITAMENTE BLOQUEADOS para Thiago Medeiros:**
-   - **`Observer`** (exclusivo de **Ricardo Freitas** — **PROIBIDO** inclusive em `Dashboard de vendas` e `Avise-me`! Usar serviços/projeções diretas ou filas explícitas sem padrão Observer).
+   - **`Observer`** (exclusivo de **Ricardo Freitas** — **PROIBIDO** inclusive em `Dashboard de vendas` e `Avise-me`! Eventos de domínio são propagados por serviços/projeções explícitas sem padrão Observer).
    - **`Proxy`** (exclusivo de **Lucas Menezes** — **PROIBIDO**).
    - **`Template Method` individual** (exclusivo transversal das superclasses abstratas do framework D5).
 
 ---
 
-## 3. Stack, Arquitetura D5, Grafo Acíclico e Artefatos Pendentes por Feature
+## 3. Stack, Arquitetura D5, Grafo Acíclico e Artefatos Consolidados
 
 - **Grafo Acíclico Crítico (`adm` é Upstream!)**:
   - `loja -> comunidade -> adm -> compartilhado`.
-  - **`dominio-adm` NUNCA pode depender de `dominio-comunidade` nem de `dominio-loja`!**
-  - Sempre que uma regra em `adm` precisar consultar dados de outro contexto (ex.: vínculos externos), definir uma **SPI** em `dominio-adm` e implementar o adapter em `infraestrutura` (seguindo exatamente o exemplo de `AberturaRepositorio` em `adm / F001` de Lucas).
+  - **`dominio-adm` NUNCA depende de `dominio-comunidade` nem de `dominio-loja`!**
+  - Colaborações reversas utilizam SPIs definidas em `dominio-adm` com adapters implementados em `infraestrutura`.
 - **Backend (`tcghub/`)**: Java 25, Spring Boot `4.1.1`, Framework D5 `1.0.0-SNAPSHOT`, JPA/ORM (**PostgreSQL** via Docker `tcghub/compose.yaml`, **H2** em `@DataJpaTest`), `@NullMarked` em **todos os pacotes**, Cucumber `7.34.8`, Mockito `5.23.0`, **zero Spring em `dominio-adm`**, **zero `@Transactional` manual** em controladores `ui-backend`, valores monetários em `BigDecimal`.
-- **Artefatos de Planejamento a Completar Feature por Feature** (ver [docs/thiago-pendente/README.md](thiago-pendente/README.md)):
-  - Especificação funcional em `tcghub/docs/adm/funcionalidades/F002.md` até `F005.md` (`F001.md` já pertence às Aberturas de Lucas).
-  - Expansão do banco em `tcghub/docs/adm/projeto.dbml` usando **prefixos únicos de 3 letras** sem colidir com `USR_`, `ABR_`, `PCM_`, `PCF_`, `AMI_`, `DFA_`, `CVE_`, `AVA_`, `APR_` nem com os prefixos de Ricardo.
-  - Glossário em `docs/linguagem-onipresente/README.md`, User Story Map em `docs/user-story-map/README.md` e protótipos Stitch em `docs/prototipos/README.md`.
+- **Artefatos Consolidados (`T1`–`T4`):**
+  - Especificações funcionais: `tcghub/docs/adm/funcionalidades/F002.md` até `F005.md` (`F001.md` pertence às Aberturas de Lucas).
+  - Modelo relacional em [tcghub/docs/adm/projeto.dbml](../tcghub/docs/adm/projeto.dbml) (`23` tabelas em `adm`, dentre **59 tabelas DBML ↔ 59 entidades JPA** com 59 prefixos únicos de 3 letras no monorepo).
+  - Modelo Context Mapper em [tcghub/docs/adm/projeto.cml](../tcghub/docs/adm/projeto.cml) e visão unificada em [docs/context-mapper/README.md](context-mapper/README.md).
+  - Glossário em [docs/linguagem-onipresente/README.md](linguagem-onipresente/README.md), User Story Map em [docs/user-story-map/README.md](user-story-map/README.md) e protótipos Stitch em [docs/prototipos/README.md](prototipos/README.md).
 - **Frontend Standalone (`/frontend/`)**:
-  - React `19.3.0` + Vite (`8.3.0`, porta `5173`) + Tailwind CSS v4 (**Design System Stitch *Nautical Blue & White Marketplace***, projeto `https://stitch.google.com/projects/18247718655827442438`, tokens em `frontend/src/styles/tokens.css`, **ZERO Bootstrap e ZERO Angular**) + TanStack Query + React Router + Zustand + React Hook Form.
-  - **Fidelidade Visual Obrigatória às Telas do Documento**: antes de iniciar a Etapa 1, incluir o documento de funcionalidades/telas de Thiago em `docs/requisitos/TCGHub_Funcionalidades_Thiago.docx` (ou `.pdf`); todas as telas implementadas devem seguir fielmente essas telas de referência e o match no projeto Stitch (`https://stitch.google.com/projects/18247718655827442438`).
-  - Estruturar telas administrativas em `frontend/src/features/adm/` (`catalog`, `orders`, `dashboard`, `restock-alerts`) com guarda `ADMINISTRADOR` (padrão já implementado em `frontend/src/features/adm/openings/pages/AdminOpeningsPage.tsx`), rotas `/adm/catalogo`, `/adm/pedidos`, `/adm/dashboard`, `/adm/avise-me` e integração ao `HeaderNavbar` condicional para `ADMINISTRADOR`.
+  - React `19.3.0` + Vite (`8.3.0`, porta `5173`, proxy `/backend` via `process.env.VITE_BACKEND_URL ?? 'http://localhost:18080'`) + Tailwind CSS v4 (**Design System Stitch *Nautical Blue & White Marketplace***, projeto `https://stitch.google.com/projects/18247718655827442438`, tokens em `frontend/src/styles/tokens.css`, **ZERO Bootstrap e ZERO Angular**) + TanStack Query + React Router + Zustand + React Hook Form.
+  - **Fidelidade Visual Obrigatória às Telas do Documento**: telas implementadas em conformidade com [docs/requisitos/TCGHub_Funcionalidades_Thiago.pdf](requisitos/TCGHub_Funcionalidades_Thiago.pdf) e com o Design System Stitch.
+  - Estrutura real de módulos e rotas em `frontend/src/routes/index.tsx`:
+    - Administrativo (`frontend/src/features/adm/`, guarda `ADMINISTRADOR`): `catalog/` (`/adm/catalogo`), `orders/` (`/adm/pedidos`, `/adm/pedidos/:numero`), `dashboard/` (`/adm/dashboard`, `/adm/dashboard/snapshots`) e `aviseme/` (`/adm/avise-me`).
+    - Cliente (`frontend/src/features/aviseme/`): central de notificações em `/notificacoes` e inscrição no Avise-me na página de produto (`/catalogo/:produtoId`).
 - **Contratos Externos & Autenticação Real**:
   - Cartas e decks seguem contrato oficial `https://optcgapi.com` (`card_set_id`, `card_name`, `set_id`, `set_name`, `rarity`, `card_color`, `card_type`, `card_cost`, `card_power`, `market_price`, `inventory_price`, `card_image`).
-  - Autenticação real já persistida em `USR_USUARIO_CONTA` (conta admin seed: `a:a` / `admin@tcghub.com`); expor novas autorizações em `AutenticacaoRecurso` (`GET /backend/autenticacao`).
+  - Autenticação real persistida em `USR_USUARIO_CONTA` (conta admin seed: `a:a` / `admin@tcghub.com`); autorizações expostas em `AutenticacaoRecurso` (`GET /backend/autenticacao`).
 
 ---
 
@@ -79,20 +78,21 @@ Todas as funcionalidades devem ser **completas** (escrita, validações, regras 
 
 ---
 
-## 5. Diretrizes do `Repo Guardian` e Evolução para MVP Total
+## 5. Diretrizes do `Repo Guardian` e Consolidação do MVP Total
 
-- **Sincronização e proteção contra regressões**: antes de cada etapa, rodar `git fetch origin`, `git status -u`, `git log HEAD..origin/main --oneline`; preservar integralmente `adm / F001 — Aberturas` (Lucas) e não quebrar nenhum teste já verde.
-- **Evolução progressiva para MVP Total (eliminação de mocks/atalhos)**:
-  - Ao concluir **Gestão do catálogo (`T1`)**: conectar os adaptadores reais de `Carta`, `Deck` e `Produto` em `infraestrutura` para substituir os catálogos/seeds provisórios usados por Lucas (`CatalogoDeckConsultaInfra` em `F002` via `CatalogoDeckProxy`, e lista de cartas avaliáveis em `F003`).
-  - Ao concluir **Gestão de pedidos (`T2`)**: alinhar estados reais de pagamento/reembolso com `CompraVerificada` (Lucas) e `Pedido` (Ricardo) sem introduzir `Observer` nos pacotes de Thiago ou Lucas.
-  - Conforme o MVP completo consolidar todas as áreas: remover os atalhos de **"Acesso Rápido (Demonstração)"** de `LoginPage.tsx` e quaisquer dados/painéis puramente demonstrativos.
+- **Sincronização e proteção contra regressões**: antes de cada mudança evolutiva, rodar `git fetch origin`, `git status -u`, `git log HEAD..origin/main --oneline`; executar `cd tcghub && mvn test -pl dominio-adm,dominio-comunidade,dominio-loja -am` (e `mvn test`) e `cd frontend && pnpm test && pnpm build` preservando integralmente `adm / F001 — Aberturas` (Lucas) e todas as suítes (`237` cenários / `254` execuções BDD).
+- **Eliminação de mocks e atalhos demonstrativos — CONCLUÍDA (MVP Total Integrado):**
+  - **[Concluído — `T1`]** Adaptadores reais de `Carta`, `Deck`, `Colecao` e `Produto` em `infraestrutura` conectados ao `CatalogoDeckConsultaInfra` / `CatalogoDeckProxy` de Lucas (`F002`, commits `c5ad3ba`, `7975f49`, relatório [repo-guardian-integracao-t1-t4-mvp.md](reports/repo-guardian-integracao-t1-t4-mvp.md)).
+  - **[Concluído — `T2`]** Alinhamento entre pedidos da loja (`R2`) e gestão administrativa (`T2`) via `PedidoAdmPedidoObserver` em `infraestrutura/loja/compra` (sem introduzir `Observer` nos pacotes de Thiago ou Lucas).
+  - **[Concluído — MVP Total]** Atalhos de **"Acesso Rápido (Demonstração)"** removidos de `LoginPage.tsx` (commit `aff4ea5`).
 - **Commits**: pequenos, atômicos, em **inglês** seguindo Conventional Commits (`feat(adm): ...`, `test(bdd): ...`, `feat(frontend): ...`, `docs(reports): ...`).
 
 ---
 
-## 6. Prompt Inicial Pronto para Thiago Medeiros (Copiar e Usar com `/teamwork`)
+## 6. Prompt Inicial de Referência Histórica (Thiago Medeiros — `T1`–`T4` Concluídas)
 
-> Copie o bloco abaixo para iniciar sua sessão de agentes e começar a implementar **funcionalidade por funcionalidade** a partir da `T1 — Gestão do catálogo`:
+> [!NOTE]
+> Todas as 4 funcionalidades (`T1`–`T4`, `94` cenários / `111` execuções BDD) já estão **100% implementadas e auditadas**. O bloco abaixo é mantido como registro histórico do prompt de governança usado na execução das entregas.
 
 ```markdown
 /teamwork
@@ -101,16 +101,15 @@ Vamos iniciar a implementação **funcionalidade por funcionalidade** das minhas
 
 Antes de propor ou alterar qualquer arquivo, leiam obrigatoriamente:
 - `docs/team-thiago.md` (minha governança e escopo completo)
-- `docs/requisitos/Trabalho_em_grupo.pdf` e meu documento de funcionalidades/telas em `docs/requisitos/TCGHub_Funcionalidades_Thiago.docx` (ou arquivo que eu anexar) — **todas as telas implementadas DEVEM estar fielmente de acordo com as telas desse documento e com o match no Stitch**
-- `docs/thiago-pendente/README.md` (checklist dos artefatos pendentes por feature)
+- `docs/requisitos/Trabalho_em_grupo.pdf` e meu documento de funcionalidades/telas em `docs/requisitos/TCGHub_Funcionalidades_Thiago.pdf` — **todas as telas implementadas DEVEM estar fielmente de acordo com as telas desse documento e com o match no Stitch**
 - `tcghub/AGENTS.md` (convenções compartilhadas do monorepo)
 - `.agents/skills/*/SKILL.md` (os 7 papéis: `architect`, `designer`, `backend-developer`, `frontend-developer`, `qa-engineer`, `supervisor` e `repo-guardian`)
 - `tcghub/docs/adm/projeto.cml` (meus agregados já modelados em `adm`)
-- Meus 4 arquivos `.feature` e esqueletos `*StepDefinitions.java` já existentes em `tcghub/dominio-adm`:
-  1. `gestao-do-catalogo.feature` (32 cenários) — `GestaoDoCatalogoStepDefinitions.java`
-  2. `gestao-de-pedidos.feature` (24 cenários) — `GestaoDePedidosStepDefinitions.java`
-  3. `dashboard-de-vendas.feature` (19 cenários) — `DashboardDeVendasStepDefinitions.java`
-  4. `avise-me.feature` (18 cenários) — `AviseMeStepDefinitions.java`
+- Meus 4 arquivos `.feature` e `*StepDefinitions.java` em `tcghub/dominio-adm`:
+  1. `gestao-do-catalogo.feature` (33 cenários / 37 execuções) — `GestaoDoCatalogoStepDefinitions.java`
+  2. `gestao-de-pedidos.feature` (24 cenários / 34 execuções) — `GestaoDePedidosStepDefinitions.java`
+  3. `dashboard-de-vendas.feature` (19 cenários / 20 execuções) — `DashboardDeVendasStepDefinitions.java`
+  4. `avise-me.feature` (18 cenários / 20 execuções) — `AviseMeStepDefinitions.java`
 
 ## Regras Inflexíveis
 1. **Escopo estrito**: atuar **APENAS nas 4 funcionalidades de Thiago Medeiros** em `adm`, preservando 100% de `adm / F001 — Aberturas` e dos `92/92` cenários BDD reais de Lucas Menezes, bem como o espaço de Ricardo Freitas.

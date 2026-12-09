@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Incorporação dos Modelos CML de Ricardo e Thiago
 
-Este documento registra a interação com Inteligência Artificial realizada para adaptar e incorporar ao padrão **D5** do repositório **TCGHub** os modelos Context Mapper (`.cml`) entregues por **Ricardo Freitas** e **Thiago Medeiros**, em cumprimento ao requisito da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra a interação com Inteligência Artificial realizada para adaptar e incorporar ao padrão **D5** do repositório **TCGHub** os modelos Context Mapper (`.cml`) entregues por **Ricardo Freitas** e **Thiago Medeiros**, em cumprimento ao requisito da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -16,7 +16,7 @@ Este documento registra a interação com Inteligência Artificial realizada par
 
 - **Modelos CML brutos de entrada:** `cml_ricardo_thiago_raw.txt` (`BoundedContext ComprasEOrganizacao` de Ricardo; `BoundedContext Catalogo`, `Pedidos`, `Dashboard` e `AviseMe` de Thiago).
 - **Modelos existentes preservados:** `tcghub/docs/compartilhado/projeto.cml`, `tcghub/docs/adm/projeto.cml` (`Abertura` de Lucas) e `tcghub/docs/comunidade/projeto.cml` (6 agregados de Lucas).
-- **Regras de referência:** [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md), [tcghub/AGENTS.md](file:///Users/menezes/faculdade/Requisitos_de_Software/tcghub/AGENTS.md) e skills D5 em `tcghub/.agents/skills/{projetar-contextos-delimitados,projetar-software,validar-modelo}/SKILL.md`.
+- **Regras de referência:** [.agents.md](../../AGENTS.md), [tcghub/AGENTS.md](../../tcghub/AGENTS.md) e skills D5 em `tcghub/.agents/skills/{projetar-contextos-delimitados,projetar-software,validar-modelo}/SKILL.md`.
 
 ---
 
@@ -39,5 +39,5 @@ Este documento registra a interação com Inteligência Artificial realizada par
 ## 4. Artefatos Atualizados/Criados e Validação
 
 - **Modelos `.cml`:** `tcghub/docs/{adm,comunidade,loja}/projeto.cml` (validados junto a `compartilhado/projeto.cml` e `projeto.cml` via Context Mapper CLI `v6.12.0` — `5/5` retornando `has been validated without errors`).
-- **Documentação:** [docs/context-mapper/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/context-mapper/README.md), [docs/thiago-pendente/README.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/thiago-pendente/README.md), [docs/reports/onda-2-incorporacao-cml.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/onda-2-incorporacao-cml.md) e [docs/ai-interactions/onda-2-incorporacao-cml-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/onda-2-incorporacao-cml-ia.md).
+- **Documentação:** [docs/context-mapper/README.md](../context-mapper/README.md), [docs/thiago-pendente/README.md](../team-thiago.md), [docs/reports/onda-2-incorporacao-cml.md](../reports/onda-2-incorporacao-cml.md) e [docs/ai-interactions/onda-2-incorporacao-cml-ia.md](onda-2-incorporacao-cml-ia.md).
 - **Ausência de código de negócio:** `git status` nos diretórios `src/main` confirma zero alterações em Java/React.

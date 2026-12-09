@@ -49,7 +49,8 @@ public final class AberturaPreferidaServico extends
 	@Override
 	public AberturaPreferidaAutorizacoes criarAutorizacoes(Optional<AberturaPreferidaIdentificador> identificador) {
 		Objects.requireNonNull(identificador);
-		var possuiPapelUsuario = getSegurancaServico().possuiAutorizacao(Autorizacao.USUARIO.name());
+		var possuiPapelUsuario = getSegurancaServico().possuiAutorizacao(Autorizacao.USUARIO.name())
+				|| getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name());
 		if (identificador.isEmpty() || !repositorio.existePorIdentificador(identificador.get())) {
 			return new AberturaPreferidaAutorizacoes(possuiPapelUsuario, true, possuiPapelUsuario, false,
 					possuiPapelUsuario, possuiPapelUsuario, possuiPapelUsuario);

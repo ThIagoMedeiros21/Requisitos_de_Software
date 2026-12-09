@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Etapa 3.2: Implementação `F002 — Decks Favoritos`
 
-Este documento registra as interações com Inteligência Artificial realizadas durante a **implementação, validação e auditoria da Etapa 3.2** (**`comunidade / F002 — Decks Favoritos`** de Lucas Menezes), em conformidade com [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](file:///Users/menezes/.gemini/antigravity/brain/75345d26-b0e1-41d5-a7b2-212a186dd48d/scratch/requisitos/Trabalho_em_grupo.pdf)).
+Este documento registra as interações com Inteligência Artificial realizadas durante a **implementação, validação e auditoria da Etapa 3.2** (**`comunidade / F002 — Decks Favoritos`** de Lucas Menezes), em conformidade com [.agents.md](../../AGENTS.md) e com o requisito da disciplina ([Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf)).
 
 ---
 
@@ -39,4 +39,4 @@ Este documento registra as interações com Inteligência Artificial realizadas 
   - Backend (`dominio-compartilhado,aplicacao,infraestrutura,ui-backend`): `infraestrutura` **`13/13`**, `ui-backend` **`7/7`** (`BUILD SUCCESS`, `9.008 s`).
   - Frontend (`/frontend/`): `pnpm test` **`9` arquivos / `27/27` passando** (`1.39s`) e `pnpm build` (**`190` módulos**, `88ms`).
   - Containers Docker mantidos ativos (`tcghub-db-1` `:15432` e `tcghub-backend-1` `:18080` ambos `Up (healthy)`) com verificação ao vivo (`HTTP 200` em `/backend/autenticacao`, `/backend/comunidade/deck-favorito/pesquisa`, `/backend/comunidade/deck-favorito/catalogo?termo=Luffy`, `/backend/comunidade/deck-favorito/ST01/composicao` e proxy Vite `http://localhost:5173/backend/comunidade/deck-favorito/pesquisa`).
-- **Relatórios gerados:** [docs/reports/etapa-3-2-decks-favoritos.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/etapa-3-2-decks-favoritos.md) e [docs/ai-interactions/etapa-3-2-decks-favoritos-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/etapa-3-2-decks-favoritos-ia.md).
+- **Relatórios gerados:** [docs/reports/etapa-3-2-decks-favoritos.md](../reports/etapa-3-2-decks-favoritos.md) e [docs/ai-interactions/etapa-3-2-decks-favoritos-ia.md](etapa-3-2-decks-favoritos-ia.md).

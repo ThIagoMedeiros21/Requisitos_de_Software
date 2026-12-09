@@ -8,19 +8,24 @@ ContextMap {
 
 BoundedContext adm implements adm {
 	Module adm {
-		// ==================== LUCAS MENEZES (F001 - Gestao de Aberturas) ====================
+		// ==================== LUCAS MENEZES (F001 - Gestao de Aberturas | GoF exclusivo: Proxy) ====================
 		Aggregate Abertura {
 			Entity Abertura {
 				aggregateRoot
 
 				-AberturaIdentificador identificador key
-				int numero
+				-NumeroAbertura numero
 				String nome
 				String artista
 				String episodios
 				String imagem
 				String video
-				boolean ativa
+				-StatusAbertura status
+
+				def boolean isAtiva();
+				def @Abertura editar(@NumeroAbertura novoNumero, String novoNome, String novoArtista, String novosEpisodios, String novaImagem, String novoVideo, @StatusAbertura novoStatus);
+				def @Abertura inativar();
+				def @Abertura reativar();
 
 				Repository AberturaRepository {
 					@Abertura incluir(@Abertura agregado);
@@ -29,7 +34,11 @@ BoundedContext adm implements adm {
 					void alterar(@Abertura agregado);
 					void excluir(@AberturaIdentificador identificador);
 					boolean existePorNumero(int numero, @AberturaIdentificador identificadorIgnorado);
+					boolean existePorNumeroCadastrado(int numero);
+					@Abertura buscarPorNumero(int numero);
 					boolean possuiEscolhaPorUsuario(@AberturaIdentificador identificador);
+					List<@Abertura> listarTodas();
+					List<@Abertura> listarPorStatus(boolean ativa);
 				}
 			}
 
@@ -37,60 +46,73 @@ BoundedContext adm implements adm {
 				String valor
 			}
 
+			ValueObject NumeroAbertura {
+				int valor
+			}
+
+			enum StatusAbertura {
+				ATIVA, INATIVA
+			}
+
+			ValueObject AberturaCatalogoExterno {
+				int numero
+				String nome
+				String artista
+				String episodios
+				String imagem
+				String video
+				String origem
+			}
+
 			Service AberturaServico {
 				@Abertura incluir(@Abertura agregado);
 				@Abertura buscar(@AberturaIdentificador identificador);
+				@Abertura buscarPorNumero(int numero);
 				void alterar(@Abertura agregado);
 				void excluir(@AberturaIdentificador identificador);
-				void inativar(@AberturaIdentificador identificador);
-				void reativar(@AberturaIdentificador identificador);
+				void excluirPorNumero(int numero);
+				@Abertura inativar(@AberturaIdentificador identificador);
+				@Abertura inativarPorNumero(int numero);
+				@Abertura reativar(@AberturaIdentificador identificador);
+				@Abertura reativarPorNumero(int numero);
+				List<@Abertura> listarPorStatus(boolean ativa);
+				List<@Abertura> listarAtivas();
+			}
+
+			// Padrao GoF Proxy (exclusivo de Lucas): proxy de cache (TTL 30 min), autorizacao ADMINISTRADOR
+			// e fallback canonico offline (26 aberturas) sobre a SPI externa IAnimeThemesConsulta.
+			Service AnimeThemesCatalogoProxy {
+				List<@AberturaCatalogoExterno> pesquisar(String termo);
+			}
+
+			// SPI de integracao externa com a AnimeThemes API (implementada por AnimeThemesConsultaInfra)
+			Service IAnimeThemesConsulta {
+				List<@AberturaCatalogoExterno> listarAberturasOnePiece();
 			}
 		}
 
-		// ==================== THIAGO MEDEIROS (Catalogo, Pedidos, Dashboard, Avise-me) ====================
-		// Nota: Padrao GoF de Thiago TRAVADO = Strategy (PROIBIDO Observer e Proxy). Bloco provisorio: sera substituido pelo CML enviado pelo integrante.
-		Aggregate Admin {
-			Entity Admin {
-				aggregateRoot
+		// ==================== THIAGO MEDEIROS (T1-T4: Catalogo, Pedidos, Dashboard, Avise-me) ====================
+		// Padrao GoF exclusivo de Thiago: Strategy (4 familias em T1-T4; PROIBIDO Observer e Proxy).
+		// Autorizacao administrativa validada via ISegurancaServico (Autorizacao.ADMINISTRADOR de compartilhado).
 
-				-AdminIdentificador identificador key
-				String nome
-				String enderecoEmail
-				boolean ativo
-
-				Repository AdminRepository {
-					@Admin incluir(@Admin agregado);
-					boolean existePorIdentificador(@AdminIdentificador identificador);
-					@Admin buscarPorIdentificador(@AdminIdentificador identificador);
-					void alterar(@Admin agregado);
-					void excluir(@AdminIdentificador identificador);
-					boolean existeAtivo(@AdminIdentificador identificador);
-				}
-			}
-
-			ValueObject AdminIdentificador {
-				String valor
-			}
-		}
-
+		// -------------------- T1: F002 Gestao do catalogo --------------------
 		Aggregate Colecao {
 			Entity Colecao {
 				aggregateRoot
 
-				-ColecaoIdentificador identificador key
-				String codigo
+				-ColecaoIdentificador codigo key
 				String nome
-				Date lancamento
+
+				def @Colecao renomear(String novoNome);
 
 				Repository ColecaoRepository {
 					@Colecao incluir(@Colecao agregado);
-					boolean existePorIdentificador(@ColecaoIdentificador identificador);
-					@Colecao buscarPorIdentificador(@ColecaoIdentificador identificador);
+					boolean existePorIdentificador(@ColecaoIdentificador codigo);
+					@Colecao buscarPorIdentificador(@ColecaoIdentificador codigo);
 					void alterar(@Colecao agregado);
-					void excluir(@ColecaoIdentificador identificador);
-					boolean existeCodigo(String codigo);
-					boolean possuiVinculos(@ColecaoIdentificador identificador);
-					List<@Colecao> listar();
+					void excluir(@ColecaoIdentificador codigo);
+					boolean possuiVinculos(@ColecaoIdentificador codigo);
+					List<@Colecao> listarTodas();
 				}
 			}
 
@@ -98,17 +120,12 @@ BoundedContext adm implements adm {
 				String valor
 			}
 
-			ValueObject ColecaoCadastradaRegistro {
-				-ColecaoIdentificador colecao
-				String codigo
-				String nome
-				Date data
-			}
-
 			Service ColecaoServico {
-				@ColecaoIdentificador cadastrar(String codigo, String nome, Date lancamento, @AdminIdentificador admin);
-				void editar(@ColecaoIdentificador colecao, String nome, Date lancamento, @AdminIdentificador admin);
-				void excluir(@ColecaoIdentificador colecao, @AdminIdentificador admin);
+				@Colecao incluir(@Colecao agregado);
+				@Colecao buscar(@ColecaoIdentificador codigo);
+				void alterar(@Colecao agregado);
+				void excluir(@ColecaoIdentificador codigo);
+				@Colecao renomear(@ColecaoIdentificador codigo, String novoNome);
 				List<@Colecao> listar();
 			}
 		}
@@ -120,9 +137,10 @@ BoundedContext adm implements adm {
 				-CodigoCarta codigo key
 				String nome
 				-TipoCarta tipo
-				-Raridade raridade
+				-RaridadeCarta raridade
 				-List<CorCarta> cores
 				-ColecaoIdentificador colecao
+				String imagem nullable
 
 				def boolean ehLider();
 
@@ -132,8 +150,7 @@ BoundedContext adm implements adm {
 					@Carta buscarPorIdentificador(@CodigoCarta codigo);
 					void alterar(@Carta agregado);
 					void excluir(@CodigoCarta codigo);
-					List<@Carta> buscarPorNome(String nome);
-					List<@Carta> listarPorColecao(@ColecaoIdentificador colecao);
+					List<@Carta> pesquisar(String termo);
 				}
 			}
 
@@ -145,8 +162,9 @@ BoundedContext adm implements adm {
 				LIDER, PERSONAGEM, EVENTO, PALCO, DON
 			}
 
-			enum Raridade {
-				COMUM, INCOMUM, RARA, SUPER_RARA, SECRET_RARA, LIDER, ESPECIAL, PROMO
+			// Em Java: RaridadeCarta { C, UC, R, SR, SEC, L, SP, P } ("C" e "P" sao palavras reservadas do CML)
+			enum RaridadeCarta {
+				COMUM, INCOMUM, RARA, SUPER_RARA, SECRETA, LIDER, ESPECIAL, PROMO
 			}
 
 			enum CorCarta {
@@ -154,10 +172,11 @@ BoundedContext adm implements adm {
 			}
 
 			Service CartaServico {
-				void cadastrar(@Carta carta, @AdminIdentificador admin);
-				void editar(@CodigoCarta codigo, String nome, @AdminIdentificador admin);
-				@Carta buscarPorCodigo(@CodigoCarta codigo);
-				List<@Carta> buscarPorNome(String nome);
+				@Carta incluir(@Carta agregado);
+				@Carta buscar(@CodigoCarta codigo);
+				void alterar(@Carta agregado);
+				void excluir(@CodigoCarta codigo);
+				List<@Carta> pesquisar(String termo);
 			}
 		}
 
@@ -165,43 +184,43 @@ BoundedContext adm implements adm {
 			Entity Deck {
 				aggregateRoot
 
-				-DeckId id key
+				-DeckCatalogoIdentificador identificador key
 				String nome
 				-CodigoCarta lider
-				-List<DeckComposicao> composicao
+				-List<ItemComposicaoDeckAdm> composicao
 				int quantidadeDon
 
-				def void adicionarCarta(@CodigoCarta carta, int quantidade);
-				def void removerCarta(@CodigoCarta carta);
-				def boolean composicaoValida();
+				def int getTotalCartasDeckPrincipal();
 
 				Repository DeckRepository {
 					@Deck incluir(@Deck agregado);
-					boolean existePorIdentificador(@DeckId id);
-					@Deck buscarPorIdentificador(@DeckId id);
+					boolean existePorIdentificador(@DeckCatalogoIdentificador identificador);
+					@Deck buscarPorIdentificador(@DeckCatalogoIdentificador identificador);
 					void alterar(@Deck agregado);
-					void excluir(@DeckId id);
-					List<@Deck> listar();
-					int somarQuantidades(@DeckId id);
-					int contarCopias(@DeckId id, @CodigoCarta carta);
-					List<@CodigoCarta> cartasAcimaDoLimite(@DeckId id, int limite);
+					void excluir(@DeckCatalogoIdentificador identificador);
+					boolean existePorNome(String nome, @DeckCatalogoIdentificador identificadorIgnorado);
+					@Deck buscarPorNome(String nome);
+					List<@Deck> listarTodos();
 				}
 			}
 
-			ValueObject DeckComposicao {
+			// Em dominio-adm (Java): DeckIdentificador (nome qualificado no CML para evitar ambiguidade com comunidade)
+			ValueObject DeckCatalogoIdentificador {
+				String valor
+			}
+
+			// Em dominio-adm (Java): ItemComposicaoDeck (nome qualificado no CML para evitar ambiguidade com comunidade)
+			ValueObject ItemComposicaoDeckAdm {
 				-CodigoCarta carta
 				int quantidade
 			}
 
-			ValueObject DeckId {
-				String valor
-			}
-
 			Service DeckServico {
-				@DeckId criar(String nome, @CodigoCarta lider, @AdminIdentificador admin);
-				void adicionarCarta(@DeckId deck, @CodigoCarta carta, int quantidade, @AdminIdentificador admin);
-				void removerCarta(@DeckId deck, @CodigoCarta carta, @AdminIdentificador admin);
-				boolean validarComposicao(@DeckId deck);
+				@Deck incluir(@Deck agregado);
+				@Deck buscar(@DeckCatalogoIdentificador identificador);
+				void alterar(@Deck agregado);
+				void excluir(@DeckCatalogoIdentificador identificador);
+				List<@Deck> listar();
 			}
 		}
 
@@ -209,135 +228,233 @@ BoundedContext adm implements adm {
 			Entity Produto {
 				aggregateRoot
 
-				-ProdutoId id key
+				-ProdutoCatalogoIdentificador identificador key
+				-Sku sku
 				String nome
-				-TipoProduto tipo
-				-Acabamento acabamento nullable
+				String descricao nullable
+				-CategoriaProduto categoria
+				String acabamento nullable
+				-ColecaoIdentificador colecao
+				-CodigoCarta carta nullable
+				-DeckCatalogoIdentificador deck nullable
 				BigDecimal preco
 				BigDecimal precoMinimo
 				int estoque
-				int estoqueReservado
-				Date reservaExpiraEm nullable
-				-VisibilidadeProduto visibilidade
-				-ColecaoIdentificador colecao
-				-CodigoCarta carta nullable
-				-DeckId deck nullable
+				-Visibilidade visibilidade
+				boolean aviseMeHabilitado
 				-List<HistoricoPreco> historicoPrecos
 				-List<AjusteEstoque> ajustesEstoque
 
-				def void alterarPreco(BigDecimal novoPreco, @AdminIdentificador admin);
-				def void ajustarEstoque(int novoEstoque, @MotivoAjuste motivo, @AdminIdentificador admin);
-				def String esgotar(@MotivoAjuste motivo, boolean habilitarAviseMe, @AdminIdentificador admin);
-				def void reporEstoque(int quantidade, int reservadaFila, @AdminIdentificador admin);
-				def void baixarPorVenda(int quantidade);
-				def void devolverEstoque(int quantidade);
-				def void ocultar(@AdminIdentificador admin);
-				def void reexibir(@AdminIdentificador admin);
+				def @Produto editar(String novoNome, String novaDescricao);
+				def @ProdutoAlteracao alterarPreco(BigDecimal novoPreco, @UsuarioIdentificador administrador, DateTime agora);
+				def @ProdutoAlteracao editarEstoque(int novaQuantidade, @UsuarioIdentificador administrador, DateTime agora);
+				def @ProdutoAlteracao esgotar(@MotivoEsgotamento motivo, boolean habilitarAviseMe, @UsuarioIdentificador administrador, DateTime agora);
+				def @ProdutoAlteracao repor(int quantidade, @UsuarioIdentificador administrador, DateTime agora);
+				def @ProdutoAlteracao baixarPorVenda(String pedido, int quantidade, DateTime agora);
+				def @ProdutoAlteracao devolverPorPedido(String pedido, DateTime agora);
+				def @Produto ocultar();
+				def @Produto reexibir();
 				def boolean disponivelParaCompra();
+				def BigDecimal valorEmEstoque();
 
 				Repository ProdutoRepository {
 					@Produto incluir(@Produto agregado);
-					boolean existePorIdentificador(@ProdutoId id);
-					@Produto buscarPorIdentificador(@ProdutoId id);
+					boolean existePorIdentificador(@ProdutoCatalogoIdentificador identificador);
+					@Produto buscarPorIdentificador(@ProdutoCatalogoIdentificador identificador);
 					void alterar(@Produto agregado);
-					void excluir(@ProdutoId id);
-					List<@Produto> listar(@FiltroProduto filtro, int pagina, int tamanho);
-					int contar(@FiltroProduto filtro);
-					List<@HistoricoPreco> listarHistoricoPreco(@ProdutoId id);
-					List<@AjusteEstoque> listarAjustesEstoque(@ProdutoId id);
-					int lerEstoque(@ProdutoId id);
-					List<@Produto> listarComReservaExpirada(Date agora);
+					void excluir(@ProdutoCatalogoIdentificador identificador);
+					boolean existePorSku(@Sku sku, @ProdutoCatalogoIdentificador identificadorIgnorado);
+					@Produto buscarPorSku(@Sku sku);
+					List<@Produto> listar(@FiltroProdutoCatalogo filtro);
 				}
+			}
+
+			// Em dominio-adm (Java): ProdutoIdentificador (nome qualificado no CML para evitar ambiguidade com comunidade/loja)
+			ValueObject ProdutoCatalogoIdentificador {
+				String valor
+			}
+
+			ValueObject Sku {
+				String valor
+			}
+
+			ValueObject CodigoAuditoria {
+				String valor
 			}
 
 			ValueObject HistoricoPreco {
 				BigDecimal precoAnterior
 				BigDecimal precoNovo
-				Date dataAlteracao
-				-AdminIdentificador alteradoPor
+				-UsuarioIdentificador administrador
+				DateTime data
 			}
 
 			ValueObject AjusteEstoque {
-				String codigoAuditoria
-				-TipoAjuste tipo
+				-CodigoAuditoria codigoAuditoria
+				-TipoAjusteEstoque tipo
 				int quantidadeAnterior
 				int quantidadeNova
-				-MotivoAjuste motivo nullable
-				-AdminIdentificador admin nullable
-				Date data
+				-MotivoEsgotamento motivo nullable
+				String pedidoReferencia nullable
+				-UsuarioIdentificador administrador nullable
+				DateTime data
 			}
 
-			ValueObject ProdutoId {
-				String valor
+			ValueObject EventoCatalogo {
+				-TipoEventoCatalogo tipo
+				-Sku sku
+				String dados
+				DateTime data
+			}
+
+			ValueObject ProdutoAlteracao {
+				-Produto produto
+				-List<EventoCatalogo> eventos
+				boolean alterado
 			}
 
 			ValueObject NovoProduto {
-				-TipoProduto tipo
 				String nome
+				String descricao nullable
+				-CategoriaProduto categoria
+				String acabamento nullable
 				-CodigoCarta carta nullable
-				-DeckId deck nullable
-				-ColecaoIdentificador colecao
-				-Acabamento acabamento nullable
-				int estoqueInicial
+				-ColecaoIdentificador colecao nullable
+				-DeckCatalogoIdentificador deck nullable
 				BigDecimal preco
 				BigDecimal precoMinimo
-				-VisibilidadeProduto visibilidadeInicial
+				int estoque
+				-Visibilidade visibilidadeInicial
+				-Sku sku nullable
 			}
 
-			ValueObject FiltroProduto {
-				String busca nullable
+			ValueObject FiltroProdutoCatalogo {
+				String termo nullable
+				-CategoriaProduto categoria nullable
 				-ColecaoIdentificador colecao nullable
-				-TipoProduto tipo nullable
-				-VisibilidadeProduto visibilidade nullable
+				-Visibilidade visibilidade nullable
 			}
 
-			ValueObject ItemMovimentado {
-				-ProdutoId produto
-				int quantidade
-			}
-
-			enum TipoProduto {
+			enum CategoriaProduto {
 				CARTA_AVULSA, BOOSTER_BOX, DECK
 			}
 
-			enum Acabamento {
-				STANDARD, FOIL, FOIL_TEXTURIZADO, PARALELA, PARALELA_MANGA, ALT_ART
-			}
-
-			enum VisibilidadeProduto {
+			enum Visibilidade {
 				ATIVO, ESGOTADO, OCULTO
 			}
 
-			enum TipoAjuste {
-				CADASTRO, REPOSICAO, AJUSTE_MANUAL, ESGOTAMENTO, VENDA, DEVOLUCAO
+			enum TipoAjusteEstoque {
+				CADASTRO, EDICAO, VENDA, DEVOLUCAO, ESGOTAMENTO, REPOSICAO
 			}
 
-			enum MotivoAjuste {
-				ESTOQUE_FISICO_ZERADO, RESERVA_MANUTENCAO_LOTE, DEFEITO_AVARIA, OUTRO
+			enum MotivoEsgotamento {
+				ESTOQUE_FISICO_ZERADO, RESERVA_MANUTENCAO_LOTE, DEFEITO_AVARIA
 			}
 
+			enum TipoEventoCatalogo {
+				PRECO_ALTERADO, PRODUTO_ESGOTADO, ESTOQUE_REPOSTO
+			}
+
+			enum ResultadoExclusaoProduto {
+				EXCLUIDO, OCULTADO
+			}
+
+			enum OrigemReposicao {
+				REPOSICAO, EDICAO_ESTOQUE, DEVOLUCAO
+			}
+
+			// Padrao GoF Strategy (T1 - exclusivo de Thiago): validacao de vinculo por categoria de produto
+			// Estrategias concretas: CartaAvulsaValidacaoStrategy, BoosterBoxValidacaoStrategy, DeckValidacaoStrategy
+			Service IValidacaoCategoriaProdutoStrategy {
+				@CategoriaProduto categoria();
+				void validar(@NovoProduto dados);
+				@ColecaoIdentificador colecaoDoProduto(@NovoProduto dados);
+				@Sku sugerirSku(@NovoProduto dados);
+			}
+
+			// Contexto do Strategy IValidacaoCategoriaProdutoStrategy
 			Service ProdutoServico {
-				@ProdutoId cadastrar(@NovoProduto dados, @AdminIdentificador admin);
-				List<@Produto> listar(@FiltroProduto filtro, int pagina, int tamanho);
-				void alterarPreco(@ProdutoId produto, BigDecimal novoPreco, @AdminIdentificador admin);
-				List<@HistoricoPreco> historicoPreco(@ProdutoId produto);
-				void ajustarEstoque(@ProdutoId produto, int novoEstoque, @MotivoAjuste motivo, @AdminIdentificador admin);
-				String esgotar(@ProdutoId produto, @MotivoAjuste motivo, boolean habilitarAviseMe, @AdminIdentificador admin);
-				void reporEstoque(@ProdutoId produto, int quantidade, int reservadaFila, @AdminIdentificador admin);
-				List<@AjusteEstoque> auditarLog(@ProdutoId produto);
-				void ocultar(@ProdutoId produto, @AdminIdentificador admin);
-				void reexibir(@ProdutoId produto, @AdminIdentificador admin);
-				void excluir(@ProdutoId produto, @AdminIdentificador admin);
+				@Produto cadastrar(@NovoProduto dados);
+				@Produto editar(@ProdutoCatalogoIdentificador identificador, String nome, String descricao);
+				@Produto alterarPreco(@ProdutoCatalogoIdentificador identificador, BigDecimal novoPreco);
+				@Produto editarEstoque(@ProdutoCatalogoIdentificador identificador, int novaQuantidade);
+				@Produto esgotar(@ProdutoCatalogoIdentificador identificador, @MotivoEsgotamento motivo, boolean habilitarAviseMe);
+				@Produto repor(@ProdutoCatalogoIdentificador identificador, int quantidade);
+				@Produto ocultar(@ProdutoCatalogoIdentificador identificador);
+				@Produto reexibir(@ProdutoCatalogoIdentificador identificador);
+				@ResultadoExclusaoProduto excluirOuOcultar(@ProdutoCatalogoIdentificador identificador);
+				List<@Produto> listar(@FiltroProdutoCatalogo filtro);
+				List<@HistoricoPreco> historicoPrecos(@ProdutoCatalogoIdentificador identificador);
+				List<@AjusteEstoque> ajustesEstoque(@ProdutoCatalogoIdentificador identificador);
 			}
 
-			Service EstoqueServico {
-				void baixarPorVenda(List<@ItemMovimentado> itens);
-				void devolverEstoque(List<@ItemMovimentado> itens);
-				void liberarReservasExpiradas();
+			// Contrato explicito (sem Observer) acionado pela ponte de pedidos na loja (EstoqueCatalogoPedidoObserver)
+			Service MovimentacaoEstoqueServico {
+				void baixarPorVenda(String pedido, @Sku sku, int quantidade);
+				void devolverPorPedido(String pedido, List<@Sku> skus);
 			}
 
-			Service VendasGateway {
-				boolean produtoJaVendido(@ProdutoId produto);
+			// SPIs de integracao explicita (sem Observer) implementadas em infraestrutura
+			Service IEventoCatalogoRegistro {
+				void registrar(@EventoCatalogo evento);
+			}
+
+			Service IHistoricoVendaConsulta {
+				boolean produtoJaVendido(@Sku sku);
+			}
+
+			Service IVitrineLojaSincronizacao {
+				void sincronizar(@Produto produto);
+				void retirar(@Sku sku);
+			}
+
+			Service IAvisoReposicaoGatilho {
+				void aoReporEstoque(@Produto produto, int quantidade, @OrigemReposicao origem);
+				void aoOcultarProduto(@Produto produto);
+			}
+		}
+
+		// -------------------- T2: F003 Gestao de pedidos --------------------
+		Aggregate CarteiraVendedor {
+			Entity CarteiraVendedor {
+				aggregateRoot
+
+				-CodigoCarteira codigo key
+				BigDecimal saldo
+				-List<LancamentoCarteira> lancamentos
+
+				def @CarteiraVendedor creditarEntrega(String pedido, BigDecimal valor, DateTime agora);
+				def @CarteiraVendedor debitarReembolso(String pedido, BigDecimal valor, DateTime agora);
+				def boolean possuiLancamento(@TipoLancamentoCarteira tipo, String pedido);
+
+				Repository CarteiraVendedorRepository {
+					@CarteiraVendedor incluir(@CarteiraVendedor agregado);
+					boolean existePorIdentificador(@CodigoCarteira codigo);
+					@CarteiraVendedor buscarPorIdentificador(@CodigoCarteira codigo);
+					void alterar(@CarteiraVendedor agregado);
+					void excluir(@CodigoCarteira codigo);
+				}
+			}
+
+			ValueObject CodigoCarteira {
+				String valor
+			}
+
+			ValueObject LancamentoCarteira {
+				-TipoLancamentoCarteira tipo
+				BigDecimal valor
+				String pedido
+				DateTime ocorridoEm
+			}
+
+			enum TipoLancamentoCarteira {
+				CREDITO_ENTREGA, DEBITO_REEMBOLSO
+			}
+
+			Service CarteiraVendedorServico {
+				@CarteiraVendedor consultar();
+				@CarteiraVendedor creditarEntrega(String pedido, BigDecimal valor, DateTime agora);
+				@CarteiraVendedor debitarReembolso(String pedido, BigDecimal valor, DateTime agora);
 			}
 		}
 
@@ -345,107 +462,102 @@ BoundedContext adm implements adm {
 			Entity PedidoAdm {
 				aggregateRoot
 
-				-PedidoAdmIdentificador id key
-				-ClienteResumo cliente
-				Date dataCriacao
-				BigDecimal subtotal
-				BigDecimal frete
+				-NumeroPedido numero key
+				-UsuarioIdentificador comprador
+				String metodoPagamento
 				BigDecimal valorTotal
+				DateTime criadoEm
 				-StatusPedidoAdm status
-				-EnderecoEntregaAdm enderecoEntrega
-				-List<ItemPedidoAdm> itens
-				-PagamentoAdm pagamento
+				-StatusPagamentoAdm statusPagamento
+				DateTime pagoEm nullable
 				-Custodia custodia nullable
-				-EnvioAdm envio nullable
-				Date prazoDespacho nullable
+				-Despacho despacho nullable
+				-List<EventoRastreio> rastreio
+				-ComprovanteEntrega comprovante nullable
+				-Encerramento encerramento nullable
 
-				def void confirmarPagamento(String transacaoId);
-				def void registrarFalhaPagamento(String motivo);
-				def void marcarComoEnviado(@DadosDespacho despacho, @AdminIdentificador admin);
-				def void registrarMovimentacao(@EventoRastreio evento);
-				def void marcarComoEntregue(@ComprovanteEntrega comprovante, @AdminIdentificador admin);
-				def void cancelar(String motivo, @AdminIdentificador admin);
-				def void reembolsar(String motivo, @AdminIdentificador admin);
-				def void registrarEstorno(String transacaoId);
+				def @PedidoAdm aprovarPagamento(DateTime agora);
+				def @PedidoAdm despachar(@Despacho dados);
+				def @PedidoAdm registrarRastreio(@EventoRastreio evento);
+				def @PedidoAdm confirmarEntrega(@ComprovanteEntrega dados);
+				def @ResultadoEncerramentoPedido encerrar(@TipoEncerramentoFinanceiro tipo, String motivo, @UsuarioIdentificador responsavel, DateTime agora);
+				def @PrioridadeDespacho prioridade(DateTime agora);
+				def @EventoPedidoAdm evento(@TipoEventoPedidoAdm tipo, DateTime agora);
 
 				Repository PedidoAdmRepository {
 					@PedidoAdm incluir(@PedidoAdm agregado);
-					boolean existePorIdentificador(@PedidoAdmIdentificador id);
-					@PedidoAdm buscarPorIdentificador(@PedidoAdmIdentificador id);
+					boolean existePorIdentificador(@NumeroPedido numero);
+					@PedidoAdm buscarPorIdentificador(@NumeroPedido numero);
 					void alterar(@PedidoAdm agregado);
-					void excluir(@PedidoAdmIdentificador id);
-					List<@PedidoAdm> listar(@FiltroPedidoAdm filtro, int pagina, int tamanho);
-					int contarPorStatus(@StatusPedidoAdm status, Date inicio, Date fim);
-					@StatusPedidoAdm lerStatus(@PedidoAdmIdentificador id);
-					@PedidoAdm buscarPorTransacao(String transacaoId);
-					List<@PedidoAdm> listarForaDoSla(Date agora);
-					boolean existeItemComProduto(@ProdutoId produto);
+					void excluir(@NumeroPedido numero);
+					List<@PedidoAdm> listarCriadosEntre(DateTime inicio, DateTime fimExclusivo);
 				}
 			}
 
-			ValueObject PedidoAdmIdentificador {
+			ValueObject NumeroPedido {
 				String valor
-			}
-
-			ValueObject ClienteId {
-				String valor
-			}
-
-			ValueObject ItemPedidoAdm {
-				-ProdutoId produto
-				String nomeProduto
-				int quantidade
-				BigDecimal precoUnitario
-				BigDecimal subtotal
-			}
-
-			ValueObject PagamentoAdm {
-				String transacaoId
-				-MetodoPagamento metodo
-				int parcelas
-				BigDecimal valor
-				-StatusPagamento status
-				Date dataPagamento nullable
 			}
 
 			ValueObject Custodia {
-				BigDecimal valorRetido
 				-StatusCustodia status
-				Date dataLiberacao nullable
-				String carteiraDestino nullable
+				BigDecimal valor
 			}
 
-			ValueObject EnvioAdm {
+			ValueObject Despacho {
 				String transportadora
 				String codigoRastreio
-				Date dataDespacho
+				Date dataEnvio
 				Date previsaoEntrega
-				-List<EventoRastreio> historico
-				-ComprovanteEntrega comprovante nullable
-			}
-
-			ValueObject DadosDespacho {
-				String transportadora
-				String codigoRastreio
-				Date dataDespacho
-				Date previsaoEntrega
-				boolean notificarComprador
 			}
 
 			ValueObject EventoRastreio {
-				Date dataHora
 				String descricao
 				String local
+				DateTime ocorridoEm
 			}
 
 			ValueObject ComprovanteEntrega {
-				String recebidoPor
-				Date dataHoraEntrega
-				String assinaturaDigital nullable
+				String recebedor
+				DateTime entregueEm
+				String assinatura
 			}
 
-			ValueObject EnderecoEntregaAdm {
-				String destinatario
+			ValueObject Encerramento {
+				-TipoEncerramentoFinanceiro tipo
+				String motivo nullable
+				-UsuarioIdentificador responsavel nullable
+				DateTime ocorridoEm
+			}
+
+			ValueObject EventoPedidoAdm {
+				-TipoEventoPedidoAdm tipo
+				-NumeroPedido pedido
+				BigDecimal valor
+				String motivo nullable
+				DateTime data
+			}
+
+			ValueObject FiltroPedidoAdm {
+				-StatusPedidoAdm status nullable
+				Date inicio nullable
+				Date fim nullable
+				String termo nullable
+			}
+
+			ValueObject ClientePedido {
+				String nome
+				// Em Java: email ("email" e palavra reservada do CML)
+				String enderecoEmail
+			}
+
+			ValueObject ItemResumoPedidoLoja {
+				String produto
+				String nome
+				int quantidade
+				BigDecimal precoUnitario
+			}
+
+			ValueObject EnderecoResumoPedidoLoja {
 				String logradouro
 				String numero
 				String complemento nullable
@@ -455,104 +567,137 @@ BoundedContext adm implements adm {
 				String cep
 			}
 
-			ValueObject ClienteResumo {
-				-ClienteId id
-				String nome
-				String enderecoEmail
-				String telefone nullable
+			ValueObject ResumoPedidoLoja {
+				-NumeroPedido numero
+				-ClientePedido cliente
+				-List<ItemResumoPedidoLoja> itens
+				BigDecimal subtotal
+				BigDecimal frete
+				BigDecimal desconto
+				BigDecimal total
+				-EnderecoResumoPedidoLoja endereco
 			}
 
-			ValueObject FiltroPedidoAdm {
-				-StatusPedidoAdm status nullable
-				Date inicio nullable
-				Date fim nullable
-				String busca nullable
+			ValueObject DetalhePedidoAdm {
+				-PedidoAdm pedido
+				-ResumoPedidoLoja loja nullable
+				-PrioridadeDespacho prioridade
+			}
+
+			ValueObject ItemPesquisaPedidoAdm {
+				-PedidoAdm pedido
+				-ClientePedido cliente
+				-PrioridadeDespacho prioridade
+			}
+
+			ValueObject PesquisaPedidosAdm {
+				-List<ItemPesquisaPedidoAdm> itens
+			}
+
+			ValueObject ResultadoEncerramentoPedido {
+				-PedidoAdm pedido
+				-Custodia custodiaAnterior nullable
+				BigDecimal valorDevolvido
+				-EventoPedidoAdm evento nullable
 			}
 
 			enum StatusPedidoAdm {
-				CRIADO, PAGAMENTO_FALHOU, PAGO, ENVIADO, ENTREGUE, CANCELADO, REEMBOLSADO, ESTORNADO
+				CRIADO, PAGO, ENVIADO, ENTREGUE, CANCELADO, REEMBOLSADO, ESTORNADO
 			}
 
-			enum StatusPagamento {
-				PENDENTE, APROVADO, FALHOU, REEMBOLSADO, REVOGADO
-			}
-
-			enum MetodoPagamento {
-				PIX, CARTAO_CREDITO, BOLETO
+			enum StatusPagamentoAdm {
+				PENDENTE, APROVADO, REEMBOLSADO, REVOGADO
 			}
 
 			enum StatusCustodia {
 				RETIDA, LIBERADA, DEVOLVIDA
 			}
 
-			Service GestaoPedidoServico {
-				@PedidoAdm detalhar(@PedidoAdmIdentificador pedido);
-				List<@PedidoAdm> listar(@FiltroPedidoAdm filtro, int pagina, int tamanho);
-				void marcarComoEnviado(@PedidoAdmIdentificador pedido, @DadosDespacho despacho, @AdminIdentificador admin);
-				void atualizarRastreamento(@PedidoAdmIdentificador pedido, @EventoRastreio evento, @AdminIdentificador admin);
-				void marcarComoEntregue(@PedidoAdmIdentificador pedido, @ComprovanteEntrega comprovante, @AdminIdentificador admin);
-				void cancelar(@PedidoAdmIdentificador pedido, String motivo, @AdminIdentificador admin);
-				void reembolsar(@PedidoAdmIdentificador pedido, String motivo, @AdminIdentificador admin);
-				List<@PedidoAdm> foraDoSla();
+			enum TipoEncerramentoFinanceiro {
+				CANCELAMENTO, REEMBOLSO, ESTORNO
 			}
 
-			Service PagamentoAdmServico {
-				void confirmarPagamento(@PedidoAdmIdentificador pedido, String transacaoId);
-				void registrarFalha(@PedidoAdmIdentificador pedido, String motivo);
-				void registrarTransacaoRevogada(String transacaoId);
+			enum TipoEventoPedidoAdm {
+				PEDIDO_PAGO, PEDIDO_ENTREGUE, PEDIDO_CANCELADO, PEDIDO_REEMBOLSADO, TRANSACAO_REVOGADA
 			}
 
-			Service ConsultaVendaServico {
-				boolean produtoJaVendido(@ProdutoId produto);
+			// Em Java: PrioridadeDespacho { NORMAL, ALTA } ("NORMAL" e palavra reservada do CML)
+			enum PrioridadeDespacho {
+				PADRAO, ALTA
+			}
+
+			// Padrao GoF Strategy (T2 - exclusivo de Thiago): encerramento financeiro de pedido
+			// Estrategias concretas: CancelamentoPedidoStrategy, ReembolsoPedidoStrategy, EstornoPedidoStrategy
+			Service IEncerramentoFinanceiroPedidoStrategy {
+				@TipoEncerramentoFinanceiro tipo();
+				void validar(@PedidoAdm pedido, String motivo);
+				@StatusPedidoAdm statusFinal();
+				@StatusPagamentoAdm statusPagamentoFinal(@PedidoAdm pedido);
+				@TipoEventoPedidoAdm evento();
+			}
+
+			Service PedidoAdmServico {
+				@DetalhePedidoAdm detalhar(@NumeroPedido numero);
+				@PesquisaPedidosAdm pesquisar(@FiltroPedidoAdm filtro);
+				@CarteiraVendedor consultarCarteira();
+				@PedidoAdm despachar(@NumeroPedido numero, @Despacho dados);
+				@PedidoAdm registrarRastreio(@NumeroPedido numero, @EventoRastreio evento);
+				@PedidoAdm confirmarEntrega(@NumeroPedido numero, @ComprovanteEntrega comprovante);
+				@PedidoAdm registrarCriacao(@NumeroPedido numero, @UsuarioIdentificador comprador, String metodoPagamento, BigDecimal valorTotal, DateTime criadoEm);
+				@PedidoAdm aprovarPagamento(@NumeroPedido numero);
+				List<@PedidoAdm> listarTodos();
+			}
+
+			// Contexto do Strategy IEncerramentoFinanceiroPedidoStrategy
+			Service EncerramentoFinanceiroPedidoServico {
+				@PedidoAdm cancelar(@NumeroPedido numero, String motivo);
+				@PedidoAdm reembolsar(@NumeroPedido numero, String motivo);
+				@PedidoAdm registrarTransacaoRevogada(@NumeroPedido numero);
+				@PedidoAdm sincronizarEncerramentoDaLoja(@NumeroPedido numero, @TipoEncerramentoFinanceiro tipo, String motivo);
+			}
+
+			// SPIs de integracao explicita (sem Observer) implementadas em infraestrutura
+			Service IEventoPedidoAdmRegistro {
+				void registrar(@EventoPedidoAdm evento);
+			}
+
+			Service IPedidoLojaConsulta {
+				@ResumoPedidoLoja consultar(@NumeroPedido numero);
+				List<@NumeroPedido> buscarPorCliente(String termo);
+				List<@NumeroPedido> listarNumeros();
+			}
+
+			Service IPedidoLojaSincronizacao {
+				void postarEnvio(@NumeroPedido numero, String codigoRastreio);
+				void registrarTransito(@NumeroPedido numero, @EventoRastreio evento);
+				void marcarEntregue(@NumeroPedido numero);
+				void encerrar(@NumeroPedido numero, @TipoEncerramentoFinanceiro tipo, boolean estavaPago);
 			}
 		}
 
+		// -------------------- T3: F004 Dashboard de vendas --------------------
 		Aggregate EventoNegocio {
 			Entity EventoNegocio {
 				aggregateRoot
 
-				-EventoId id key
-				String eventoOrigemId
-				-TipoEvento tipo
-				Date dataOcorrencia
-				BigDecimal valor nullable
+				String origem key
+				-TipoEventoNegocio tipo
+				Date data
+				String pedido nullable
+				-ProdutoAnalitico produto nullable
 				int quantidade
-				BigDecimal precoNovo nullable
-				-PedidoAdmIdentificador pedido nullable
-				-ProdutoId produto nullable
-				-ColecaoIdentificador colecao nullable
-				-CategoriaProduto categoria nullable
+				BigDecimal valor
+
+				def BigDecimal efeitoNaReceita();
+				def long efeitoNasUnidades();
 
 				Repository EventoNegocioRepository {
-					@EventoNegocio incluir(@EventoNegocio agregado);
-					boolean existePorIdentificador(@EventoId id);
-					@EventoNegocio buscarPorIdentificador(@EventoId id);
-					void alterar(@EventoNegocio agregado);
-					void excluir(@EventoId id);
-					List<@ReceitaDiaria> receitaPorData(@FiltroDashboard filtro);
-					List<@FaturamentoSemanal> faturamentoSemanal(@FiltroDashboard filtro);
-					BigDecimal somarPorTipo(@TipoEvento tipo, @FiltroDashboard filtro);
-					int contarPedidosPorTipo(@TipoEvento tipo, @FiltroDashboard filtro);
-					List<@ItemRanking> rankingProdutos(@FiltroDashboard filtro, @Periodo periodoComparacao, int limite);
-					List<@VendasPorColecao> vendasPorColecao(@FiltroDashboard filtro);
-					List<@DistribuicaoCategoria> distribuicaoPorCategoria(@FiltroDashboard filtro);
-					List<@PontoPreco> historicoPreco(@ProdutoId produto, @Periodo periodo);
-					List<@EventoNegocio> filtrar(@FiltroDashboard filtro);
-					boolean existePorOrigem(String eventoOrigemId);
-					void registrarEmLote(List<@EventoNegocio> eventos);
+					// Projecao analitica append-only: apenas inclusao idempotente e consultas
+					int incluirNovos(List<@EventoNegocio> eventos);
+					List<@EventoNegocio> listarEntre(Date inicio, Date fim);
+					List<@EventoNegocio> listarAlteracoesDePreco(String sku);
+					List<@ProdutoAnalitico> listarProdutos();
 				}
-			}
-
-			ValueObject EventoId {
-				String valor
-			}
-
-			enum TipoEvento {
-				PEDIDO_CRIADO, VENDA, REEMBOLSO, FALHA_PAGAMENTO, TRANSACAO_REVOGADA, PRECO_ALTERADO
-			}
-
-			enum CategoriaProduto {
-				CARTA_AVULSA, BOOSTER_BOX, DECK
 			}
 
 			ValueObject Periodo {
@@ -560,60 +705,71 @@ BoundedContext adm implements adm {
 				Date fim
 			}
 
-			ValueObject FiltroDashboard {
-				-Periodo periodo nullable
-				-ColecaoIdentificador colecao nullable
-				-TipoEvento tipo nullable
+			ValueObject ProdutoAnalitico {
+				String sku
+				String nome
+				String colecao nullable
 				-CategoriaProduto categoria nullable
 			}
 
-			ValueObject Indicador {
-				BigDecimal valorAtual
-				BigDecimal valorAnterior
-				BigDecimal variacaoPercentual
+			ValueObject FiltroDashboard {
+				-Periodo periodo
+				String colecao nullable
+				-TipoEventoNegocio tipoEvento nullable
+				-CategoriaProduto categoria nullable
 			}
 
-			ValueObject ReceitaDiaria {
-				Date data
-				BigDecimal vendas
-				BigDecimal reembolsos
-				BigDecimal estornos
-				BigDecimal liquida
+			ValueObject PontoReceita {
+				Date grupo
+				BigDecimal receita
+				Date grupoAnterior
+				BigDecimal receitaAnterior
 			}
 
-			ValueObject FaturamentoSemanal {
-				int semana
-				BigDecimal receitaLiquida
-				BigDecimal receitaPeriodoAnterior
-			}
-
-			ValueObject Taxa {
-				int ocorrencias
-				int totalPedidos
+			ValueObject TaxaDashboard {
+				long ocorrencias
+				long total
 				BigDecimal percentual
 			}
 
-			ValueObject ItemRanking {
+			ValueObject ItemRankingDashboard {
 				int posicao
-				-ProdutoId produto
-				String nomeProduto
+				-ProdutoAnalitico produto
+				long unidades
+				long unidadesAnteriores
+				BigDecimal crescimento nullable
+				BigDecimal receita
+			}
+
+			ValueObject VendaPorColecao {
 				String colecao
-				int quantidadeVendida
 				BigDecimal receita
-				BigDecimal crescimentoPercentual
 			}
 
-			ValueObject VendasPorColecao {
-				-ColecaoIdentificador colecao
-				String nome
-				BigDecimal receita
-				int quantidade
-			}
-
-			ValueObject DistribuicaoCategoria {
+			ValueObject FatiaCategoria {
 				-CategoriaProduto categoria
 				BigDecimal receita
 				BigDecimal percentual
+			}
+
+			ValueObject PainelVendas {
+				-FiltroDashboard filtro
+				-Periodo periodoAnterior
+				-Granularidade granularidade
+				BigDecimal receitaLiquida
+				BigDecimal receitaLiquidaAnterior
+				BigDecimal variacaoReceitaLiquida nullable
+				BigDecimal ticketMedio
+				-TaxaDashboard taxaFalha
+				-TaxaDashboard taxaReembolso
+				long pedidos
+				long pedidosPagos
+				long unidadesVendidas
+				long totalEventos
+				-List<PontoReceita> serie
+				-List<ItemRankingDashboard> ranking
+				-List<VendaPorColecao> colecoes
+				-List<FatiaCategoria> categorias
 			}
 
 			ValueObject PontoPreco {
@@ -621,103 +777,71 @@ BoundedContext adm implements adm {
 				BigDecimal preco
 			}
 
-			ValueObject ResumoDashboard {
-				-Indicador receitaLiquida
-				-Indicador ticketMedio
-				-Indicador unidadesVendidas
-				-Taxa taxaFalha
-				-Taxa taxaReembolso
+			ValueObject OpcoesDashboard {
+				List<String> colecoes
+				-List<CategoriaProduto> categorias
+				-List<TipoEventoNegocio> tiposEvento
+				-List<ProdutoAnalitico> produtos
 			}
 
-			ValueObject ItemVendido {
-				-ProdutoId produto
-				int quantidade
-				BigDecimal valor
+			enum TipoEventoNegocio {
+				PEDIDO_CRIADO, VENDA, REEMBOLSO, TRANSACAO_REVOGADA, FALHA_PAGAMENTO, PRECO_ALTERADO
 			}
 
-			Service DashboardServico {
-				@ResumoDashboard resumo(@FiltroDashboard filtro);
-				List<@ReceitaDiaria> receitaLiquidaPorDia(@FiltroDashboard filtro);
-				List<@FaturamentoSemanal> faturamentoSemanal(@FiltroDashboard filtro);
-				@Taxa taxaFalha(@FiltroDashboard filtro);
-				@Taxa taxaReembolso(@FiltroDashboard filtro);
-				List<@ItemRanking> rankingProdutos(@FiltroDashboard filtro, int limite);
-				List<@VendasPorColecao> vendasPorColecao(@FiltroDashboard filtro);
-				List<@DistribuicaoCategoria> distribuicaoPorCategoria(@FiltroDashboard filtro);
-				List<@PontoPreco> historicoPreco(@ProdutoId produto, @Periodo periodo);
-				List<@EventoNegocio> listarEventos(@FiltroDashboard filtro);
-				BigDecimal ticketMedio(@FiltroDashboard filtro);
+			enum Granularidade {
+				DIA, SEMANA
 			}
 
-			// Contrato explicito de integracao entre Catalogo/Pedidos e Dashboard (sem Observer)
-			Service ProjecaoServico {
-				void aoPagarPedido(String eventoOrigemId, @PedidoAdmIdentificador pedido, List<@ItemVendido> itens, Date data);
-				void aoFalharPagamento(String eventoOrigemId, @PedidoAdmIdentificador pedido, Date data);
-				void aoReembolsarPedido(String eventoOrigemId, @PedidoAdmIdentificador pedido, BigDecimal valor, Date data);
-				void aoRevogarTransacao(String eventoOrigemId, @PedidoAdmIdentificador pedido, BigDecimal valor, Date data);
-				void aoAlterarPreco(String eventoOrigemId, @ProdutoId produto, BigDecimal precoNovo, Date data);
-				void aoCadastrarProduto(@ProdutoId produto, String nome, @CategoriaProduto categoria, BigDecimal preco, @ColecaoIdentificador colecao);
-				void aoCadastrarColecao(@ColecaoIdentificador colecao, String codigo, String nome);
+			// Padrao GoF Strategy (T3 - exclusivo de Thiago): granularidade temporal do dashboard
+			// Estrategias concretas: PorDiaGranularidadeStrategy, PorSemanaGranularidadeStrategy
+			Service IGranularidadeTemporalStrategy {
+				@Granularidade tipo();
+				Date grupo(Date data);
+				List<Date> grupos(@Periodo periodo);
+				Date grupoAnterior(Date grupo, @Periodo atual);
+			}
+
+			// Contexto do Strategy IGranularidadeTemporalStrategy
+			Service DashboardVendasServico {
+				@PainelVendas consultar(@FiltroDashboard filtro, @Granularidade granularidade);
+				List<@PontoPreco> historicoPreco(String sku, @Periodo periodo);
+				List<@PontoPreco> historicoPrecoAgrupado(String sku, @Periodo periodo, @Granularidade granularidade);
+				@OpcoesDashboard opcoes();
 			}
 		}
 
-		Aggregate ProjecaoPedido {
-			Entity ProjecaoPedido {
+		Aggregate MarcaSincronizacao {
+			Entity MarcaSincronizacao {
 				aggregateRoot
 
-				-PedidoAdmIdentificador id key
-				String status
-				BigDecimal valorTotal
-				Date dataCriacao
+				-FonteSincronizacao fonte key
+				long ultimoId
+				DateTime atualizadoEm
 
-				Repository ProjecaoPedidoRepository {
-					@ProjecaoPedido incluir(@ProjecaoPedido agregado);
-					boolean existePorIdentificador(@PedidoAdmIdentificador id);
-					@ProjecaoPedido buscarPorIdentificador(@PedidoAdmIdentificador id);
-					void alterar(@ProjecaoPedido agregado);
-					void excluir(@PedidoAdmIdentificador id);
-					int contarPedidos(@Periodo periodo);
-					int contarPedidosPagos(@Periodo periodo);
+				Repository MarcaSincronizacaoRepository {
+					long ultimoId(@FonteSincronizacao fonte);
+					void registrar(@FonteSincronizacao fonte, long ultimoId, DateTime atualizadoEm);
 				}
 			}
-		}
 
-		Aggregate ProjecaoProduto {
-			Entity ProjecaoProduto {
-				aggregateRoot
-
-				-ProdutoId id key
-				String nome
-				-CategoriaProduto categoria
-				BigDecimal precoAtual
-				-ColecaoIdentificador colecao
-
-				Repository ProjecaoProdutoRepository {
-					@ProjecaoProduto incluir(@ProjecaoProduto agregado);
-					boolean existePorIdentificador(@ProdutoId id);
-					@ProjecaoProduto buscarPorIdentificador(@ProdutoId id);
-					void alterar(@ProjecaoProduto agregado);
-					void excluir(@ProdutoId id);
-				}
+			enum FonteSincronizacao {
+				PEDIDO_CRIADO, EVENTO_PEDIDO, FALHA_PAGAMENTO, ALTERACAO_PRECO
 			}
-		}
 
-		Aggregate ProjecaoColecao {
-			Entity ProjecaoColecao {
-				aggregateRoot
+			ValueObject RegistroFonte {
+				long id
+				-FonteSincronizacao fonte
+				DateTime ocorridoEm
+			}
 
-				-ColecaoIdentificador id key
-				String codigo
-				String nome
+			// SPI puxada de leitura das fontes (PAD_, EPA_, TPA_, HPR_), implementada por FonteEventoNegocioInfra
+			Service IFonteEventoNegocio {
+				List<@RegistroFonte> ler(@FonteSincronizacao fonte, long ultimoId, int limite);
+			}
 
-				Repository ProjecaoColecaoRepository {
-					@ProjecaoColecao incluir(@ProjecaoColecao agregado);
-					boolean existePorIdentificador(@ColecaoIdentificador id);
-					@ProjecaoColecao buscarPorIdentificador(@ColecaoIdentificador id);
-					void alterar(@ProjecaoColecao agregado);
-					void excluir(@ColecaoIdentificador id);
-					List<@ProjecaoColecao> listar();
-				}
+			// Contrato explicito de sincronizacao puxada (sem Observer)
+			Service SincronizacaoAnaliticaServico {
+				int sincronizar();
 			}
 		}
 
@@ -725,139 +849,152 @@ BoundedContext adm implements adm {
 			Entity SnapshotDashboard {
 				aggregateRoot
 
-				-SnapshotId id key
-				String rotulo
-				-TipoDashboard tipoDashboard
+				-CodigoSnapshot codigo key
+				-TipoDashboard tipo
 				-FiltroDashboard filtro
-				-List<MetricaSnapshot> metricas
-				String tabelaDestino
-				int totalRegistros
-				String hashIntegridade
+				-Granularidade granularidade
+				-List<Metrica> metricas
+				-TabelaDestino destino
+				long totalRegistros
+				String hash
 				String versaoEsquema
-				-AdminIdentificador criadoPor
-				Date criadoEm
+				DateTime exportadoEm
+				-UsuarioIdentificador exportadoPor
 
-				def boolean integridadeValida();
+				// RN007: tentativa de alteracao sempre rejeitada por imutabilidade
+				def @SnapshotDashboard alterarMetricas(List<@Metrica> novasMetricas);
+				def @ComparacaoSnapshots compararCom(@SnapshotDashboard segundo);
 
 				Repository SnapshotDashboardRepository {
-					@SnapshotDashboard incluir(@SnapshotDashboard agregado);
-					boolean existePorIdentificador(@SnapshotId id);
-					@SnapshotDashboard buscarPorIdentificador(@SnapshotId id);
-					void alterar(@SnapshotDashboard agregado);
-					void excluir(@SnapshotId id);
+					// Imutavel (RN007): apenas inclusao e consulta; sem alterar nem excluir
+					void incluir(@SnapshotDashboard snapshot);
+					@SnapshotDashboard buscar(@CodigoSnapshot codigo);
+					boolean existePorHash(String hash);
 					List<@SnapshotDashboard> listar(@TipoDashboard tipo);
-					boolean existeHash(String hashIntegridade);
+					@CodigoSnapshot proximoCodigo();
 				}
 			}
 
-			ValueObject SnapshotId {
+			ValueObject CodigoSnapshot {
 				String valor
 			}
 
-			ValueObject MetricaSnapshot {
-				String chave
+			ValueObject Metrica {
+				String nome
 				BigDecimal valor
 			}
 
-			ValueObject DeltaMetrica {
-				String chave
-				BigDecimal valorA
-				BigDecimal valorB
-				BigDecimal variacaoPercentual
+			ValueObject TabelaDestino {
+				String nome
+			}
+
+			ValueObject LinhaComparacaoSnapshot {
+				String metrica
+				BigDecimal valorPrimeiro
+				BigDecimal valorSegundo
+				BigDecimal variacao nullable
+			}
+
+			ValueObject ComparacaoSnapshots {
+				-SnapshotDashboard primeiro
+				-SnapshotDashboard segundo
+				-List<LinhaComparacaoSnapshot> linhas
+			}
+
+			ValueObject MetricasExportaveis {
+				-List<Metrica> metricas
+				long totalRegistros
 			}
 
 			enum TipoDashboard {
 				VENDAS_RECEITA, CATALOGO_ESTOQUE
 			}
 
-			Service SnapshotServico {
-				@SnapshotDashboard exportar(@TipoDashboard tipo, @FiltroDashboard filtro, String rotulo, @AdminIdentificador admin);
-				List<@SnapshotDashboard> listarDisponiveis(@TipoDashboard tipo);
-				List<@DeltaMetrica> comparar(@SnapshotId snapshotA, @SnapshotId snapshotB);
+			Service SnapshotDashboardServico {
+				@MetricasExportaveis metricasAtuais(@TipoDashboard tipo, @FiltroDashboard filtro, @Granularidade granularidade);
+				@SnapshotDashboard exportar(@TipoDashboard tipo, @FiltroDashboard filtro, @Granularidade granularidade, @TabelaDestino destino);
+				@SnapshotDashboard alterarMetricas(@CodigoSnapshot codigo, List<@Metrica> metricas);
+				@SnapshotDashboard buscar(@CodigoSnapshot codigo);
+				List<@SnapshotDashboard> listar(@TipoDashboard tipo);
+				@ComparacaoSnapshots comparar(List<@CodigoSnapshot> codigos);
 			}
 		}
 
-		Aggregate ProdutoDisponibilidade {
-			Entity ProdutoDisponibilidade {
-				aggregateRoot
-
-				-ProdutoId produto key
-				String nome
-				String link
-				int estoque
-				-StatusCatalogo status
-				boolean aviseMeHabilitado
-
-				def boolean aceitaAviso();
-
-				Repository ProdutoDisponibilidadeRepository {
-					@ProdutoDisponibilidade incluir(@ProdutoDisponibilidade agregado);
-					boolean existePorIdentificador(@ProdutoId produto);
-					@ProdutoDisponibilidade buscarPorIdentificador(@ProdutoId produto);
-					void alterar(@ProdutoDisponibilidade agregado);
-					void excluir(@ProdutoId produto);
-				}
-			}
-
-			enum StatusCatalogo {
-				ATIVO, ESGOTADO, OCULTO
-			}
-		}
-
+		// -------------------- T4: F005 Avise-me --------------------
 		Aggregate AvisoReposicao {
 			Entity AvisoReposicao {
 				aggregateRoot
 
-				-AvisoId id key
-				-ClienteId cliente
-				String enderecoEmail
-				-ProdutoId produto
-				Date criadoEm
+				-AvisoReposicaoId identificador key
+				-UsuarioIdentificador cliente
+				-Sku produto
+				DateTime inscritoEm
+
+				def boolean pertenceA(@UsuarioIdentificador outro);
 
 				Repository AvisoReposicaoRepository {
-					@AvisoReposicao incluir(@AvisoReposicao agregado);
-					boolean existePorIdentificador(@AvisoId id);
-					@AvisoReposicao buscarPorIdentificador(@AvisoId id);
-					void alterar(@AvisoReposicao agregado);
-					void excluir(@AvisoId id);
-					boolean existePorClienteEProduto(@ClienteId cliente, @ProdutoId produto);
-					List<@AvisoReposicao> listarFila(@ProdutoId produto, int limite);
-					int contarPorProduto(@ProdutoId produto);
-					void removerPorIds(List<@AvisoId> avisos);
-					void removerPorProduto(@ProdutoId produto);
-					void removerPorClienteEProduto(@ClienteId cliente, @ProdutoId produto);
+					@AvisoReposicao incluir(@AvisoReposicao aviso);
+					boolean existe(@UsuarioIdentificador cliente, @Sku produto);
+					@AvisoReposicao buscar(@UsuarioIdentificador cliente, @Sku produto);
+					List<@AvisoReposicao> fila(@Sku produto, int limite);
+					int contar(@Sku produto);
+					boolean excluir(@AvisoReposicaoId identificador);
+					int excluirPorProduto(@Sku produto);
 				}
 			}
 
-			ValueObject AvisoId {
-				String valor
+			ValueObject AvisoReposicaoId {
+				long valor
 			}
 
-			ValueObject ResumoDistribuicao {
-				int clientesNaFila
-				int clientesANotificar
-				int excedenteVisivel
+			ValueObject ProdutoAvisavel {
+				-Sku sku
+				String nome
+				int estoque
+				-Visibilidade visibilidade
+				boolean aviseMeHabilitado
+			}
+
+			ValueObject SituacaoAviseMe {
+				boolean exibirBotao
+				boolean inscrito
+				Integer posicao nullable
+				-Notificacao reserva nullable
+			}
+
+			ValueObject InscricaoAviso {
+				-AvisoReposicao aviso
+				int posicao
+			}
+
+			ValueObject PreviaReposicao {
+				int quantidade
+				-List<UsuarioIdentificador> atendidos
+				int restantes
+			}
+
+			ValueObject FilaProduto {
+				-ProdutoAvisavel produto
+				int inscritos
+			}
+
+			ValueObject ContatoCliente {
+				-UsuarioIdentificador usuario
+				// Em Java: email ("email" e palavra reservada do CML)
+				String enderecoEmail nullable
 			}
 
 			Service AviseMeServico {
-				boolean exibirBotaoAviseMe(@ProdutoId produto);
-				void solicitarAviso(@ClienteId cliente, String enderecoEmail, @ProdutoId produto);
-				void cancelarAviso(@ClienteId cliente, @ProdutoId produto);
+				@SituacaoAviseMe situacaoPublica(@Sku sku);
+				@SituacaoAviseMe situacao(@Sku sku);
+				@InscricaoAviso inscrever(@Sku sku);
+				void cancelar(@Sku sku);
+				boolean inscrito(@UsuarioIdentificador cliente, @Sku sku);
 			}
 
-			Service FilaReposicaoServico {
-				List<@AvisoReposicao> fila(@ProdutoId produto);
-				@ResumoDistribuicao simularDistribuicao(@ProdutoId produto, int quantidade);
-				List<@LoteDisparo> historicoDisparos(int limite);
-				BigDecimal conversaoPosAviso(Date inicio, Date fim);
-			}
-
-			// Contrato explicito de sincronizacao entre Catalogo/Pedidos e AviseMe (sem Observer)
-			Service SincronizacaoServico {
-				void aoReporEstoque(@ProdutoId produto, String nome, String link, int reservadaFila, Date reservaExpiraEm);
-				void aoEsgotarProduto(@ProdutoId produto, boolean habilitarAviseMe);
-				void aoOcultarProduto(@ProdutoId produto);
-				void aoPagarPedido(@ClienteId cliente, List<@ProdutoId> produtos, Date data);
+			// SPI de leitura de contato da conta do cliente (implementada por ContatoClienteConsultaInfra)
+			Service IContatoClienteConsulta {
+				@ContatoCliente contatoDe(@UsuarioIdentificador cliente);
 			}
 		}
 
@@ -865,25 +1002,32 @@ BoundedContext adm implements adm {
 			Entity LoteDisparo {
 				aggregateRoot
 
-				-LoteDisparoId id key
-				-ProdutoId produto
-				int clientesNotificados
-				int emailsEnviados
-				int pushEnviados
-				Date disparadoEm
+				-LoteDisparoId identificador key
+				-Sku produto
+				String produtoNome
+				-OrigemReposicao origem
+				int quantidadeReposta
+				int atendidos
+				int restantesNaFila
+				DateTime disparadoEm
+
+				def int unidadesLivres();
 
 				Repository LoteDisparoRepository {
-					@LoteDisparo incluir(@LoteDisparo agregado);
-					boolean existePorIdentificador(@LoteDisparoId id);
-					@LoteDisparo buscarPorIdentificador(@LoteDisparoId id);
-					void alterar(@LoteDisparo agregado);
-					void excluir(@LoteDisparoId id);
-					List<@LoteDisparo> listarRecentes(int limite);
+					// Imutavel (RN003): apenas inclusao e consulta; sem alterar nem excluir
+					@LoteDisparo incluir(@LoteDisparo lote);
+					@LoteDisparo buscar(@LoteDisparoId identificador);
+					List<@LoteDisparo> listar(@Sku produto);
 				}
 			}
 
 			ValueObject LoteDisparoId {
-				String valor
+				long valor
+			}
+
+			ValueObject DetalheLote {
+				-LoteDisparo lote
+				-List<Notificacao> notificacoes
 			}
 		}
 
@@ -891,44 +1035,129 @@ BoundedContext adm implements adm {
 			Entity Notificacao {
 				aggregateRoot
 
-				-NotificacaoId id key
-				-ClienteId cliente
-				-ProdutoId produto
-				String mensagem
-				String linkProduto
-				boolean emailEnviado
-				boolean pushEnviado
-				boolean lida
-				Date reservaExpiraEm
-				boolean convertida
-				Date criadaEm
+				-NotificacaoId identificador key
+				-UsuarioIdentificador cliente
+				-Sku produto
+				String produtoNome
+				-LoteDisparoId lote nullable
+				DateTime criadaEm
+				-SituacaoLeitura leitura
+				-ReservaAviso reserva
+				-List<EnvioCanal> envios
+				DateTime convertidaEm nullable
 
-				def void marcarComoLida();
-				def void registrarConversao();
+				def @Notificacao comEnvio(@EnvioCanal envio);
+				def @Notificacao marcarComoLida();
+				def @Notificacao dispensar();
+				def @Notificacao usarReserva(DateTime agora);
+				def @Notificacao expirarReserva(DateTime agora);
+				def @Notificacao encerrarReserva();
+				def @Notificacao registrarConversao(DateTime pagoEm);
+				def boolean dentroDaJanela(DateTime pagoEm);
 
 				Repository NotificacaoRepository {
-					@Notificacao incluir(@Notificacao agregado);
-					boolean existePorIdentificador(@NotificacaoId id);
-					@Notificacao buscarPorIdentificador(@NotificacaoId id);
-					void alterar(@Notificacao agregado);
-					void excluir(@NotificacaoId id);
-					int contarNaoLidas(@ClienteId cliente);
-					List<@Notificacao> listarPorCliente(@ClienteId cliente);
-					List<@Notificacao> listarConversiveis(@ClienteId cliente, Date desde);
-					int contarEnviadas(Date inicio, Date fim);
-					int contarConvertidas(Date inicio, Date fim);
-					void salvarEmLote(List<@Notificacao> notificacoes);
+					@Notificacao incluir(@Notificacao notificacao);
+					void alterar(@Notificacao notificacao);
+					@Notificacao buscar(@NotificacaoId identificador);
+					int contarNaoLidas(@UsuarioIdentificador cliente);
+					List<@Notificacao> listarDoCliente(@UsuarioIdentificador cliente);
+					List<@Notificacao> reservasAtivas(@Sku produto);
+					int contarReservasVigentes(@Sku produto, DateTime agora);
+					List<@Notificacao> reservasVencidas(DateTime agora);
+					List<@Notificacao> conversiveis(@UsuarioIdentificador cliente, @Sku produto, DateTime desde, DateTime ate);
+					List<@Notificacao> doLote(@LoteDisparoId lote);
+					long contarEnviadas(DateTime desde, DateTime ate);
+					long contarConvertidas(DateTime desde, DateTime ate);
 				}
 			}
 
 			ValueObject NotificacaoId {
-				String valor
+				long valor
+			}
+
+			ValueObject ReservaAviso {
+				-StatusReserva status
+				DateTime expiraEm
+			}
+
+			ValueObject EnvioCanal {
+				-CanalNotificacao canal
+				String destino
+				DateTime enviadoEm
+			}
+
+			ValueObject ResumoNotificacoes {
+				int naoLidas
+				-List<Notificacao> recentesNaoLidas
+			}
+
+			ValueObject TaxaConversao {
+				long enviadas
+				long convertidas
+			}
+
+			ValueObject PainelAviseMe {
+				int aguardando
+				int produtosComFila
+				-TaxaConversao conversao
+			}
+
+			enum CanalNotificacao {
+				PLATAFORMA, EMAIL, PUSH
+			}
+
+			enum SituacaoLeitura {
+				NAO_LIDA, LIDA, DISPENSADA
+			}
+
+			enum StatusReserva {
+				ATIVA, USADA, EXPIRADA, ENCERRADA
+			}
+
+			// Padrao GoF Strategy (T4 - exclusivo de Thiago): entrega de notificacao por canal
+			// Estrategias concretas: PlataformaCanalNotificacaoStrategy, EmailCanalNotificacaoStrategy, PushCanalNotificacaoStrategy
+			Service ICanalNotificacaoStrategy {
+				@CanalNotificacao canal();
+				@EnvioCanal enviar(@Notificacao notificacao, @ContatoCliente contato, DateTime agora);
+			}
+
+			// Contexto do Strategy ICanalNotificacaoStrategy e implementacao explicita de IAvisoReposicaoGatilho (sem Observer)
+			Service ReposicaoAvisoServico {
+				void aoReporEstoque(@Produto produto, int quantidade, @OrigemReposicao origem);
+				void aoOcultarProduto(@Produto produto);
+				@LoteDisparo atenderReposicao(@ProdutoAvisavel produto, int quantidade, @OrigemReposicao origem);
+				int cancelarAvisos(@Sku produto);
+				int expirarReservasVencidas();
+				int unidadesReservadas(@Sku produto);
+				@PreviaReposicao previa(@Sku produto, int quantidade);
+				List<@FilaProduto> filas();
+				List<@AvisoReposicao> fila(@Sku produto);
+				List<@LoteDisparo> lotes(@Sku produto);
+				@DetalheLote lote(@LoteDisparoId identificador);
 			}
 
 			Service NotificacaoServico {
-				int contarNaoLidas(@ClienteId cliente);
-				List<@Notificacao> listar(@ClienteId cliente);
-				void marcarComoLida(@NotificacaoId notificacao, @ClienteId cliente);
+				@ResumoNotificacoes resumo();
+				List<@Notificacao> listar();
+				@Notificacao marcarComoLida(@NotificacaoId identificador);
+				@Notificacao dispensar(@NotificacaoId identificador);
+				@Notificacao usarReserva(@NotificacaoId identificador);
+			}
+
+			// Contrato explicito (sem Observer) acionado pela ponte de pedidos em pagamento aprovado (PedidoAdmPedidoObserver)
+			Service ConversaoAvisoServico {
+				int registrarPagamento(@UsuarioIdentificador comprador, List<@Sku> produtos, DateTime pagoEm);
+				@TaxaConversao taxa(DateTime desde, DateTime ate);
+				@PainelAviseMe painel(DateTime desde, DateTime ate);
+			}
+
+			// SPIs de saida de canais (implementadas por CaixaSaidaEmailInfra e CaixaSaidaPushInfra)
+			Service ICaixaSaidaEmail {
+				void enviar(String destinatario, String assunto, String corpo);
+			}
+
+			Service ICaixaSaidaPush {
+				void enviar(@UsuarioIdentificador destinatario, String titulo, String link);
 			}
 		}
 	}

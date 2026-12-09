@@ -1,6 +1,6 @@
 # Registro de Interação com IAs — Integração R1/R2 e Desmockamento MVP Total da `F003`
 
-Este documento registra as interações com Inteligência Artificial realizadas durante a **análise de impacto de R1/R2 (`Minha coleção` e `Comprar produto` de Ricardo Freitas) e desmockamento MVP Total da `F003`** de Lucas Menezes, em conformidade com [.agents.md](file:///Users/menezes/faculdade/Requisitos_de_Software/.agents.md) e [docs/requisitos/Trabalho_em_grupo.pdf](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/requisitos/Trabalho_em_grupo.pdf).
+Este documento registra as interações com Inteligência Artificial realizadas durante a **análise de impacto de R1/R2 (`Minha coleção` e `Comprar produto` de Ricardo Freitas) e desmockamento MVP Total da `F003`** de Lucas Menezes, em conformidade com [.agents.md](../../AGENTS.md) e [docs/requisitos/Trabalho_em_grupo.pdf](../requisitos/Trabalho_em_grupo.pdf).
 
 ---
 
@@ -25,5 +25,5 @@ Este documento registra as interações com Inteligência Artificial realizadas 
 
 ## 3. Artefatos Gerados
 
-- [docs/reports/repo-guardian-integracao-r1-r2.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/reports/repo-guardian-integracao-r1-r2.md)
-- [docs/ai-interactions/repo-guardian-integracao-r1-r2-ia.md](file:///Users/menezes/faculdade/Requisitos_de_Software/docs/ai-interactions/repo-guardian-integracao-r1-r2-ia.md)
+- [docs/reports/repo-guardian-integracao-r1-r2.md](../reports/repo-guardian-integracao-r1-r2.md)
+- [docs/ai-interactions/repo-guardian-integracao-r1-r2-ia.md](repo-guardian-integracao-r1-r2-ia.md)

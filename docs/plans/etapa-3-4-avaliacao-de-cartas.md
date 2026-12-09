@@ -1,7 +1,7 @@
 # Plano Técnico de Implementação — Etapa 3.4: `F003 — Avaliação de Cartas`
 
 > [!IMPORTANT]
-> Este plano consolida a arquitetura, a rastreabilidade, os contratos REST/`optcgapi.com` e a estratégia de testes e entregas da **Etapa 3.4** (**última funcionalidade de Lucas Menezes: `comunidade / F003 — Avaliação de cartas`**), em estrita conformidade com [.agents.md](../../.agents.md), [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [F003.md](../../tcghub/docs/comunidade/funcionalidades/F003.md), [comunidade/projeto.cml](../../tcghub/docs/comunidade/projeto.cml), [comunidade/projeto.dbml](../../tcghub/docs/comunidade/projeto.dbml), [avaliacao-de-cartas.feature](../../tcghub/dominio-comunidade/src/test/resources/features/avaliacao-de-cartas.feature) e [prototipos/README.md](../prototipos/README.md).
+> Este plano consolida a arquitetura, a rastreabilidade, os contratos REST/`optcgapi.com` e a estratégia de testes e entregas da **Etapa 3.4** (**última funcionalidade de Lucas Menezes: `comunidade / F003 — Avaliação de cartas`**), em estrita conformidade com [AGENTS.md](../../AGENTS.md), [tcghub/AGENTS.md](../../tcghub/AGENTS.md), [F003.md](../../tcghub/docs/comunidade/funcionalidades/F003.md), [comunidade/projeto.cml](../../tcghub/docs/comunidade/projeto.cml), [comunidade/projeto.dbml](../../tcghub/docs/comunidade/projeto.dbml), [avaliacao-de-cartas.feature](../../tcghub/dominio-comunidade/src/test/resources/features/avaliacao-de-cartas.feature) e [prototipos/README.md](../prototipos/README.md).
 > **Restrição desta etapa**: Nenhuma linha de código Java ou React deve ser criada antes da validação e aprovação deste plano pelo `@supervisor` (Etapa 2).
 
 ---

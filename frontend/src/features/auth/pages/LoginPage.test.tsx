@@ -39,7 +39,7 @@ describe('LoginPage, RegisterPage e Roteamento Protegido', () => {
     expect(document.querySelector('.navbar-brand')).toHaveTextContent('TCGHub');
   });
 
-  it('autentica via credenciais reais, omite atalhos de demonstração e exibe menu conforme autorizações', async () => {
+  it('autentica via credenciais reais, mantém acesso rápido e exibe menu conforme autorizações', async () => {
     let autenticado = false;
     vi.stubGlobal(
       'fetch',
@@ -84,7 +84,8 @@ describe('LoginPage, RegisterPage e Roteamento Protegido', () => {
     renderizar('/login');
 
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
-    expect(screen.queryByText(/Acesso Rápido/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Acesso Rápido/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Lucas/i })).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Usuário ou E-mail'), 'lucas');
     await user.type(screen.getByLabelText('Senha'), 'lucas');
